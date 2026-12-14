@@ -1,0 +1,42 @@
+/** Topic-specific editorial video references. External enrichment, not exam-answer evidence.
+ * Links selected using publisher/video descriptions on 2026-12-14; not all playback or transcripts audited.
+ * No remote fetch or YouTube dependency in the study engine.
+ */
+export interface StudyVideo {id:string;title:string;channel:string;focus:string;start?:number}
+const rm=(id:string,title:string,focus:string):StudyVideo=>({id,title,channel:'Grad Coach',focus});
+const backend=(start:number,focus:string):StudyVideo=>({id:'KOutPbKc9UM',title:'Intro to Backend Web Development',channel:'freeCodeCamp.org',focus,start});
+const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MERN Stack Tutorial for Beginners',channel:'freeCodeCamp.org',focus,start});
+const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
+const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
+export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'rm-22hss203-m1-t2-types-and-approaches':rm('TEqYnV6KWfY','Research Methodology 101','Research approaches and methodology'),
+ 'rm-22hss203-m1-t3-methods-vs-methodology':rm('TEqYnV6KWfY','Research Methodology 101','Methods and methodology overview'),
+ 'rm-22hss203-m2-t1-research-problem-and-design':rm('VQbkw-SI8c4','Quantitative Research Design','Research design with examples'),
+ 'rm-22hss203-m2-t3-design-types':rm('VQbkw-SI8c4','Quantitative Research Design','Types of quantitative research design'),
+ 'rm-22hss203-m3-t1-measurement-scales-noir':{id:'KIBZUk39ncI',title:'Scales of Measurement',channel:'Quantitative Specialists',focus:'Nominal, ordinal, interval and ratio'},
+ 'rm-22hss203-m4-t5-sampling':rm('fSmedyVv-Us','Sampling Methods 101','Probability and non-probability sampling'),
+ 'bcst-22hss101-m1-t1-communication-and-storytelling':story,
+ 'bcst-22hss101-m1-t2-building-blocks-of-a-story':story,
+ 'bcst-22hss101-m1-t4-ethos-pathos-logos':{id:'3klMM9BkW5o',title:'How to use rhetoric to get what you want',channel:'TED-Ed',focus:'Ethos, pathos and logos'},
+ 'bcst-22hss101-m5-t5-interview-types-and-preparation':interview,
+ 'bcst-22hss101-m5-t6-interview-do-s-and-don-ts':{id:'jKOdf6uQtxQ',title:'During the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview behaviour · 6:13'},
+ 'bp-23csede11-m1-t1-back-end-responsibilities':backend(104,'What is a backend?'),
+ 'bp-23csede11-m1-t2-request-response-cycle':backend(4028,'The journey of a request'),
+ 'bp-23csede11-m1-t3-front-end-vs-back-end':backend(344,'How frontend connects to backend'),
+ 'bp-23csede11-m1-t4-server-database-middleware-api':backend(121,'Core backend components'),
+ 'bp-23csede11-m1-t6-http-and-status-codes':backend(4548,'HTTP methods and status codes'),
+ 'bp-23csede11-m2-t2-install-and-verify':backend(420,'Installing Node.js'),
+ 'bp-23csede11-m2-t4-npm-and-project-manifest':backend(570,'Git and npm initialization'),
+ 'bp-23csede11-m3-t1-express-setup':backend(1230,'Creating the Express app'),
+ 'bp-23csede11-m3-t2-routing-and-parameters':backend(3220,'Understanding routes'),
+ 'bp-23csede11-m3-t3-middleware':mern(5148,'Middleware and rate limiting'),
+ 'bp-23csede11-m3-t4-rest-crud':backend(6554,'Introduction to CRUD APIs'),
+ 'bp-23csede11-m4-t1-react-mental-model':mern(6352,'React frontend setup'),
+ 'bp-23csede11-m5-t5-mongoose-and-schema':backend(2786,'Creating the user model'),
+ 'bp-23csede11-m5-t7-express-mongodb-integration':backend(1515,'Connecting the database to Express'),
+ 'dmnd-23csede21-m2-t6-consistency-availability-quorum':{id:'eWMgsk7mpFc',title:'What is CAP Theorem?',channel:'IBM Technology',focus:'CAP trade-offs; quorum details remain in the notes'},
+ 'dmnd-23csede21-m3-t4-crud-and-query-features':backend(6554,'CRUD API walkthrough with MongoDB'),
+};
+export function videoSearchUrl(subject:string,topic:string){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(subject+' '+topic+' explained');}
+export function videoWatchUrl(v:StudyVideo){return 'https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');}
+export function videoEmbedUrl(v:StudyVideo){return 'https://www.youtube-nocookie.com/embed/'+v.id+'?rel=0'+(v.start?'&start='+v.start:'');}

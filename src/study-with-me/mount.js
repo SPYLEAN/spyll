@@ -27,7 +27,7 @@ const template=`
   <button type="button" class="swm-icon" data-action="expand" aria-label="Expand Study With Me" aria-expanded="false">${icon('expand')}</button>
 </div>
 <section class="swm-floating" role="region" aria-label="Floating music player" hidden>
-  <div class="swm-float-head">
+  <div class="swm-float-head"><button type="button" class="swm-drag" aria-label="Move floating music player with arrow keys" title="Drag to move; arrow keys to move; Home to reset"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor"><circle cx="6" cy="4" r="1.3"/><circle cx="12" cy="4" r="1.3"/><circle cx="6" cy="9" r="1.3"/><circle cx="12" cy="9" r="1.3"/><circle cx="6" cy="14" r="1.3"/><circle cx="12" cy="14" r="1.3"/></svg></button>
     <div class="swm-float-art" aria-hidden="true">${icon('music')}</div>
     <div class="swm-float-info"><span class="swm-kicker">SPYLL. RADIO</span><strong class="swm-float-title"></strong><span class="swm-float-meta"></span></div>
     <button type="button" class="swm-icon" data-action="radio-size" aria-label="Expand floating music player" aria-expanded="false">${icon('expand')}</button>
@@ -89,6 +89,10 @@ export function mountStudyWithMe(host,options={}){
   const dialog=$('.swm-dialog'),toast=$('.swm-toast'),minutes=$('#swm-minutes');
   let state=normalizeTimer(safeRead(TIMER_KEY,null)),mix=readMix(),sound=false,destroyed=false,route='/',isExam=false,visible=false,seenCompletion=state.completedAt,pendingSummary=false,toastSession=null,interval=null,soundBusy=false,previousOverflow=null;
   let radioHidden=false,radioExpanded=false;
+  const radio=$('.swm-floating'),dragHandle=$('.swm-drag');
+  const positionKey='spyll.radio.position.v1';
+  let radioPosition=safeRead(positionKey,null),drag=null,layoutFrame=0;
+  if(!radioPosition||!Number.isFinite(radioPosition.x)||!Number.isFinite(radioPosition.y))radioPosition=null;
   const owner=globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random();
   let audioRequest=0;
   const mixer=new AmbienceMixer(msg=>{if(!destroyed)$('.swm-audio-status').textContent=msg;});
@@ -109,6 +113,31 @@ export function mountStudyWithMe(host,options={}){
   function chooseTrack(index){mix.track=(index+TRACK_TITLES.length)%TRACK_TITLES.length;mixer.configure(mix,mix.track);saveMix();syncControls();draw();}
   function nextTrack(){if(mix.shuffle){const offset=1+Math.floor(Math.random()*(TRACK_TITLES.length-1));chooseTrack(mix.track+offset);}else chooseTrack(mix.track+1);}
   mixer.onTrackEnd=()=>{if(mix.repeat)mixer.restart();else nextTrack();};
+  function positionRadio(desired=radioPosition){
+    if(radio.hidden)return;
+    const rect=radio.getBoundingClientRect(),w=rect.width,h=rect.height;
+    if(!w||!h)return;
+    const mobile=window.innerWidth<1024,pad=10;
+    const nav=document.querySelector('.mobile-nav')||document.querySelector('[aria-label="Mobile navigation"]');
+    const navTop=mobile&&nav&&nav.getBoundingClientRect().height?nav.getBoundingClientRect().top:window.innerHeight;
+    const minY=mobile?64:72,maxX=Math.max(pad,window.innerWidth-w-pad),maxY=Math.max(minY,Math.min(window.innerHeight,navTop)-h-pad);
+    const clamp=(x,y)=>({x:Math.min(maxX,Math.max(pad,x)),y:Math.min(maxY,Math.max(minY,y))});
+    const blockers=[...document.querySelectorAll('.spill-launcher,.swm-bar')].filter(el=>el.getClientRects().length).map(el=>el.getBoundingClientRect()).filter(b=>b.width&&b.height);
+    const overlaps=(p,b)=>p.x<b.right+8&&p.x+w>b.left-8&&p.y<b.bottom+8&&p.y+h>b.top-8;
+    const requested=clamp(desired?desired.x*maxX:maxX,desired?desired.y*maxY:maxY);
+    const candidates=[requested,clamp(maxX,maxY),clamp(pad,maxY),clamp(maxX,minY),clamp(pad,minY)];
+    for(const b of blockers){candidates.push(clamp(requested.x,b.top-h-8),clamp(b.left-w-8,requested.y),clamp(b.right+8,requested.y),clamp(requested.x,b.bottom+8));}
+    const safe=candidates.filter(p=>!blockers.some(b=>overlaps(p,b)));
+    const p=(safe.length?safe:candidates).sort((a,b)=>Math.hypot(a.x-requested.x,a.y-requested.y)-Math.hypot(b.x-requested.x,b.y-requested.y))[0];
+    radio.style.left=p.x+'px';radio.style.top=p.y+'px';radio.style.right='auto';radio.style.bottom='auto';
+    return {x:p.x/maxX,y:p.y/maxY};
+  }
+  function scheduleRadioLayout(){if(layoutFrame||radio.hidden||drag)return;layoutFrame=requestAnimationFrame(()=>{layoutFrame=0;positionRadio();});}
+  function moveRadio(e){if(!drag||e.pointerId!==drag.id)return;e.preventDefault();const x=drag.x+e.clientX-drag.startX,y=drag.y+e.clientY-drag.startY;const w=radio.offsetWidth,h=radio.offsetHeight;radio.style.left=Math.max(10,Math.min(window.innerWidth-w-10,x))+'px';radio.style.top=Math.max(64,Math.min(window.innerHeight-h-10,y))+'px';radio.style.right='auto';radio.style.bottom='auto';}
+  function saveRadioPosition(){const rect=radio.getBoundingClientRect();const nav=document.querySelector('[aria-label="Mobile navigation"]');const bottom=window.innerWidth<1024&&nav&&nav.getClientRects().length?nav.getBoundingClientRect().top:window.innerHeight;radioPosition={x:rect.left/Math.max(10,window.innerWidth-rect.width-10),y:rect.top/Math.max(window.innerWidth<1024?64:72,bottom-rect.height-10)};radioPosition=positionRadio(radioPosition)??radioPosition;safeWrite(positionKey,radioPosition);}
+  function startRadioDrag(e){if(e.button!==0||radio.hidden)return;const r=radio.getBoundingClientRect();drag={id:e.pointerId,startX:e.clientX,startY:e.clientY,x:r.left,y:r.top};dragHandle.setPointerCapture(e.pointerId);radio.dataset.dragging='true';e.preventDefault();dragHandle.focus({preventScroll:true});}
+  function endRadioDrag(e){if(!drag||e.pointerId!==drag.id)return;drag=null;delete radio.dataset.dragging;saveRadioPosition();}
+  function radioKeys(e){if(e.key==='Home'){e.preventDefault();radioPosition=null;safeWrite(positionKey,null);positionRadio();return;}const delta={ArrowLeft:[-24,0],ArrowRight:[24,0],ArrowUp:[0,-24],ArrowDown:[0,24]}[e.key];if(!delta)return;e.preventDefault();const r=radio.getBoundingClientRect();radio.style.left=r.left+delta[0]+'px';radio.style.top=r.top+delta[1]+'px';saveRadioPosition();}
   function drawPlayer(){
     const pos=mixer.position(),playing=sound&&!mixer.musicPaused;
     $('.swm-song-title').textContent=TRACK_TITLES[mix.track];
@@ -121,7 +150,7 @@ export function mountStudyWithMe(host,options={}){
     $('.swm-float-meta').textContent=(playing?'Playing':sound?'Paused':'Sound off')+' · '+(mix.track+1)+' / '+TRACK_TITLES.length;
     $('.swm-float-elapsed').textContent=timeLabel(pos.elapsed);$('.swm-float-duration').textContent=timeLabel(pos.duration);
     const floating=visible&&!isExam&&!dialog.open&&(sound||soundBusy)&&!radioHidden;
-    $('.swm-floating').hidden=!floating;
+    const wasHidden=radio.hidden;radio.hidden=!floating;if(floating&&wasHidden)scheduleRadioLayout();
     $('.swm-radio-open').hidden=!(visible&&!isExam&&!dialog.open&&(sound||soundBusy)&&radioHidden);
     $('.swm-float-extra').hidden=!radioExpanded;
     const size=$('[data-action="radio-size"]');size.setAttribute('aria-expanded',String(radioExpanded));size.setAttribute('aria-label',radioExpanded?'Collapse floating music player':'Expand floating music player');
@@ -247,6 +276,7 @@ export function mountStudyWithMe(host,options={}){
   $('.swm-custom').addEventListener('submit',onSubmit);dialog.addEventListener('close',onDialogClose);
   window.addEventListener('storage',onStorage);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('focus',onVisibility);
   window.addEventListener('spyll:focus-open',open);
+  dragHandle.addEventListener('pointerdown',startRadioDrag);dragHandle.addEventListener('pointermove',moveRadio);dragHandle.addEventListener('pointerup',endRadioDrag);dragHandle.addEventListener('pointercancel',endRadioDrag);dragHandle.addEventListener('lostpointercapture',endRadioDrag);dragHandle.addEventListener('keydown',radioKeys);window.addEventListener('resize',scheduleRadioLayout);const radioObserver=typeof ResizeObserver==='function'?new ResizeObserver(scheduleRadioLayout):null;radioObserver?.observe(radio);
   document.documentElement.dataset.swmReady='true';
   syncControls();tick();interval=setInterval(tick,250);
   return {
@@ -255,6 +285,6 @@ export function mountStudyWithMe(host,options={}){
       visible=path!=='/'&&path!=='/index.html'&&path!=='/studio'&&!path.startsWith('/studio/');
       host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;draw();
     },
-    destroy(){close();onDialogClose();destroyed=true;window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+    destroy(){close();onDialogClose();destroyed=true;window.removeEventListener('resize',scheduleRadioLayout);radioObserver?.disconnect();if(layoutFrame)cancelAnimationFrame(layoutFrame);window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
   };
 }

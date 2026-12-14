@@ -1514,3 +1514,80 @@ table.spyll-table th {
  .spill-header button{flex-shrink:0}
  .swm-transport{grid-template-columns:minmax(0,1fr) 44px 48px 44px minmax(0,1fr)}
 }
+
+/* Signature experience: editorial study desk, a restrained cobalt accent, real content hierarchy.
+   Shared across the desktop and mobile app, respecting the four existing modes. */
+.app-shell{--signature-line:var(--border);--signature-accent:var(--accent)}
+.app-shell .app-sidebar{border-right:1px solid var(--signature-line);box-shadow:none}
+.app-shell .sidebar-link{border-radius:9px;min-height:44px;font-weight:600;letter-spacing:-.015em}
+.app-shell .sidebar-link.active{position:relative;font-weight:800}
+.app-shell .sidebar-link.active::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--accent)}
+.app-shell .desktop-topbar{border-bottom:1px solid var(--signature-line);padding-bottom:12px}
+.app-shell .page-title{letter-spacing:-.045em;line-height:1.13;font-weight:820}
+.app-shell .card{box-shadow:none;border-radius:14px}
+.app-shell .card-compact{border-radius:10px}
+.app-shell .btn{border-radius:9px;min-height:44px;letter-spacing:-.015em}
+.app-shell .btn-sm{min-height:38px}
+.app-shell .btn-icon{border-radius:10px;min-height:44px;min-width:44px}
+.app-shell .badge{border-radius:5px;letter-spacing:-.01em}
+.app-shell .mobile-nav-item{border-radius:9px;position:relative}
+.app-shell .mobile-nav-item.active::before{content:"";position:absolute;top:0;left:calc(50% - 10px);width:20px;height:3px;border-radius:3px;background:var(--accent)}
+.signature-desk{--desk-accent:var(--accent)}
+.signature-eyebrow{font-family:var(--font-mono);font-size:.65rem;font-weight:750;letter-spacing:.12em;text-transform:uppercase;line-height:1.4}
+.signature-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,28%);align-items:stretch;overflow:hidden;border:1px solid var(--border);background:var(--surface);border-radius:16px;min-width:0}
+.signature-hero-copy{padding:clamp(20px,3.5vw,42px);min-width:0;gap:12px;border-left:5px solid var(--accent)}
+.signature-hero-kicker{color:var(--accent-strong)}
+.signature-hero-copy .page-title{font-size:clamp(1.75rem,3.4vw,3.15rem);max-width:18ch;margin:0}
+.signature-hero-copy .page-subtitle{max-width:64ch;line-height:1.5;font-size:.93rem}
+.signature-hero-art{display:flex;flex-direction:column;justify-content:space-between;align-items:center;gap:12px;min-width:0;padding:20px 12px;color:var(--text);background:var(--surface-alt);border-left:1px solid var(--border);background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:24px 24px}
+.signature-hero-art>span{font-family:var(--font-mono);font-size:.65rem;letter-spacing:.1em;font-weight:750;background:var(--surface);padding:5px 7px;border:1px solid var(--border);text-align:center}
+.signature-hero-art img{width:min(100%,164px);height:auto;filter:drop-shadow(0 6px 0 var(--surface))}
+.signature-path{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.signature-path>a{display:flex;align-items:center;gap:10px;padding:15px 12px;min-width:0;min-height:72px;border-right:1px solid var(--border)}
+.signature-path>a:last-child{border-right:none}
+.signature-path>a:hover{background:var(--surface-alt)}
+.signature-path>a>span:nth-child(2){flex:1;min-width:0}
+.signature-path-icon{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;background:var(--soft);color:var(--accent-strong);border-radius:9px}
+.signature-path strong,.signature-path small{display:block;overflow-wrap:anywhere}
+.signature-path strong{font-size:.94rem;font-weight:780}
+.signature-path small{font-size:.71rem;color:var(--muted);line-height:1.25;margin-top:3px}
+.signature-path>a>span:last-child{font-size:.85rem;color:var(--muted)}
+.signature-desk>.grid-2>.card{border-top:3px solid var(--border)}
+.signature-desk>.grid-2>.card:nth-child(2){border-top-color:var(--accent)}
+.signature-desk>.grid-2>.card:nth-child(3){border-top-color:#dc75c2}
+.signature-desk>.grid-2>.card:nth-child(4){border-top-color:#218078}
+.watch-studio{min-width:0;border-top:3px solid var(--accent);border-bottom:1px solid var(--border);padding:14px 0;display:grid;gap:12px}
+.watch-studio-header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.watch-studio-header .signature-eyebrow{color:var(--accent-strong)}
+.watch-studio-header h2{margin:3px 0 0;font-size:1.28rem;letter-spacing:-.035em}
+.watch-studio-tag{font-family:var(--font-mono);font-size:.66rem;color:var(--muted)}
+.watch-studio-video{aspect-ratio:16/9;position:relative;border-radius:12px;overflow:hidden;background:var(--brand-ink);max-height:360px}
+.watch-studio-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.watch-studio-cover{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--brand-ink);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:.85rem;letter-spacing:.025em}
+.watch-studio-cover:disabled{cursor:default}
+.watch-studio-cover::before{content:"";position:absolute;inset:12px;border:1px solid #ffffff24;border-radius:8px;pointer-events:none}
+.watch-studio-play{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--brand-mint);color:var(--brand-ink)}
+.watch-studio-caption{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.watch-studio-caption>div{min-width:0;display:grid;gap:3px}
+.watch-studio-caption strong{font-size:.97rem}
+.watch-studio-caption span,.watch-studio-note{font-size:.79rem;line-height:1.5;color:var(--muted);margin:0;overflow-wrap:anywhere}
+.watch-studio-link{font-size:.86rem;color:var(--accent-strong);font-weight:700;min-height:44px;display:flex;align-items:center}
+.watch-search{justify-self:start}
+@media(max-width:1023px){.app-shell .app-mobile-header{border-bottom:1px solid var(--border);box-shadow:none}.signature-path{grid-template-columns:repeat(2,minmax(0,1fr))}.signature-path>a:nth-child(2){border-right:none}.signature-path>a:nth-child(-n+2){border-bottom:1px solid var(--border)}}
+@media(max-width:767px){
+ .app-shell .card{border-radius:12px}.app-shell .page-title{font-size:clamp(1.4rem,6vw,2rem)}
+ .signature-hero{grid-template-columns:minmax(0,1fr);border-radius:12px}
+ .signature-hero-copy{padding:18px 14px;border-left-width:4px;gap:10px}
+ .signature-hero-copy .page-title{font-size:clamp(1.6rem,7vw,2.1rem)}
+ .signature-hero-art{display:none}
+ .signature-hero-actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:7px}
+ .signature-hero-actions .btn{min-width:0;white-space:normal;padding:8px;font-size:.83rem}
+ .signature-path>a{padding:12px 10px;min-height:64px;gap:8px}
+ .signature-path-icon{width:32px;height:32px;flex-basis:32px}
+ .signature-path>a>span:last-child{display:none}
+ .signature-path small{font-size:.68rem}
+ .watch-studio-video{border-radius:8px}
+ .watch-studio-caption{flex-wrap:wrap}
+}
+[data-mode="reading"] .signature-hero-art{background-image:none}
+[data-mode="stress"] .app-shell .card{border-radius:12px}
