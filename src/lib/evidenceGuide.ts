@@ -55,3 +55,17 @@ export function extractGuide(query:string,evidence:Evidence[]):GuideStep[]{
  const rest=evidence.slice(1).map((item,index)=>({item,index,score:score(item)})).sort((a,b)=>b.score-a.score||a.index-b.index);
  return [first,...rest.slice(0,4).map(x=>x.item)].map(item=>({label:'Key point',evidenceId:item.id}));
 }
+
+/** Optional owner-operated local model. Production stays disabled unless explicitly built for it. */
+export const selfHostedEnabled=import.meta.env.DEV||import.meta.env.VITE_LENS_SELF_HOSTED==='true';
+export async function selfHostedAvailability():Promise<boolean>{
+ if(!selfHostedEnabled)return false;
+ try{const r=await fetch('/api/lens-local/status',{signal:AbortSignal.timeout(2000),cache:'no-store'});return r.ok&&(await r.json()).available===true;}catch{return false;}
+}
+export async function generateSelfHostedGuide(query:string,evidence:Evidence[],signal:AbortSignal):Promise<GuideStep[]|null>{
+ if(!selfHostedEnabled||signal.aborted||!evidence.length)return null;
+ const r=await fetch('/api/lens-local/guide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({query:query.slice(0,500),evidence}),signal,cache:'no-store'});
+ if(!r.ok||signal.aborted)return null;
+ const data=await r.json();
+ return validateGuide(JSON.stringify(data.steps),evidence);
+}

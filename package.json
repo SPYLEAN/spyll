@@ -12,10 +12,11 @@
     "compile:packs": "python scripts/compile-packs.py && node scripts/validate-packs.mjs",
     "validate:packs": "node scripts/validate-packs.mjs",
     "check:security": "node scripts/check-security.mjs",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/lens-local-server.test.mjs",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "prepare:audio": "python3 scripts/prepare-audio.py"
+    "prepare:audio": "python3 scripts/prepare-audio.py",
+    "lens:local": "node scripts/lens-local-server.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

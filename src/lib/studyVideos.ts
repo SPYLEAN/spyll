@@ -9,6 +9,17 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "rm-22hss203-m1-t8-scientific-method-c-114":{"id":"N6IAzlugWw0","title":"The scientific method","channel":"Khan Academy","focus":"Observation, hypotheses, experiments and refinement"},
+ "bcst-22hss101-m1-t7-swot-and-goals":{"id":"PBOtnyt7BP4","title":"How to Carry Out a Personal SWOT Analysis","channel":"Mindtools Kineo","focus":"Personal SWOT and career opportunities"},
+ "bcst-22hss101-m2-t2-letter-format":{"id":"7xUTguLaaXI","title":"Writing a Formal Business Letter","channel":"LearnFree","focus":"Business letter structure and format"},
+ "bcst-22hss101-m2-t3-email-etiquette":{"id":"amJZXjxnhTI","title":"Writing an Effective Business Email","channel":"LearnFree","focus":"Professional email structure and revision"},
+ "bcst-22hss101-m2-t4-memo-format":{"id":"eHZdnldGuls","title":"Writing a Clear Business Memo","channel":"LearnFree","focus":"Memo header, body and revision"},
+ "bcst-22hss101-m3-t7-negotiation":{"id":"4HzZXoOPObg","title":"What the Best Negotiators Do Differently","channel":"Harvard Business Review","focus":"Collaborative negotiation and understanding the other party"},
+ "bp-23csede11-m5-t3-connection-and-shell":{"id":"fbYExfeFsI0","title":"MongoDB & Node.js: Connecting & CRUD Operations (Part 1 of 4)","channel":"MongoDB","focus":"Node connection demonstration; shell commands remain in course notes","start":60},
+ "bp-23csede11-m5-t6-mongoose-crud-workflow":{"id":"5E4YC-AyqCM","title":"Mongoose + Express CRUD: Perform Create, Read, Update, Delete in MongoDB","channel":"Thapa Technical","focus":"CRUD with Mongoose; Hindi-language walkthrough, use notes for exam syntax"},
+ "dmnd-23csede21-m3-t6-consistency-transactions-availability":{"id":"bdS03tgD2QQ","title":"MongoDB & Node.js: Create an ACID Transaction (Part 3 of 4)","channel":"MongoDB","focus":"ACID transactions and sessions; availability and consistency trade-offs remain in notes","start":66},
+ "dmnd-23csede21-m3-t7-use-cases-and-limitations":{"id":"fbYExfeFsI0","title":"MongoDB & Node.js: Connecting & CRUD Operations (Part 1 of 4)","channel":"MongoDB","focus":"Example document database application; limitations remain in notes","start":502},
+
  'rm-22hss203-m4-t6-sample-size':{id:'dRYKi6pIUaU',title:"Cochran's Formula for Sample Size",channel:'Stephanie Glen',focus:'Cochran formula and confidence-level assumptions; use course notes for finite-population adjustment'},
 
  "rm-22hss203-m1-t6-good-research-and-thinking-barriers":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Justifying research choices; thinking barriers remain in course notes","start":3339},
