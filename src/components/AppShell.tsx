@@ -34,6 +34,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isExamRoute = pathname.startsWith('/exam/') && !pathname.endsWith('/results');
   const subjectMatch=pathname.match(/^\/subject\/([^/]+)\/.+/);
   useEffect(()=>setMobileMenuOpen(false),[pathname]);
+  useEffect(()=>{if(!mobileMenuOpen)return;const prev=document.body.style.overflow;document.body.style.overflow='hidden';const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setMobileMenuOpen(false)};window.addEventListener('keydown',onKey);return()=>{document.body.style.overflow=prev;window.removeEventListener('keydown',onKey)}},[mobileMenuOpen]);
   const isStress = settings.mode === 'stress';
   const isReading = settings.mode === 'reading';
 
@@ -235,11 +236,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Native-App-Like Bottom Navigation */}
       {!isExamRoute && <nav className="app-mobile-nav" aria-label="Mobile navigation">
-        <Link to="/dashboard" className={`mobile-nav-item${isActive('/dashboard') ? ' active' : ''}`}>
+        <Link to="/dashboard" className={`mobile-nav-item${isActive('/dashboard') ? ' active' : ''}`} ariaCurrent={isActive('/dashboard')?'page':undefined}>
           <Icon name="home" size={20} />
           <span>Home</span>
         </Link>
-        <Link to="/subjects" className={`mobile-nav-item${isActive('/subjects') || pathname.startsWith('/subject/') ? ' active' : ''}`}>
+        <Link to="/subjects" className={`mobile-nav-item${isActive('/subjects') || pathname.startsWith('/subject/') ? ' active' : ''}`} ariaCurrent={isActive('/subjects')||pathname.startsWith('/subject/')?'page':undefined}>
           <Icon name="library" size={20} />
           <span>Subjects</span>
         </Link>
@@ -247,7 +248,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <img src="/assets/mascots/spyll-chat-bubble-v1.webp" width={30} height={30} alt="" aria-hidden="true"/>
           <span>Ask spyll.</span>
         </button>
-        <Link to="/clutch" className={`mobile-nav-item${isActive('/clutch') ? ' active' : ''}`}>
+        <Link to="/clutch" className={`mobile-nav-item${isActive('/clutch') ? ' active' : ''}`} ariaCurrent={isActive('/clutch')?'page':undefined}>
           <Icon name="bolt" size={20} />
           <span>Plan</span>
         </Link>
