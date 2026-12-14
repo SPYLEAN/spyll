@@ -4,6 +4,7 @@
  * Zero external AI, zero fake typing indicators, strict source grounding.
  */
 import { useEffect, useMemo, useState } from 'react';
+import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import {
@@ -138,6 +139,14 @@ export function AskWorkspace({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialQuery, packs.length]);
+
+  // Re-run a submitted query automatically once offline packs finish hydrating from IndexedDB
+  useEffect(() => {
+    if (submittedQuery && effective.format && packs.length > 0 && response?.status === 'no_match') {
+      executeRetrieval(submittedQuery, effective.format);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [packs.length]);
 
   // Re-format active answer immediately whenever format/mode changes without re-entering query!
   useEffect(() => {
@@ -624,7 +633,7 @@ export function AskWorkspace({
           <div className="reading-prose stack-sm">
             {currentAns.formula && <code className="code-block">{currentAns.formula}</code>}
 
-            <pre className="answer-block">{currentAns.primaryText}</pre>
+            <pre className="answer-block">{formatReadableAnswerText(currentAns.primaryText)}</pre>
 
             {currentAns.bullets.length > 0 && (!isStress || stressExpanded) && (
               <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>

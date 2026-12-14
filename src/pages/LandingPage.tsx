@@ -52,7 +52,7 @@ export default function LandingPage() {
       {/* Top Navigation */}
       <header className="landing-nav">
         <Link to="/" aria-label="spyll. home">
-          <Wordmark variant={settings.mode === 'reading' ? 'ink' : 'pink'} height={30} />
+          <Wordmark mode={settings.mode} height={30} />
         </Link>
 
         <nav className="landing-nav-links" aria-label="Primary">
@@ -79,8 +79,9 @@ export default function LandingPage() {
 
           <h1 className="landing-h1">
             Tomorrow&rsquo;s exam.{' '}
+            <span>Today&rsquo;s </span>
             <span className="landing-underline-wrap">
-              Today&rsquo;s comeback.
+              comeback.
               <img
                 src="/assets/decorations/underline-pink.svg"
                 alt=""

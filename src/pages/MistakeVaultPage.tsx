@@ -4,6 +4,7 @@
  * model answer, consecutive-pass progress, and direct launch into Adaptive Revision Loop.
  */
 import { useState } from 'react';
+import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link } from '../lib/router';
 import { PASSES_REQUIRED_FOR_MASTERY } from '../engines/loopEngine';
@@ -154,7 +155,7 @@ export default function MistakeVaultPage() {
                       <div>
                         <strong style={{ fontSize: '0.84rem' }}>Model Answer:</strong>
                         <pre className="answer-block" style={{ marginTop: 6, fontSize: '0.88rem' }}>
-                          {q.modelAnswer}
+                          {formatReadableAnswerText(q.modelAnswer)}
                         </pre>
                       </div>
                     )}

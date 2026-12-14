@@ -341,9 +341,12 @@ button {
   display: inline-block;
 }
 .landing-underline-svg {
+  display: block;
   width: 100%;
+  max-width: 280px;
   height: 14px;
-  margin-top: -2px;
+  margin: -2px auto 0;
+  object-fit: fill;
   pointer-events: none;
 }
 .landing-subtitle {
@@ -599,7 +602,7 @@ button {
   width: 100%;
   max-width: 1180px;
   margin: 0 auto;
-  padding: 18px 16px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);
+  padding: 18px 16px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 76px);
   min-width: 0;
 }
 
@@ -1034,20 +1037,20 @@ table.spyll-table th {
    ========================================================================== */
 .spill-launcher {
   position: fixed;
-  right: 14px;
-  bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 12px);
+  right: 12px;
+  bottom: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 10px);
   z-index: 60;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 46px;
-  padding: 10px 16px;
+  gap: 7px;
+  min-height: 40px;
+  padding: 8px 14px;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border);
   background: var(--brand-ink);
   color: #FFFFFF;
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.85rem;
   letter-spacing: -0.01em;
   box-shadow: 0 10px 28px rgba(11, 15, 42, 0.2);
   transition: transform var(--motion-duration) ease, background var(--motion-duration) ease;
@@ -1092,9 +1095,15 @@ table.spyll-table th {
   box-shadow: var(--shadow-soft);
 }
 @media (min-width: 1024px) {
+  .app-main {
+    padding: 20px 28px 92px;
+  }
   .spill-launcher {
     right: 24px;
     bottom: 24px;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
   }
 }
 
@@ -1148,24 +1157,42 @@ table.spyll-table th {
 .spill-body {
   flex: 1;
   overflow-y: auto;
-  padding: 18px 20px 24px;
+  padding: 14px 18px 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
+}
+.spill-body .textarea {
+  min-height: 92px;
+}
+.spill-panel .tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 4px;
+}
+.spill-panel .tabs::-webkit-scrollbar {
+  display: none;
+}
+.spill-panel .tab-btn {
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 6px 11px;
+  font-size: 0.82rem;
 }
 .spill-cat-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 .spill-cat-chip {
-  min-height: 34px;
-  padding: 6px 12px;
+  min-height: 30px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   border: 1.5px solid var(--border);
   background: var(--surface);
   color: var(--text);
-  font-size: 0.81rem;
+  font-size: 0.78rem;
   font-weight: 650;
   transition: background var(--motion-duration) ease, border-color var(--motion-duration) ease;
 }

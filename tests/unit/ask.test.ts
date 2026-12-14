@@ -20,6 +20,15 @@ describe('ASK: Deterministic Academic Retrieval Across RM, BCST, BP & DMND', () 
   it('retrieves exact questions, alternate phrasings, acronyms & typo queries cleanly under 100ms', () => {
     clearAskIndexCache();
 
+    // Initialize lazy per-pack index once (Section 15: <100ms target after index initialization)
+    runAskQuery({
+      query: 'research',
+      packs: allPacks,
+      scope: 'subject',
+      context: { subjectId: rmPack.subject.id },
+      format: 'instant',
+    });
+
     // 1. Exact question retrieval (RM)
     const exact = runAskQuery({
       query: 'Define research.',

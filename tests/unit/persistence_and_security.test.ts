@@ -17,8 +17,43 @@ import {
   applyDeferredPackUpdate,
   importLocalSubjectPack,
 } from '../../src/lib/packManager';
-import { createExamAttempt } from '../../src/engines/examEngine';
+import { createExamAttempt, generateDeterministicPaper, normalizeQuestionStem } from '../../src/engines/examEngine';
+import { formatReadableAnswerText } from '../../src/lib/formatAnswer';
 import { checkRateLimit, verifyStudioAdminRequest } from '../../api/_lib/auth';
+import studioSessionHandler from '../../api/studio/session';
+import studioPublishHandler from '../../api/studio/publish';
+import studioRollbackHandler from '../../api/studio/rollback';
+import studioSpillsHandler from '../../api/studio/spills';
+import spillSubmitHandler from '../../api/spill/submit';
+import type { IncomingMessage, ServerResponse } from 'node:http';
+
+function mockReq(method: string, headers: Record<string, string> = {}, body = ''): IncomingMessage {
+  async function* gen() {
+    if (body) yield Buffer.from(body, 'utf8');
+  }
+  return Object.assign(gen(), {
+    method,
+    url: '/',
+    headers,
+    socket: { remoteAddress: '127.0.0.1' },
+  }) as unknown as IncomingMessage;
+}
+
+function mockRes() {
+  const state = { status: 0, headers: {} as Record<string, string>, body: '' };
+  const res = {
+    writeHead(status: number, headers?: Record<string, string>) {
+      state.status = status;
+      if (headers) state.headers = headers;
+      return res;
+    },
+    end(chunk?: string) {
+      if (chunk) state.body += chunk;
+      return res;
+    },
+  } as unknown as ServerResponse;
+  return { res, state };
+}
 
 const rmPack: SubjectPack = JSON.parse(
   fs.readFileSync(path.resolve('public/content/packs/rm-22hss203/1.0.0/pack.json'), 'utf8')
@@ -130,5 +165,70 @@ describe('IndexedDB Persistence, Backup, Deferred Updates & Server Authorization
       expect(checkRateLimit(key).allowed).toBe(true);
     }
     expect(checkRateLimit(key).allowed).toBe(false);
+  });
+
+  it('rejects unauthorized requests on all /api/studio/* handlers and honestly returns 503 when unconfigured', async () => {
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+    // 1. Unconfigured environment -> honest 503 (never fakes remote delivery/publish)
+    const rSpill503 = mockRes();
+    await spillSubmitHandler(mockReq('POST', {}, '{}'), rSpill503.res);
+    expect(rSpill503.state.status).toBe(503);
+
+    const rPub503 = mockRes();
+    await studioPublishHandler(mockReq('POST', {}, '{}'), rPub503.res);
+    expect(rPub503.state.status).toBe(503);
+
+    // 2. Configured environment without Bearer token -> 401 across every Studio endpoint
+    process.env.SUPABASE_URL = 'https://example.supabase.co';
+    process.env.SUPABASE_SERVICE_ROLE_KEY = 'test-service-role-key-not-real';
+
+    for (const [handler, method] of [
+      [studioSessionHandler, 'GET'],
+      [studioPublishHandler, 'POST'],
+      [studioRollbackHandler, 'POST'],
+      [studioSpillsHandler, 'GET'],
+    ] as const) {
+      const r = mockRes();
+      await handler(mockReq(method, {}), r.res);
+      expect(r.state.status).toBe(401);
+    }
+
+    // 3. Invalid short token -> 401
+    const rBad = mockRes();
+    await studioRollbackHandler(mockReq('POST', { authorization: 'Bearer bad' }, '{}'), rBad.res);
+    expect(rBad.state.status).toBe(401);
+
+    delete process.env.SUPABASE_URL;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  });
+
+  it('prevents punctuation-only near-duplicate RM questions from appearing together in a generated mock exam', () => {
+    const paper = generateDeterministicPaper(rmPack, {
+      title: 'Full Exhaustive Dedupe Audit',
+      templateId: 'custom',
+      officialPattern: false,
+      sections: [
+        { name: '2M', marksPerQuestion: 2, count: 60, perModuleSpread: true },
+        { name: '5M', marksPerQuestion: 5, count: 50, perModuleSpread: true },
+        { name: '10M', marksPerQuestion: 10, count: 40, perModuleSpread: true },
+      ],
+      modules: [],
+      timed: false,
+      durationMinutes: 180,
+      seed: 20261215,
+    });
+
+    const stems = paper.questions.map((q) => normalizeQuestionStem(q.question));
+    expect(new Set(stems).size).toBe(stems.length);
+  });
+
+  it('tidies PDF soft-wrap indentation and mid-sentence prose wraps without altering code snippets or academic wording', () => {
+    const ragged = '1. First point\n         continued soft-wrap line\n         • indented bullet';
+    expect(formatReadableAnswerText(ragged)).toBe('1. First point continued soft-wrap line\n  • indented bullet');
+
+    const codeAnswer = 'const app = express();\napp.use(express.json());\napp.get("/api", (req, res) => {\n    return res.json({ ok: true });\n});';
+    expect(formatReadableAnswerText(codeAnswer)).toBe(codeAnswer);
   });
 });

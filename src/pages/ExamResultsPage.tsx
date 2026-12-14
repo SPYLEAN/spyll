@@ -5,6 +5,7 @@
  * - Sends wrong, skipped, partial (<65%), and low-confidence answers into Mistake Vault
  */
 import { useMemo, useState } from 'react';
+import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link } from '../lib/router';
 import { computeSeparatedScores } from '../engines/examEngine';
@@ -233,7 +234,7 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
                         STRUCTURED MODEL ANSWER
                       </div>
                       <pre className="answer-block" style={{ fontSize: '0.88rem' }}>
-                        {q.modelAnswer}
+                        {formatReadableAnswerText(q.modelAnswer)}
                       </pre>
                     </div>
                   </div>

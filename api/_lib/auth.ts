@@ -13,18 +13,64 @@ const RATE_WINDOW_MS = 60_000;
 const RATE_MAX_REQ = 30;
 const rateBuckets = new Map<string, { count: number; resetAt: number }>();
 
-export function checkRateLimit(clientKey: string): { allowed: boolean; retryAfterSec: number } {
+export function checkRateLimit(clientKey: string, maxReq = RATE_MAX_REQ): { allowed: boolean; retryAfterSec: number } {
   const now = Date.now();
   const existing = rateBuckets.get(clientKey);
   if (!existing || now >= existing.resetAt) {
     rateBuckets.set(clientKey, { count: 1, resetAt: now + RATE_WINDOW_MS });
     return { allowed: true, retryAfterSec: 0 };
   }
-  if (existing.count >= RATE_MAX_REQ) {
+  if (existing.count >= maxReq) {
     return { allowed: false, retryAfterSec: Math.ceil((existing.resetAt - now) / 1000) };
   }
   existing.count += 1;
   return { allowed: true, retryAfterSec: 0 };
+}
+
+/**
+ * Durable cross-invocation rate limiting backed by Supabase PostgreSQL RPC
+ * `public.check_api_rate_limit`. Falls back cleanly to local in-memory bucket
+ * when Supabase is not configured or the RPC is unavailable.
+ */
+export async function checkDurableRateLimit(
+  clientKey: string,
+  maxReq = RATE_MAX_REQ,
+  windowSeconds = 60
+): Promise<{ allowed: boolean; retryAfterSec: number; durable: boolean }> {
+  const env = getServerEnv();
+  if (!env.supabaseUrl || !env.serviceRoleKey) {
+    const local = checkRateLimit(clientKey, maxReq);
+    return { ...local, durable: false };
+  }
+  try {
+    const rpcRes = await fetch(`${env.supabaseUrl}/rest/v1/rpc/check_api_rate_limit`, {
+      method: 'POST',
+      headers: {
+        apikey: env.serviceRoleKey,
+        Authorization: `Bearer ${env.serviceRoleKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        p_key: clientKey.slice(0, 120),
+        p_max: maxReq,
+        p_window_seconds: windowSeconds,
+      }),
+    });
+    if (rpcRes.ok) {
+      const rows = (await rpcRes.json()) as Array<{ allowed: boolean; retry_after_sec: number }>;
+      if (rows[0]) {
+        return {
+          allowed: Boolean(rows[0].allowed),
+          retryAfterSec: Number(rows[0].retry_after_sec || 0),
+          durable: true,
+        };
+      }
+    }
+  } catch {
+    // Fall back to per-instance rate limit if transient network hiccup occurs
+  }
+  const fallback = checkRateLimit(clientKey, maxReq);
+  return { ...fallback, durable: false };
 }
 
 export function getServerEnv() {

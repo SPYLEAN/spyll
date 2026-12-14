@@ -6,6 +6,7 @@
  * - Clearly explains when alternate bank questions for a concept are exhausted
  */
 import { useMemo, useState } from 'react';
+import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import {
@@ -241,7 +242,7 @@ export default function AdaptiveLoopPage() {
                         MODEL ANSWER
                       </div>
                       <pre className="answer-block" style={{ fontSize: '0.88rem' }}>
-                        {currentItem.question.modelAnswer}
+                        {formatReadableAnswerText(currentItem.question.modelAnswer)}
                       </pre>
                     </div>
                   </div>

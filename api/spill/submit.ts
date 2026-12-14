@@ -15,7 +15,7 @@ import {
   routeSpillCategory,
   validateSpillPayload,
 } from '../../src/schema/spill';
-import { checkRateLimit, getServerEnv } from '../_lib/auth';
+import { checkDurableRateLimit, getServerEnv } from '../_lib/auth';
 
 const MAX_REQUEST_BYTES = 6 * 1024 * 1024; // Covers up to 2 × 2 MB base64 attachments + JSON
 
@@ -41,7 +41,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
-  const rl = checkRateLimit(`spill-submit:${ip}`);
+  const rl = await checkDurableRateLimit(`spill-submit:${ip}`, 15, 60);
   if (!rl.allowed) {
     res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfterSec) });
     res.end(JSON.stringify({ error: 'Too many submissions in a short window. Please retry shortly.' }));

@@ -9,7 +9,8 @@
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sanitizeSubjectPack, validateSubjectPack, type SubjectPack } from '../../src/schema/contentPack';
-import { checkRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
+import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
+import { syncPublishedManifest } from '../_lib/manifest';
 
 const MAX_PACK_BYTES = 5 * 1024 * 1024;
 
@@ -33,9 +34,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
-  const rl = checkRateLimit(`publish:${ip}`);
+  const rl = await checkDurableRateLimit(`publish:${ip}`, 20, 60);
   if (!rl.allowed) {
-    res.writeHead(429, { 'Content-Type': 'application/json' });
+    res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfterSec) });
     res.end(JSON.stringify({ error: 'Rate limit exceeded.' }));
     return;
   }
@@ -112,6 +113,52 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     }),
   });
 
+  // Update active version pointer on subjects table
+  await fetch(
+    `${env.supabaseUrl}/rest/v1/subjects?id=eq.${encodeURIComponent(sanitized.subject.id)}`,
+    {
+      method: 'PATCH',
+      headers: {
+        apikey: env.serviceRoleKey,
+        Authorization: `Bearer ${env.serviceRoleKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        active_version: sanitized.packVersion,
+        updated_at: new Date().toISOString(),
+      }),
+    }
+  );
+
+  // Atomically synchronize live manifest.json in Supabase Storage AFTER immutable upload succeeded
+  const manifestSync = await syncPublishedManifest(env, {
+    subjectId: sanitized.subject.id,
+    packVersion: sanitized.packVersion,
+    storagePath,
+    sha256,
+    bytes: packBytes.length,
+    subjectMeta: {
+      code: sanitized.subject.code,
+      shortCode: sanitized.subject.shortCode,
+      name: sanitized.subject.name,
+      stream: sanitized.subject.stream,
+      streamLabel: sanitized.subject.streamLabel,
+      examDate: sanitized.subject.examDate,
+      examStartIso: sanitized.subject.examStartIso,
+      examEndIso: sanitized.subject.examEndIso,
+      durationMinutes: sanitized.subject.durationMinutes,
+      accentToken: sanitized.subject.accentToken,
+      tagline: sanitized.subject.tagline,
+      verificationStatus: sanitized.subject.verificationStatus,
+      counts: {
+        modules: sanitized.modules.length,
+        topics: sanitized.modules.reduce((acc, m) => acc + m.topics.length, 0),
+        questions: sanitized.questions.length,
+        flashcards: sanitized.flashcards.length,
+      },
+    },
+  });
+
   // Write audit log
   await fetch(`${env.supabaseUrl}/rest/v1/studio_audit_log`, {
     method: 'POST',
@@ -125,7 +172,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       actor_email: auth.admin.email,
       action: 'publish_pack',
       target_id: `${sanitized.subject.id}@${sanitized.packVersion}`,
-      details: { sha256, bytes: packBytes.length },
+      details: { sha256, bytes: packBytes.length, manifestSynced: manifestSync.ok },
     }),
   });
 
@@ -138,6 +185,8 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       sha256,
       bytes: packBytes.length,
       storagePath,
+      manifestSynced: manifestSync.ok,
+      manifestUrl: manifestSync.manifestUrl,
     })
   );
 }

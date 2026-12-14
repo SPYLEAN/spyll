@@ -259,3 +259,51 @@ create policy "public_read_approved_changelog" on public.spill_changelog
   for select using (approved = true);
 create policy "studio_admins_manage_changelog" on public.spill_changelog
   for all using (public.is_studio_admin()) with check (public.is_studio_admin());
+
+-- ============================================================================
+-- Durable Cross-Invocation API Rate Limiting (Vercel Serverless + Supabase)
+-- RLS enabled with no public policies -> only callable via service role / RPC.
+-- ============================================================================
+create table if not exists public.api_rate_limits (
+  bucket_key text primary key,
+  request_count integer not null default 1,
+  window_reset_at timestamptz not null
+);
+
+alter table public.api_rate_limits enable row level security;
+
+create or replace function public.check_api_rate_limit(
+  p_key text,
+  p_max integer default 30,
+  p_window_seconds integer default 60
+)
+returns table (allowed boolean, retry_after_sec integer)
+language plpgsql
+security definer
+as $$
+declare
+  v_now timestamptz := now();
+  v_reset timestamptz := v_now + make_interval(secs => p_window_seconds);
+  v_count integer;
+  v_existing_reset timestamptz;
+begin
+  insert into public.api_rate_limits (bucket_key, request_count, window_reset_at)
+  values (p_key, 1, v_reset)
+  on conflict (bucket_key) do update
+    set request_count = case
+          when public.api_rate_limits.window_reset_at <= v_now then 1
+          else public.api_rate_limits.request_count + 1
+        end,
+        window_reset_at = case
+          when public.api_rate_limits.window_reset_at <= v_now then v_reset
+          else public.api_rate_limits.window_reset_at
+        end
+  returning request_count, window_reset_at into v_count, v_existing_reset;
+
+  if v_count > p_max then
+    return query select false, greatest(1, ceil(extract(epoch from (v_existing_reset - v_now)))::integer);
+  else
+    return query select true, 0;
+  end if;
+end;
+$$;

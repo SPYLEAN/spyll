@@ -252,4 +252,100 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.goto('/ask');
     await expect(page.getByText(/ASK is paused during timed closed-book mock examinations/i)).toBeVisible();
   });
+
+  test('Operation Ship complete continuous student journey: stream -> decode -> ask -> flashcard -> exam -> mistakes -> loop -> clutch -> offline cold reload', async ({
+    page,
+    context,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+
+    // 1. Open website & verify lazy chunks are NOT fetched on initial landing load
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: /Tomorrow/i })).toBeVisible();
+    const initialResources = await page.evaluate(() =>
+      performance.getEntriesByType('resource').map((r) => new URL(r.name).pathname)
+    );
+    expect(initialResources.some((p) => p.includes('StudioPage'))).toBe(false);
+    expect(initialResources.some((p) => p.includes('SpillPanel'))).toBe(false);
+    expect(initialResources.some((p) => p.includes('AskWorkspace'))).toBe(false);
+
+    // 2. Choose elective stream (NoSQL) on Dashboard
+    await page.goto('/dashboard');
+    await page.getByRole('button', { name: /NoSQL \(23CSEDE21\)/i }).click();
+    await expect(page.getByText('23CSEDE21').first()).toBeVisible();
+
+    // 3. Open Research Methodology -> Read Topic -> Mark Studied
+    await page.goto('/subject/rm-22hss203/module/1');
+    await expect(page.getByRole('heading', { name: /Research objectives/i })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole('button', { name: /Mark studied/i }).click();
+    await expect(page.getByRole('button', { name: /Studied/i })).toBeVisible();
+
+    // 4. Ask a question -> change format -> turn into flashcard
+    await page.goto('/ask?subject=rm-22hss203');
+    await page.getByRole('searchbox', { name: /Ask an academic question/i }).fill('Explain Cronbach alpha reliability');
+    const shortBtn = page.getByRole('button', { name: /^Short/i }).first();
+    if (await shortBtn.isVisible()) {
+      await shortBtn.click();
+    } else {
+      await page.getByRole('search').getByRole('button', { name: 'Ask', exact: true }).click();
+    }
+    await expect(page.getByText(/Source Reference & Verification/i)).toBeVisible();
+    await page.getByRole('button', { name: 'Detailed', exact: true }).click();
+    await page.getByRole('button', { name: /Turn into a flashcard/i }).click();
+    await expect(page.getByRole('button', { name: /Saved to Flashcards/i })).toBeVisible();
+
+    // 5. Attempt a timed mock exam -> verify SPILL is hidden & closed-book badge is shown -> submit
+    await page.goto('/subject/rm-22hss203/exam/new');
+    await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
+    await page.getByRole('button', { name: /Start Examination/i }).click();
+    await expect(page.locator('#exam-answer-box')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Open SPILL/i })).toHaveCount(0);
+    await expect(page.getByText(/Closed-book exam active/i)).toBeVisible();
+
+    await page.getByRole('button', { name: /Submit Paper/i }).click();
+    await page.getByRole('button', { name: /Submit & Review Model Answers/i }).click();
+    await expect(page.getByText(/AUTO-GRADED OBJECTIVE/i)).toBeVisible();
+
+    // 6. Verify skipped items entered Mistake Vault -> open LOOP -> create 1-Hour CLUTCH plan
+    await page.goto('/mistakes');
+    await expect(page.getByRole('heading', { name: /Mistake Vault/i })).toBeVisible();
+    await page.goto('/loop');
+    await expect(page.getByRole('heading', { name: /Adaptive Mistake Loop/i })).toBeVisible();
+    await page.goto('/clutch');
+    await page.getByRole('button', { name: '1 hour', exact: true }).click();
+    await expect(page.getByText(/Realistic Scope \(60 min\)/i)).toBeVisible();
+
+    // 7. Ensure Service Worker is active & RM pack is downloaded, then go OFFLINE and reload cold!
+    await page.goto('/offline');
+    await expect(page.getByText(/Offline Ready/i).first()).toBeVisible({ timeout: 15_000 });
+    await page.waitForTimeout(900);
+
+    await context.setOffline(true);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await expect(page.getByText(/Offline mode active/i)).toBeVisible();
+
+    // Continue studying, ASK, flashcards & CLUTCH completely offline with progress preserved!
+    await page.goto('/subject/rm-22hss203/module/1');
+    await expect(page.getByRole('button', { name: /Studied/i })).toBeVisible();
+    await page.goto('/ask?subject=rm-22hss203');
+    await page.getByRole('searchbox', { name: /Ask an academic question/i }).fill('What is NOIR?');
+    await page.getByRole('search').getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(page.locator('article').getByText('22HSS203').first()).toBeVisible();
+
+    await context.setOffline(false);
+  });
+
+  test('Offline failure safety: corrupted JSON pack import is safely rejected without damaging local store', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/offline');
+    const fileInput = page.locator('input[type="file"][accept*="json"]');
+    await fileInput.setInputFiles({
+      name: 'corrupted-pack.json',
+      mimeType: 'application/json',
+      buffer: Buffer.from(JSON.stringify({ schemaVersion: 'broken', subject: {} }), 'utf8'),
+    });
+    await expect(page.getByText(/invalid|failed|schema|error/i).first()).toBeVisible({ timeout: 8_000 });
+  });
 });

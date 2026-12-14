@@ -118,7 +118,11 @@ export default function SpillStudioTab({
 
   const selected = records.find((r) => r.id === selectedId) ?? filtered[0] ?? null;
 
-  const persistUpdate = async (updated: SpillRecord, actionLabel: string) => {
+  const persistUpdate = async (
+    updated: SpillRecord,
+    actionLabel: string,
+    extra?: { newResponse?: string; newAdminNote?: string }
+  ) => {
     setErrMsg(null);
     setToast(null);
     if (session.mode === 'supabase') {
@@ -128,7 +132,7 @@ export default function SpillStudioTab({
           Authorization: `Bearer ${session.accessToken}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ record: updated, actionLabel }),
+        body: JSON.stringify({ record: updated, actionLabel, ...extra }),
       });
       if (!res.ok) {
         setErrMsg('Failed to update SPILL submission on server.');
@@ -612,7 +616,8 @@ export default function SpillStudioTab({
                           setReplyInput('');
                           persistUpdate(
                             { ...selected, responses: [...selected.responses, resp] },
-                            'Posted human response'
+                            'Posted human response',
+                            { newResponse: resp.body }
                           );
                         }}
                       >
@@ -648,7 +653,8 @@ export default function SpillStudioTab({
                           setNoteInput('');
                           persistUpdate(
                             { ...selected, internalNotes: [...selected.internalNotes, note] },
-                            'Added internal note'
+                            'Added internal note',
+                            { newAdminNote: note.body }
                           );
                         }}
                       >

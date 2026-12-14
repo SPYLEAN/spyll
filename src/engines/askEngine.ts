@@ -202,6 +202,8 @@ const QUERY_STOPWORDS = new Set([
   'do', 'does', 'did', 'tell', 'me', 'us', 'please', 'explain', 'define', 'describe', 'give', 'write',
   'state', 'list', 'mean', 'means', 'meaning', 'definition', 'short', 'brief', 'note', 'notes', 'answer',
   'question', 'marks', 'mark', 'exam', 'i', 'my', 'we', 'our', 'you', 'your', 'and', 'or', 'but',
+  'good', 'best', 'effective', 'important', 'strong', 'make', 'makes', 'work', 'works', 'using', 'use',
+  'used', 'guidelines', 'concept', 'concepts', 'main', 'key', 'basic', 'mention', 'any', 'one', 'two',
 ]);
 
 // ============================================================================
@@ -281,21 +283,28 @@ function expandTokensWithAliases(tokens: string[]): { core: string[]; expanded: 
   return { core: tokens, expanded };
 }
 
-/** Bounded Levenshtein edit distance (exits early if > maxDist). */
+const EDIT_PREV = new Int16Array(64);
+const EDIT_CURR = new Int16Array(64);
+
+/** Zero-allocation bounded Levenshtein edit distance (exits early if > maxDist). */
 function boundedEditDistance(a: string, b: string, maxDist: number): number {
   if (a === b) return 0;
   const la = a.length;
   const lb = b.length;
-  if (Math.abs(la - lb) > maxDist) return maxDist + 1;
-  let prev = new Array<number>(lb + 1);
-  let curr = new Array<number>(lb + 1);
+  if (Math.abs(la - lb) > maxDist || lb >= 63) return maxDist + 1;
+  let prev = EDIT_PREV;
+  let curr = EDIT_CURR;
   for (let j = 0; j <= lb; j++) prev[j] = j;
   for (let i = 1; i <= la; i++) {
     curr[0] = i;
     let rowMin = i;
+    const ca = a.charCodeAt(i - 1);
     for (let j = 1; j <= lb; j++) {
-      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-      const val = Math.min(prev[j]! + 1, curr[j - 1]! + 1, prev[j - 1]! + cost);
+      const cost = ca === b.charCodeAt(j - 1) ? 0 : 1;
+      const del = prev[j]! + 1;
+      const ins = curr[j - 1]! + 1;
+      const sub = prev[j - 1]! + cost;
+      const val = del < ins ? (del < sub ? del : sub) : (ins < sub ? ins : sub);
       curr[j] = val;
       if (val < rowMin) rowMin = val;
     }
@@ -336,13 +345,19 @@ interface IndexedDoc {
   rawGlossary?: GlossaryItem;
 }
 
-const packIndexCache = new Map<string, IndexedDoc[]>();
+interface PackIndexBundle {
+  docs: IndexedDoc[];
+  idf: Map<string, number>;
+  defaultIdf: number;
+}
+
+const packIndexCache = new Map<string, PackIndexBundle>();
 
 export function clearAskIndexCache(): void {
   packIndexCache.clear();
 }
 
-function getPackIndex(pack: SubjectPack): IndexedDoc[] {
+function getPackIndex(pack: SubjectPack): PackIndexBundle {
   const key = `${pack.subject.id}@${pack.packVersion}:${pack.questions.length}:${pack.knowledgeEntries?.length ?? 0}`;
   const cached = packIndexCache.get(key);
   if (cached) return cached;
@@ -519,8 +534,24 @@ function getPackIndex(pack: SubjectPack): IndexedDoc[] {
     });
   }
 
-  packIndexCache.set(key, docs);
-  return docs;
+  // Compute fast smoothed title-IDF once per pack (zero extra Set allocations)
+  const titleDf = new Map<string, number>();
+  for (const d of docs) {
+    for (const tok of d.titleTokens) {
+      titleDf.set(tok, (titleDf.get(tok) ?? 0) + 1);
+    }
+  }
+  const N = Math.max(1, docs.length);
+  const idf = new Map<string, number>();
+  for (const [tok, df] of titleDf) {
+    // Smooth power-scaled IDF bounded in [0.35, 2.8] so distinctive terms (email, report, questionnaire) outrank subject-wide terms (business, research, communication)
+    const raw = Math.log((N + 1) / (df + 1));
+    idf.set(tok, Math.min(2.8, Math.max(0.35, raw / 1.9)));
+  }
+  const defaultIdf = 1.1;
+  const bundle: PackIndexBundle = { docs, idf, defaultIdf };
+  packIndexCache.set(key, bundle);
+  return bundle;
 }
 
 // ============================================================================
@@ -870,7 +901,24 @@ export function runAskQuery(args: {
   const scored: Array<{ doc: IndexedDoc; pack: SubjectPack; score: number }> = [];
 
   for (const pack of targetPacks) {
-    const docs = getPackIndex(pack);
+    const { docs, idf, defaultIdf } = getPackIndex(pack);
+    const weightOf = (tok: string) => idf.get(tok) ?? defaultIdf;
+
+    // Pre-resolve out-of-vocabulary typos ONCE against the pack's unique title vocabulary (O(V) instead of O(Docs * Tokens))
+    const typoTargets = new Map<string, string[]>();
+    for (const tok of coreTokens) {
+      if (tok.length >= 5 && !idf.has(tok)) {
+        const maxD = tok.length >= 8 ? 2 : 1;
+        const matches: string[] = [];
+        for (const vocabWord of idf.keys()) {
+          if (vocabWord.length >= 5 && boundedEditDistance(tok, vocabWord, maxD) <= maxD) {
+            matches.push(vocabWord);
+          }
+        }
+        if (matches.length > 0) typoTargets.set(tok, matches);
+      }
+    }
+
     for (const doc of docs) {
       if (args.scope === 'topic' && args.context.topicId && doc.topicId !== args.context.topicId) {
         continue;
@@ -880,24 +928,31 @@ export function runAskQuery(args: {
       }
 
       let score = 0;
+      let exactPhraseMatched = false;
 
       // 1. Exact canonical or alternate phrase match
       for (const phrase of doc.phrasesNorm) {
         if (phrase === norm) {
-          score += 90;
+          score += 95;
+          exactPhraseMatched = true;
         } else if (phrase.includes(norm) && norm.length >= 5) {
-          score += 42;
+          score += 44;
+          exactPhraseMatched = true;
         } else if (norm.includes(phrase) && phrase.length >= 6) {
           score += 36;
+          exactPhraseMatched = true;
         }
       }
 
-      // 2. Core token & prefix & typo-tolerant matching
+      // 2. Core token & prefix & bounded typo-tolerant matching (IDF-weighted)
       let coreMatched = 0;
+      let titleExactOrTypoMatches = 0;
       for (const tok of coreTokens) {
+        const w = weightOf(tok);
         if (doc.titleTokens.has(tok)) {
-          score += 18;
+          score += 18 * w;
           coreMatched++;
+          titleExactOrTypoMatches++;
           continue;
         }
         // Prefix match in title
@@ -905,8 +960,36 @@ export function runAskQuery(args: {
         if (tok.length >= 3) {
           for (const dt of doc.titleTokens) {
             if (dt.startsWith(tok) || (dt.length >= 4 && tok.startsWith(dt))) {
-              score += 12;
+              score += 13 * weightOf(dt);
               coreMatched++;
+              titleExactOrTypoMatches++;
+              matched = true;
+              break;
+            }
+          }
+        }
+        if (matched) continue;
+
+        // If token is a known academic acronym/alias, check if its primary expansion hits the title
+        const tokAliases = ACADEMIC_ALIASES[tok];
+        if (tokAliases && tokAliases.length > 0) {
+          const primaryHits = tokAliases.slice(0, 3).filter((a) => doc.titleTokens.has(a));
+          if (primaryHits.length >= 2 || (tokAliases.length <= 2 && primaryHits.length >= 1)) {
+            score += 17 * primaryHits.reduce((acc, a) => acc + weightOf(a), 0) / primaryHits.length;
+            coreMatched++;
+            titleExactOrTypoMatches++;
+            continue;
+          }
+        }
+
+        // Pre-resolved OOV bounded typo matches in title (O(1) lookup per doc)
+        const typoCandidates = typoTargets.get(tok);
+        if (typoCandidates) {
+          for (const dt of typoCandidates) {
+            if (doc.titleTokens.has(dt)) {
+              score += 14 * weightOf(dt);
+              coreMatched++;
+              titleExactOrTypoMatches++;
               matched = true;
               break;
             }
@@ -915,38 +998,30 @@ export function runAskQuery(args: {
         if (matched) continue;
 
         if (doc.bodyTokens.has(tok)) {
-          score += 7;
+          score += 6.5 * w;
           coreMatched++;
           continue;
         }
-
-        // Bounded typo tolerance for words >= 4 chars
-        if (tok.length >= 4) {
-          const maxD = tok.length >= 7 ? 2 : 1;
-          for (const dt of doc.titleTokens) {
-            if (dt.length >= 4 && boundedEditDistance(tok, dt, maxD) <= maxD) {
-              score += 11;
-              coreMatched++;
-              matched = true;
-              break;
-            }
-          }
-        }
       }
 
-      // 3. Synonym / Acronym expansion bonus
+      // 3. Synonym / Acronym expansion bonus (IDF-weighted, capped so noisy aliases don't overwhelm exact title terms)
+      let aliasScore = 0;
       for (const exp of expanded) {
         if (coreTokens.includes(exp)) continue;
-        if (doc.titleTokens.has(exp)) score += 9;
-        else if (doc.bodyTokens.has(exp)) score += 3.5;
+        const w = weightOf(exp);
+        if (doc.titleTokens.has(exp)) aliasScore += 8.5 * w;
+        else if (doc.bodyTokens.has(exp)) aliasScore += 2.5 * w;
       }
+      score += Math.min(34, aliasScore);
 
       if (score <= 0) continue;
 
-      // Multi-term coverage guard: reject weak coincidental single-word hits on long unrelated queries
-      if (coreTokens.length >= 2) {
+      // Multi-term coverage guard: reject weak coincidental hits on unrelated / out-of-syllabus queries
+      if (coreTokens.length >= 2 && !exactPhraseMatched) {
         const ratio = coreMatched / coreTokens.length;
-        if (ratio >= 0.8) score *= 1.35;
+        if (coreTokens.length >= 4 && ratio < 0.45 && titleExactOrTypoMatches === 0) continue;
+        if (coreTokens.length >= 4 && ratio < 0.35) continue;
+        if (ratio >= 0.8) score *= 1.32;
         else if (ratio < 0.4 && score < 36) continue;
       }
 

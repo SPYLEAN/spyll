@@ -6,6 +6,7 @@
  * personal notes saved to IndexedDB, linked exam questions, and interactive RM/DMND Calculators!
  */
 import { useEffect, useMemo, useState } from 'react';
+import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { STUDY_CALCULATORS } from '../engines/calculators';
@@ -48,7 +49,9 @@ export default function ModuleReaderPage({
 
   const [depth, setDepth] = useState<StudyDepth>(initialDepth);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(params.get('topic'));
-  const [showOutline, setShowOutline] = useState(true);
+  const [showOutline, setShowOutline] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1080 : true
+  );
   const [expandedQIds, setExpandedQIds] = useState<Record<string, boolean>>({});
   const [activeCalcId, setActiveCalcId] = useState<string>('alpha');
   const [calcInputs, setCalcInputs] = useState<Record<string, string>>({});
@@ -347,7 +350,7 @@ export default function ModuleReaderPage({
                       )}
                       {open && (
                         <div className="card card-compact" style={{ background: 'var(--surface-alt)' }}>
-                          <pre className="answer-block">{q.modelAnswer}</pre>
+                          <pre className="answer-block">{formatReadableAnswerText(q.modelAnswer)}</pre>
                         </div>
                       )}
                     </div>
@@ -434,7 +437,7 @@ export default function ModuleReaderPage({
                         {activeTopic.priority} priority
                       </span>
                     </div>
-                    <div className="row" style={{ gap: 6 }}>
+                    <div className="row-wrap" style={{ gap: 6 }}>
                       <button
                         type="button"
                         className="btn btn-sm btn-soft"
@@ -585,7 +588,7 @@ export default function ModuleReaderPage({
                                   fontSize: '0.88rem',
                                 }}
                               >
-                                {q.modelAnswer}
+                                {formatReadableAnswerText(q.modelAnswer)}
                               </pre>
                             )}
                           </div>

@@ -4,6 +4,7 @@
  * Clearly distinguishes past university papers from generated practice questions.
  */
 import { useEffect, useState } from 'react';
+import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { makeMistakeId } from '../engines/loopEngine';
@@ -291,7 +292,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                             <div style={{ fontSize: '0.78rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--muted)', marginBottom: 6 }}>
                               Model Answer ({q.sourceLabel})
                             </div>
-                            <pre className="answer-block">{q.modelAnswer}</pre>
+                            <pre className="answer-block">{formatReadableAnswerText(q.modelAnswer)}</pre>
                           </div>
 
                           {q.conciseAnswer && (

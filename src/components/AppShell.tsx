@@ -20,13 +20,16 @@ interface NavItem {
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const { settings, isOnline, storageError, mistakes, attempts, setSearchOpen } = useApp();
+  const { settings, isOnline, storageError, mistakes, attempts, activePacks, setSearchOpen } = useApp();
   const { pathname } = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const unresolvedMistakes = mistakes.filter((m) => m.status !== 'mastered').length;
   const activeExam = attempts.find((a) => a.phase === 'in_progress');
+  const isClosedBookExamActive = Boolean(
+    activeExam?.timed && pathname.startsWith('/exam/') && !pathname.endsWith('/results')
+  );
   const isStress = settings.mode === 'stress';
   const isReading = settings.mode === 'reading';
 
@@ -126,9 +129,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </nav>
 
-        <div style={{ marginTop: 'auto' }} className="stack-sm">
-          <div className="sidebar-section-label">Mode</div>
-          <ModeSwitcher compact />
+        <div style={{ marginTop: 'auto', paddingTop: 12, borderTop: '1px solid var(--border)' }} className="stack-sm">
+          <Link
+            to="/offline"
+            className="sidebar-link"
+            style={{ fontSize: '0.82rem', justifyContent: 'space-between', background: 'var(--surface-alt)' }}
+          >
+            <span className="row" style={{ gap: 7 }}>
+              <Icon name={isOnline ? 'check-circle' : 'bolt'} size={15} />
+              <span>{isOnline ? 'Offline Ready' : 'Offline Mode'}</span>
+            </span>
+            <span className="badge badge-mint" style={{ fontSize: '0.7rem' }}>
+              {Object.keys(activePacks).length}/4
+            </span>
+          </Link>
         </div>
       </aside>
 
@@ -138,14 +152,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Wordmark mode={settings.mode} height={24} />
         </Link>
         <div className="row" style={{ gap: 6 }}>
-          <button
-            type="button"
-            className="btn-icon"
-            aria-label="Search downloaded content"
-            onClick={() => setSearchOpen(true)}
-          >
-            <Icon name="search" size={18} />
-          </button>
+          {!isClosedBookExamActive && (
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label="Search downloaded content"
+              onClick={() => setSearchOpen(true)}
+            >
+              <Icon name="search" size={18} />
+            </button>
+          )}
           <button
             type="button"
             className="btn-icon"
@@ -186,18 +202,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Show menu
                 </button>
               )}
-              <button
-                type="button"
-                className="btn btn-sm btn-secondary"
-                onClick={() => setSearchOpen(true)}
-                style={{ minWidth: 240, justifyContent: 'space-between', color: 'var(--muted)' }}
-              >
-                <span className="row" style={{ gap: 8 }}>
-                  <Icon name="search" size={15} />
-                  <span>Search syllabus, Qs, formulas...</span>
-                </span>
-                <kbd style={{ fontSize: '0.72rem', opacity: 0.75 }}>Ctrl K</kbd>
-              </button>
+              {isClosedBookExamActive ? (
+                <div className="badge badge-yellow" style={{ padding: '7px 14px', fontSize: '0.82rem' }}>
+                  <Icon name="bolt" size={14} />
+                  <span>Closed-book exam active — search &amp; ASK paused</span>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-secondary"
+                  onClick={() => setSearchOpen(true)}
+                  style={{ minWidth: 240, justifyContent: 'space-between', color: 'var(--muted)' }}
+                >
+                  <span className="row" style={{ gap: 8 }}>
+                    <Icon name="search" size={15} />
+                    <span>Search syllabus, Qs, formulas...</span>
+                  </span>
+                  <kbd style={{ fontSize: '0.72rem', opacity: 0.75 }}>Ctrl K</kbd>
+                </button>
+              )}
             </div>
             <ModeSwitcher />
           </div>

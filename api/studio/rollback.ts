@@ -3,7 +3,8 @@
  * Switches active manifest pointer back to an existing verified immutable version.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { checkRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
+import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
+import { syncPublishedManifest } from '../_lib/manifest';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {
@@ -13,8 +14,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
-  if (!checkRateLimit(`rollback:${ip}`).allowed) {
-    res.writeHead(429, { 'Content-Type': 'application/json' });
+  const rl = await checkDurableRateLimit(`rollback:${ip}`, 20, 60);
+  if (!rl.allowed) {
+    res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfterSec) });
     res.end(JSON.stringify({ error: 'Rate limit exceeded.' }));
     return;
   }
@@ -44,6 +46,27 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const env = getServerEnv();
+
+  // Verify the target immutable pack version exists in PostgreSQL before switching pointer
+  const verRes = await fetch(
+    `${env.supabaseUrl}/rest/v1/subject_pack_versions?subject_id=eq.${encodeURIComponent(body.subjectId)}&pack_version=eq.${encodeURIComponent(body.targetVersion)}&select=storage_path,sha256,bytes`,
+    {
+      headers: {
+        apikey: env.serviceRoleKey,
+        Authorization: `Bearer ${env.serviceRoleKey}`,
+      },
+    }
+  );
+  const verRows = verRes.ok
+    ? ((await verRes.json()) as Array<{ storage_path: string; sha256: string; bytes: number }>)
+    : [];
+  const targetVer = verRows[0];
+  if (!targetVer) {
+    res.writeHead(404, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ error: `Verified immutable version ${body.targetVersion} not found for ${body.subjectId}.` }));
+    return;
+  }
+
   const patchRes = await fetch(
     `${env.supabaseUrl}/rest/v1/subjects?id=eq.${encodeURIComponent(body.subjectId)}`,
     {
@@ -66,6 +89,15 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
+  // Synchronize manifest.json pointer back to the verified immutable version
+  const manifestSync = await syncPublishedManifest(env, {
+    subjectId: body.subjectId,
+    packVersion: body.targetVersion,
+    storagePath: targetVer.storage_path,
+    sha256: targetVer.sha256,
+    bytes: targetVer.bytes,
+  });
+
   await fetch(`${env.supabaseUrl}/rest/v1/studio_audit_log`, {
     method: 'POST',
     headers: {
@@ -78,10 +110,17 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       actor_email: auth.admin.email,
       action: 'rollback_pack',
       target_id: `${body.subjectId}@${body.targetVersion}`,
-      details: body,
+      details: { ...body, manifestSynced: manifestSync.ok },
     }),
   });
 
   res.writeHead(200, { 'Content-Type': 'application/json' });
-  res.end(JSON.stringify({ rolledBack: true, subjectId: body.subjectId, activeVersion: body.targetVersion }));
+  res.end(
+    JSON.stringify({
+      rolledBack: true,
+      subjectId: body.subjectId,
+      activeVersion: body.targetVersion,
+      manifestSynced: manifestSync.ok,
+    })
+  );
 }

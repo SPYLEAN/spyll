@@ -3,10 +3,13 @@
  * Opens smoothly alongside desktop reading content or as a responsive mobile sheet
  * whenever the student clicks "Ask about this topic" or triggers ASK contextually.
  */
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { subscribeAskDrawer, type AskContextOpenRequest } from '../lib/askSpillBridge';
 import { Icon } from './Icon';
-import { AskWorkspace } from './AskWorkspace';
+
+const LazyAskWorkspace = lazy(() =>
+  import('./AskWorkspace').then((m) => ({ default: m.AskWorkspace }))
+);
 
 export function AskDrawer() {
   const [req, setReq] = useState<AskContextOpenRequest | null>(null);
@@ -55,17 +58,19 @@ export function AskDrawer() {
         </div>
 
         <div className="spill-body">
-          <AskWorkspace
-            compact
-            initialQuery={req.initialQuery ?? ''}
-            initialContext={{
-              subjectId: req.subjectId,
-              moduleNumber: req.moduleNumber,
-              topicId: req.topicId,
-              questionId: req.questionId,
-            }}
-            onNavigateAway={() => setReq(null)}
-          />
+          <Suspense fallback={<div className="card">Loading ASK knowledge engine…</div>}>
+            <LazyAskWorkspace
+              compact
+              initialQuery={req.initialQuery ?? ''}
+              initialContext={{
+                subjectId: req.subjectId,
+                moduleNumber: req.moduleNumber,
+                topicId: req.topicId,
+                questionId: req.questionId,
+              }}
+              onNavigateAway={() => setReq(null)}
+            />
+          </Suspense>
         </div>
       </div>
     </div>

@@ -65,6 +65,19 @@ export function seededShuffle<T>(items: readonly T[], rng: () => number): T[] {
   return arr;
 }
 
+/**
+ * Normalizes a question stem by stripping trailing punctuation/whitespace/case
+ * so punctuation-only near-duplicate pairs across banks (e.g. "Define research." vs
+ * "Define research") can never both be selected into the same mock examination.
+ */
+export function normalizeQuestionStem(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export function generateDeterministicPaper(
   pack: SubjectPack,
   config: ExamGenerationConfig
@@ -87,6 +100,7 @@ export function generateDeterministicPaper(
   });
 
   const usedIds = new Set<string>();
+  const usedStems = new Set<string>();
   const selected: QuestionItem[] = [];
   const shortfalls: string[] = [];
   let requestedMarks = 0;
@@ -95,7 +109,10 @@ export function generateDeterministicPaper(
     if (section.count <= 0) continue;
     requestedMarks += section.count * section.marksPerQuestion;
     const candidates = eligiblePool.filter(
-      (q) => q.marks === section.marksPerQuestion && !usedIds.has(q.id)
+      (q) =>
+        q.marks === section.marksPerQuestion &&
+        !usedIds.has(q.id) &&
+        !usedStems.has(normalizeQuestionStem(q.question))
     );
 
     const picked: QuestionItem[] = [];
@@ -113,30 +130,38 @@ export function generateDeterministicPaper(
         byMod.set(m, seededShuffle(list, rng));
       }
 
-      let round = 0;
+      const modCursor = new Map<number, number>();
+      for (const m of modOrder) modCursor.set(m, 0);
+
       while (picked.length < section.count) {
         let addedInRound = false;
         for (const m of modOrder) {
           if (picked.length >= section.count) break;
           const list = byMod.get(m);
-          if (list && round < list.length) {
-            const q = list[round]!;
-            if (!usedIds.has(q.id)) {
+          let idx = modCursor.get(m) ?? 0;
+          while (list && idx < list.length) {
+            const q = list[idx++]!;
+            const stem = normalizeQuestionStem(q.question);
+            if (!usedIds.has(q.id) && !usedStems.has(stem)) {
               usedIds.add(q.id);
+              usedStems.add(stem);
               picked.push(q);
               addedInRound = true;
+              break;
             }
           }
+          modCursor.set(m, idx);
         }
         if (!addedInRound) break;
-        round++;
       }
     } else {
       const shuffled = seededShuffle(candidates, rng);
       for (const q of shuffled) {
         if (picked.length >= section.count) break;
-        if (!usedIds.has(q.id)) {
+        const stem = normalizeQuestionStem(q.question);
+        if (!usedIds.has(q.id) && !usedStems.has(stem)) {
           usedIds.add(q.id);
+          usedStems.add(stem);
           picked.push(q);
         }
       }

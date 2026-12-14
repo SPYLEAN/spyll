@@ -5,7 +5,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { sanitizeAcademicText } from '../../src/schema/contentPack';
-import { checkRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
+import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
 
 async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];
@@ -15,8 +15,9 @@ async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> 
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
-  if (!checkRateLimit(`studio-spills:${ip}`).allowed) {
-    res.writeHead(429, { 'Content-Type': 'application/json' });
+  const rl = await checkDurableRateLimit(`studio-spills:${ip}`, 40, 60);
+  if (!rl.allowed) {
+    res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfterSec) });
     res.end(JSON.stringify({ error: 'Rate limit exceeded.' }));
     return;
   }
@@ -37,7 +38,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   if (req.method === 'GET') {
     const listRes = await fetch(
-      `${env.supabaseUrl}/rest/v1/spill_submissions?select=*&order=created_at.desc&limit=200`,
+      `${env.supabaseUrl}/rest/v1/spill_submissions?select=*,spill_attachments(id,filename,mime_type,bytes,created_at),spill_admin_notes(id,author_email,body,created_at),spill_responses(id,author_label,body,created_at),spill_status_history(id,status,changed_by,note,changed_at)&order=created_at.desc&limit=200`,
       { headers }
     );
     if (!listRes.ok) {
@@ -84,6 +85,48 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
       res.writeHead(502, { 'Content-Type': 'application/json' });
       res.end(JSON.stringify({ error: 'Failed updating SPILL record.' }));
       return;
+    }
+
+    // Persist optional newly added internal admin note
+    if (typeof body.newAdminNote === 'string' && body.newAdminNote.trim()) {
+      await fetch(`${env.supabaseUrl}/rest/v1/spill_admin_notes`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          submission_id: String(rec.id),
+          author_id: auth.admin.userId,
+          author_email: auth.admin.email,
+          body: sanitizeAcademicText(body.newAdminNote).slice(0, 2000),
+        }),
+      });
+    }
+
+    // Persist optional newly posted human team response (visible via reference+token lookup)
+    if (typeof body.newResponse === 'string' && body.newResponse.trim()) {
+      await fetch(`${env.supabaseUrl}/rest/v1/spill_responses`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          submission_id: String(rec.id),
+          author_id: auth.admin.userId,
+          author_label: sanitizeAcademicText(body.responseAuthorLabel || 'SPYLL Team').slice(0, 60),
+          body: sanitizeAcademicText(body.newResponse).slice(0, 3000),
+        }),
+      });
+    }
+
+    // Record status history entry whenever status or actionLabel changes
+    if (rec.status) {
+      await fetch(`${env.supabaseUrl}/rest/v1/spill_status_history`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          submission_id: String(rec.id),
+          status: String(rec.status),
+          changed_by: auth.admin.email,
+          note: sanitizeAcademicText(body.actionLabel || 'Updated in Studio').slice(0, 300),
+        }),
+      });
     }
 
     await fetch(`${env.supabaseUrl}/rest/v1/studio_audit_log`, {

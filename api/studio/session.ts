@@ -1,9 +1,9 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { checkRateLimit, verifyStudioAdminRequest } from '../_lib/auth';
+import { checkDurableRateLimit, verifyStudioAdminRequest } from '../_lib/auth';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
-  const rl = checkRateLimit(`session:${ip}`);
+  const rl = await checkDurableRateLimit(`session:${ip}`, 30, 60);
   if (!rl.allowed) {
     res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfterSec) });
     res.end(JSON.stringify({ error: 'Too many requests. Try again shortly.' }));

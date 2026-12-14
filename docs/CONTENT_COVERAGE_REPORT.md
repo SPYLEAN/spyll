@@ -46,3 +46,17 @@
 
 ### Completed Early Dec 2026 Archive (Not Upcoming Priorities)
 - `26SWGAI04` (Dec 4), `23CSE506` (Dec 5), `23CSE503` (Dec 8), `23CSE530` (Dec 10), `24CSE505` (Dec 12): No verified study packs supplied; retained solely in the Completed Timetable Archive.
+
+
+## 4. Operation Ship Deep Academic Content Audit (V1 Release Hardening)
+
+- **Zero Empty Answers / Topics / Broken Links**: Verified across all 638 canonical questions and 166 topics across all 4 packs (`0` empty/short `< 40 char` model answers, `0` empty topic explanations, `0` broken `topicId` foreign keys).
+- **RM Punctuation-Only Near-Duplicate Pairs (9 pairs preserved with stable IDs)**:
+  - During the deep audit, 9 pairs in `rm-22hss203` were identified where the `RM-M*` question and `RM-C-*` consolidated bank question differ only in trailing punctuation (e.g., `RM-M2-B2` vs `RM-C-066`, `RM-M2-B3` vs `RM-C-067`, `RM-M3-C3` vs `RM-C-153`, `RM-M4-B5` vs `RM-C-089`, `RM-M4-C2` vs `RM-C-162`).
+  - Rather than breaking stable V1 question IDs for students with existing IndexedDB progress, `src/engines/examEngine.ts` now applies `normalizeQuestionStem()` deduplication so no generated mock examination can ever pick both punctuation variants in the same paper (verified by unit test).
+- **Unlinked Topics Requiring Optional Future Question Tagging (6 of 166 topics)**:
+  - RM (`22HSS203`): `M1: Scientific method (C-114)`, `M3: Guttman and Thurstone (C-081)`, `M4: Observation and interviews (C-090, C-091)` (corresponding `RM-C-*` questions exist in the bank and remain retrievable via ASK and Question Bank search).
+  - BCST (`22HSS101`): `M4: PESTLE for discussion`.
+  - DMND (`23CSEDE21`): `M2: Sharding`, `M4: Read path`.
+- **PDF Soft-Wrap Display Normalization**:
+  - 90 source answers (72 DMND, 9 BP, 5 BCST, 4 RM) contained raw PDF soft-wrap leading spaces or mid-sentence hard line breaks. `src/lib/formatAnswer.ts` cleans prose-only wraps at display time while leaving code snippets, formulas, bullets, and tables completely verbatim — zero academic wording altered.

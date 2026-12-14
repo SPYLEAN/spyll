@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "compile:packs": "python scripts/compile-packs.py && node scripts/validate-packs.mjs",
     "validate:packs": "node scripts/validate-packs.mjs",
+    "check:security": "node scripts/check-security.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test"

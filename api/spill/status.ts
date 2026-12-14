@@ -5,7 +5,7 @@
  */
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { checkRateLimit, getServerEnv } from '../_lib/auth';
+import { checkDurableRateLimit, getServerEnv } from '../_lib/auth';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'GET') {
@@ -15,8 +15,9 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   }
 
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');
-  if (!checkRateLimit(`spill-status:${ip}`).allowed) {
-    res.writeHead(429, { 'Content-Type': 'application/json' });
+  const rl = await checkDurableRateLimit(`spill-status:${ip}`, 30, 60);
+  if (!rl.allowed) {
+    res.writeHead(429, { 'Content-Type': 'application/json', 'Retry-After': String(rl.retryAfterSec) });
     res.end(JSON.stringify({ error: 'Rate limit exceeded.' }));
     return;
   }
