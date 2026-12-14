@@ -25,6 +25,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { pathname } = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [studyHelpOpen,setStudyHelpOpen]=useState(false);
+  useEffect(()=>{const update=(e:Event)=>setStudyHelpOpen(Boolean((e as CustomEvent<boolean>).detail));window.addEventListener('spyll:study-help-state',update);return()=>window.removeEventListener('spyll:study-help-state',update)},[]);
 
   const unresolvedMistakes = mistakes.filter((m) => m.status !== 'mastered').length;
   const activeExam = attempts.find((a) => a.phase === 'in_progress');
@@ -156,7 +158,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           {subjectMatch&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
           <Link to="/dashboard" aria-label="spyll. home"><Wordmark mode={settings.mode} height={24}/></Link>
         </div>
-        <div className="row" style={{ gap: 6 }}>
+        <div className="row mobile-header-actions" style={{ gap: 6 }}>
+          <button type="button" className="btn-icon mobile-focus-entry" aria-label="Open Study With Me" title="Study With Me" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('spyll:focus-open'))}><Icon name="timer" size={20}/></button>
           {!isClosedBookExamActive && (
             <button
               type="button"
@@ -244,7 +247,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icon name="library" size={20} />
           <span>Subjects</span>
         </Link>
-        <button type="button" className="mobile-nav-item mobile-study-help" onClick={openStudyHelp} aria-label="Open spyll. study help and feedback panel">
+        <button type="button" className={`mobile-nav-item mobile-study-help${studyHelpOpen?' active':''}`} onClick={openStudyHelp} aria-expanded={studyHelpOpen} aria-haspopup="dialog" aria-label="Open spyll. study help and feedback panel">
           <img src="/assets/mascots/spyll-chat-bubble-v1.webp" width={30} height={30} alt="" aria-hidden="true"/>
           <span>Ask spyll.</span>
         </button>

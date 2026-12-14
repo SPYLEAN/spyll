@@ -79,6 +79,9 @@ export function mountStudyWithMe(host,options={}){
     all('[data-action="expand"]').forEach(b=>b.setAttribute('aria-expanded',String(dialog.open)));
     // No accidental duration change while an active/paused session is underway.
     const active=Boolean(state.sessionId&&!complete&&state.remaining>0);
+    const docked=Boolean(state.sessionId||sound||soundBusy);
+    host.dataset.docked=String(docked);
+    document.documentElement.dataset.swmDocked=String(visible&&docked);
     all('[data-preset],.swm-custom input,.swm-custom button').forEach(b=>b.disabled=active);
     $('.swm-completion').hidden=!complete;
     $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
@@ -166,6 +169,8 @@ export function mountStudyWithMe(host,options={}){
   host.addEventListener('click',onClick);host.addEventListener('input',onInput);host.addEventListener('change',onChange);
   $('.swm-custom').addEventListener('submit',onSubmit);dialog.addEventListener('close',onDialogClose);
   window.addEventListener('storage',onStorage);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('focus',onVisibility);
+  window.addEventListener('spyll:focus-open',open);
+  document.documentElement.dataset.swmReady='true';
   syncControls();tick();interval=setInterval(tick,250);
   return {
     setRoute(path){
@@ -173,6 +178,6 @@ export function mountStudyWithMe(host,options={}){
       visible=path!=='/'&&path!=='/index.html'&&path!=='/studio'&&!path.startsWith('/studio/');
       host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;draw();
     },
-    destroy(){close();onDialogClose();destroyed=true;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+    destroy(){close();onDialogClose();destroyed=true;window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
   };
 }

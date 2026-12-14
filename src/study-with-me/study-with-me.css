@@ -71,3 +71,12 @@
  .swm-ring{width:min(218px,100%)}
 }
 @media(max-width:360px){.swm-bar{right:8px;width:calc(100vw - 16px)}.swm-icon{flex-basis:44px}.swm-mini-title{font-size:.64rem}.swm-custom input{width:65px}}
+
+/* Idle focus room lives in the mobile header. An active or paused session gets a real dock. */
+@media(max-width:1023px){
+ .swm-root[data-docked="false"] .swm-bar{display:none}
+ .swm-root[data-docked="true"] .swm-bar{width:min(290px,calc(100vw - 24px));border-radius:15px;box-shadow:0 4px 18px rgba(11,15,42,.09)}
+ html[data-swm-docked="false"] .app-main{padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 22px)}
+ html[data-swm-docked="false"] .is-exam-route .app-main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+ html[data-swm-docked="false"] .is-exam-route .exam-question-actions{bottom:0}
+}

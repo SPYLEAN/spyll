@@ -76,20 +76,21 @@ export default function LandingPage() {
           <div className="pocket-hero">
             <span className="pocket-cohort"><Icon name="graduation" size={15}/> JAIN University · CSE · Sem 5</span>
             <h1>Your syllabus.<br/><span>Decoded.</span></h1>
-            <p>Study smarter. Practice your mistakes. Walk into your exam prepared.</p>
+            <p>Your exam preparation companion. Learn from zero, understand difficult concepts, and practice your actual syllabus.</p>
             <img className="pocket-mascot" src="/assets/mascots/spyll-hero-mascot-books.svg" alt="" width={190} height={121}/>
             <Link to="/dashboard" className="btn btn-primary pocket-start">Start studying <Icon name="arrow-right" size={18}/></Link>
             <Link to="/subjects" className="btn btn-secondary pocket-start">Explore subjects</Link>
             <div className="pocket-trust">No sign-up · Offline-ready · No AI model</div>
           </div>
           {nextExam&&<Link to={`/subject/${nextExam.id}`} className="card pocket-exam"><span className="badge badge-cobalt">Next exam · {nextExam.schedule.relativeLabel}</span><strong>{nextExam.name}</strong><span>{nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow}</span><span className="pocket-exam-arrow" aria-hidden="true">→</span></Link>}
-          <div className="pocket-tools" aria-label="Quick learning tools">
+          <section className="pocket-intro" aria-labelledby="pocket-intro-title"><span className="pocket-section-kicker">BUILT FOR THE WAY YOU STUDY</span><h2 id="pocket-intro-title">From blank mind to exam-ready.</h2><p>One place for the notes, questions, explanations and revision tools you need. Even when you have only 30 minutes left.</p><div className="pocket-learning-steps"><Link to="/subjects" className="pocket-step"><span className="pocket-step-icon pocket-step-pink"><Icon name="book" size={20}/></span><div><strong>Understand first.</strong><small>Beginner lessons, concept diagrams and worked examples.</small></div><Icon name="arrow-right" size={16}/></Link><Link to="/loop" className="pocket-step"><span className="pocket-step-icon pocket-step-mint"><Icon name="loop" size={20}/></span><div><strong>Practice. Retry. Improve.</strong><small>MCQs, mock exams and a mistake loop that helps you revisit weak areas.</small></div><Icon name="arrow-right" size={16}/></Link><Link to="/clutch" className="pocket-step"><span className="pocket-step-icon pocket-step-blue"><Icon name="timer" size={20}/></span><div><strong>Make every minute count.</strong><small>Time-based study plans and a Study With Me focus room.</small></div><Icon name="arrow-right" size={16}/></Link></div></section>
+          <section className="pocket-quick" aria-label="Quick learning tools"><h2>Pick your next move.</h2><div className="pocket-tools">
             <Link to="/ask" className="card card-tint-blue"><Icon name="search" size={20}/><strong>Ask spyll.</strong><small>Exam syllabus only</small></Link>
             <Link to={nextExam?`/subject/${nextExam.id}/quiz`:'/subjects'} className="card card-tint-pink"><Icon name="bolt" size={20}/><strong>MCQ practice</strong><small>Test yourself</small></Link>
             <Link to="/clutch" className="card card-tint-mint"><Icon name="timer" size={20}/><strong>Study plan</strong><small>Make time count</small></Link>
             <Link to="/flashcards" className="card card-tint-lavender"><Icon name="brain" size={20}/><strong>Flashcards</strong><small>Recall faster</small></Link>
-          </div>
-          <p className="pocket-availability">Currently JAIN B.Tech CSE, Third Year · Semester 5. Other years, semesters and colleges coming soon.</p>
+          </div></section>
+          <section className="pocket-library" aria-label="Current subject library"><div><span className="pocket-section-kicker">AVAILABLE NOW</span><h2>JAIN · Semester 5</h2><p>Research Methodology, BCST, Back End Programming and NoSQL.</p></div>{subjects.length>0&&<div className="pocket-library-stats"><span><strong>{subjects.reduce((n,s)=>n+s.counts.questions,0)}</strong> questions</span><span><strong>{subjects.reduce((n,s)=>n+(s.counts.mcqs??0),0)}</strong> MCQs</span><span><strong>{subjects.reduce((n,s)=>n+s.counts.flashcards,0)}</strong> flashcards</span></div>}<Link to="/subjects" className="btn btn-secondary pocket-start">Open subject library <Icon name="arrow-right" size={16}/></Link><p className="pocket-availability">B.Tech CSE · Third Year. Other years, semesters and colleges coming soon.</p></section>
         </section>
         {/* Hero */}
         <section className="landing-hero desktop-landing-section">
