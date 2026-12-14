@@ -107,6 +107,7 @@ export class AmbienceMixer {
     const timeout=setTimeout(()=>controller.abort(),6000);
     fetch(path,{signal:controller.signal}).then(async response=>{
       if(!response.ok||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')||''))return;
+      const length=Number(response.headers.get('content-length')||0);if(length>25*1024*1024)return;
       const buf=await response.arrayBuffer();
       if(buf.byteLength>25*1024*1024||!this.ctx)return;
       const decoded=await this.ctx.decodeAudioData(buf);

@@ -72,8 +72,27 @@ export default function LandingPage() {
       </header>
 
       <main id="landing-main">
+        <section className="pocket-landing" aria-label="Study with spyll">
+          <div className="pocket-hero">
+            <span className="pocket-cohort"><Icon name="graduation" size={15}/> JAIN University · CSE · Sem 5</span>
+            <h1>Your syllabus.<br/><span>Decoded.</span></h1>
+            <p>Study smarter. Practice your mistakes. Walk into your exam prepared.</p>
+            <img className="pocket-mascot" src="/assets/mascots/spyll-hero-mascot-books.svg" alt="" width={190} height={121}/>
+            <Link to="/dashboard" className="btn btn-primary pocket-start">Start studying <Icon name="arrow-right" size={18}/></Link>
+            <Link to="/subjects" className="btn btn-secondary pocket-start">Explore subjects</Link>
+            <div className="pocket-trust">No sign-up · Offline-ready · No AI model</div>
+          </div>
+          {nextExam&&<Link to={`/subject/${nextExam.id}`} className="card pocket-exam"><span className="badge badge-cobalt">Next exam · {nextExam.schedule.relativeLabel}</span><strong>{nextExam.name}</strong><span>{nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow}</span><span className="pocket-exam-arrow" aria-hidden="true">→</span></Link>}
+          <div className="pocket-tools" aria-label="Quick learning tools">
+            <Link to="/ask" className="card card-tint-blue"><Icon name="search" size={20}/><strong>Ask spyll.</strong><small>Exam syllabus only</small></Link>
+            <Link to={nextExam?`/subject/${nextExam.id}/quiz`:'/subjects'} className="card card-tint-pink"><Icon name="bolt" size={20}/><strong>MCQ practice</strong><small>Test yourself</small></Link>
+            <Link to="/clutch" className="card card-tint-mint"><Icon name="timer" size={20}/><strong>Study plan</strong><small>Make time count</small></Link>
+            <Link to="/flashcards" className="card card-tint-lavender"><Icon name="brain" size={20}/><strong>Flashcards</strong><small>Recall faster</small></Link>
+          </div>
+          <p className="pocket-availability">Currently JAIN B.Tech CSE, Third Year · Semester 5. Other years, semesters and colleges coming soon.</p>
+        </section>
         {/* Hero */}
-        <section className="landing-hero">
+        <section className="landing-hero desktop-landing-section">
           <div className="landing-eyebrow">
             <Icon name="graduation" size={15} />
             <span>Exclusively for JAIN University students.</span>
@@ -146,7 +165,7 @@ export default function LandingPage() {
           )}
         </section>
 
-        <section id="availability" className="landing-timetable-section" aria-labelledby="availability-title">
+        <section id="availability" className="landing-timetable-section desktop-landing-section" aria-labelledby="availability-title">
           <div className="card stack-md">
             <div>
               <h2 id="availability-title" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>Currently available.</h2>
@@ -175,7 +194,7 @@ export default function LandingPage() {
         </section>
 
         {/* Mascot + 4 Sticky-Note Engine Cards */}
-        <section className="landing-mascot-stage" aria-label="Core learning engines">
+        <section className="landing-mascot-stage desktop-landing-section" aria-label="Core learning engines">
           <img
             src="/assets/mascots/spyll-hero-mascot-books.svg"
             alt="spyll. mascot peeking over study books"
@@ -250,7 +269,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="landing-timetable-section" aria-label="Explore learning tools"><div className="card stack-md"><h2 style={{margin:0,fontSize:'1.35rem'}}>From first revision to exam day.</h2><p style={{margin:0,color:'var(--muted)'}}>Read, ask, test, learn from mistakes and track progress. Every tool connects to your downloaded syllabus.</p><div className="grid-3">
+        <section className="landing-timetable-section desktop-landing-section" aria-label="Explore learning tools"><div className="card stack-md"><h2 style={{margin:0,fontSize:'1.35rem'}}>From first revision to exam day.</h2><p style={{margin:0,color:'var(--muted)'}}>Read, ask, test, learn from mistakes and track progress. Every tool connects to your downloaded syllabus.</p><div className="grid-3">
           <Link to="/ask" className="card card-compact stack-sm card-tint-blue"><strong>ASK · Syllabus answers</strong><span>Understand concepts in your preferred answer format.</span></Link>
           <Link to={nextExam ? `/subject/${nextExam.id}/quiz` : '/subjects'} className="card card-compact stack-sm card-tint-pink"><strong>MCQ Quick Practice</strong><span>{subjects.reduce((sum,s)=>sum+(s.counts.mcqs??0),0)} supplementary MCQs · Learn as You Go or timed.</span></Link>
           <Link to={nextExam ? `/subject/${nextExam.id}/exam/new` : '/subjects'} className="card card-compact stack-sm"><strong>EXAM · Mock papers</strong><span>Test your preparation with realistic formats.</span></Link>
@@ -260,7 +279,7 @@ export default function LandingPage() {
         </div></div></section>
 
         {/* Four One-Click Modes */}
-        <section id="modes" className="landing-modes-section">
+        <section id="modes" className="landing-modes-section desktop-landing-section">
           <h2>Four one-click modes.</h2>
           <p>
             Switch your study environment in a tap without ever losing an active exam, scroll
@@ -270,7 +289,7 @@ export default function LandingPage() {
         </section>
 
         {/* Authoritative December 2026 Examination Schedule */}
-        <section id="timetable" className="landing-timetable-section">
+        <section id="timetable" className="landing-timetable-section desktop-landing-section">
           <div className="card stack-md">
             <div className="row-between">
               <div>
@@ -365,6 +384,7 @@ export default function LandingPage() {
             </div>
           </div>
 
+          <p className="pocket-footer-disclaimer">Independent student-built initiative. Not officially affiliated with JAIN University.</p>
           <div className="landing-footer-bottom">
             <span>spyll. — Your syllabus. Decoded. Don&rsquo;t just pass. Understand. Excel.</span>
             <span>On-device privacy · Offline-first PWA · Zero runtime AI</span>

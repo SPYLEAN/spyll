@@ -48,7 +48,7 @@ export function mountStudyWithMe(host,options={}){
   host.classList.add('swm-root');host.innerHTML=template;
   const $=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s));
   const dialog=$('.swm-dialog'),toast=$('.swm-toast'),minutes=$('#swm-minutes');
-  let state=normalizeTimer(safeRead(TIMER_KEY,null)),mix=readMix(),sound=false,destroyed=false,route='/',isExam=false,visible=false,seenCompletion=state.completedAt,toastSession=null,interval=null;
+  let state=normalizeTimer(safeRead(TIMER_KEY,null)),mix=readMix(),sound=false,destroyed=false,route='/',isExam=false,visible=false,seenCompletion=state.completedAt,pendingSummary=false,toastSession=null,interval=null,soundBusy=false,previousOverflow=null;
   const owner=globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random();
   let audioRequest=0;
   const mixer=new AmbienceMixer(msg=>{if(!destroyed)$('.swm-audio-status').textContent=msg;});
@@ -73,9 +73,9 @@ export function mountStudyWithMe(host,options={}){
     $('.swm-subtitle').textContent=complete?'Time for a break.':state.isRunning?'Focus on the next concept.':state.sessionId?'Paused · resume when ready.':'Ready when you are.';
     all('[data-action="toggle"]').forEach(b=>{
       const label=state.isRunning?'Pause':state.sessionId&&!complete?'Resume':'Start';
-      b.setAttribute('aria-label',label+' study timer');b.innerHTML=b.classList.contains('swm-icon')?icon(state.isRunning?'pause':'play'):label;
+      const nextLabel=label+' study timer';if(b.getAttribute('aria-label')!==nextLabel||!b.textContent&& !b.querySelector('svg')){b.setAttribute('aria-label',nextLabel);b.innerHTML=b.classList.contains('swm-icon')?icon(state.isRunning?'pause':'play'):label;}
     });
-    all('[data-action="sound"]').forEach(b=>{b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',sound?'Master mute':'Enable ambience');b.innerHTML=b.classList.contains('swm-icon')?icon(sound?'sound':'mute'):sound?'Master mute':'Enable sound';});
+    all('[data-action="sound"]').forEach(b=>{const label=sound?'Master mute':'Enable ambience';if(b.getAttribute('aria-label')!==label||b.getAttribute('aria-pressed')!==String(sound)){b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',label);b.innerHTML=b.classList.contains('swm-icon')?icon(sound?'sound':'mute'):sound?'Master mute':'Enable sound';}b.disabled=soundBusy;});
     all('[data-action="expand"]').forEach(b=>b.setAttribute('aria-expanded',String(dialog.open)));
     // No accidental duration change while an active/paused session is underway.
     const active=Boolean(state.sessionId&&!complete&&state.remaining>0);
@@ -84,45 +84,48 @@ export function mountStudyWithMe(host,options={}){
     $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
     $('[data-action="retry"]').hidden=isExam;
   }
-  function open(){if(!visible||dialog.open)return;try{dialog.showModal();draw();}catch{}}
+  function open(){if(!visible||dialog.open)return;try{dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
   function close(){if(dialog.open)dialog.close();draw();}
   function notifyFinish(){
     if(seenCompletion===state.completedAt)return;
     seenCompletion=state.completedAt;
-    toast.hidden=true;
-    if(sound&&mix.chime&&!isExam&&document.visibilityState==='visible'&&(safeOwner()===owner||safeOwner()===null))mixer.chime();
-    if(visible&&!isExam&&document.visibilityState==='visible'&&!document.querySelector('[aria-modal="true"],dialog[open]'))open();
+    toast.hidden=true;pendingSummary=true;
+    if(sound&&mix.chime&&!isExam&&(safeOwner()===owner||safeOwner()===null))mixer.chime();
   }
   function tick(){
     if(destroyed)return;
     if(state.isRunning&&remainingMs(state)<=0){
       const latest=normalizeTimer(safeRead(TIMER_KEY,state));
       // Do not overwrite a concurrent pause, reset or new session in another tab.
-      if(latest.sessionId!==state.sessionId||!latest.isRunning||latest.endTime!==state.endTime){state=latest;}
+      if(latest.sessionId!==state.sessionId||!latest.isRunning||latest.endTime!==state.endTime){state=latest;if(state.completedAt)notifyFinish();}
       else{state=finishTimer(state);save();notifyFinish();}
     }
     const phase=phaseFor(state);
-    if(state.isRunning&&phase==='stretch'&&!state.finalNotice){
+    if(state.isRunning&&phase==='stretch'&&!state.finalNotice&&visible&&!isExam&&document.visibilityState==='visible'){ 
       state={...state,finalNotice:true};save();toastSession=state.sessionId;if(visible&&!isExam)toast.hidden=false;
     }
     if(phase!=='stretch'||!visible||isExam||toastSession!==state.sessionId)toast.hidden=true;
+    if(pendingSummary&&state.completedAt&&visible&&!isExam&&document.visibilityState==='visible'&&(dialog.open||!document.querySelector('[aria-modal="true"],dialog[open]'))){open();pendingSummary=false;}
     draw();
   }
   function selectDuration(n,preset){
     if(state.sessionId&&!state.completedAt&&state.remaining>0)return;
-    state=freshTimer(n,preset);seenCompletion=null;toast.hidden=true;save();syncControls();draw();
+    state=freshTimer(n,preset);seenCompletion=null;pendingSummary=false;toast.hidden=true;save();syncControls();draw();
   }
   function reset(){
-    state=freshTimer(state.duration/60000,state.selectedPreset);seenCompletion=null;toast.hidden=true;save();syncControls();draw();
+    state=freshTimer(state.duration/60000,state.selectedPreset);seenCompletion=null;pendingSummary=false;toast.hidden=true;save();syncControls();draw();
   }
   async function toggleSound(){
+    if(soundBusy)return;
     const request=++audioRequest;
     if(sound){sound=false;mixer.disable();draw();return;}
+    soundBusy=true;draw();
     // Claim sound output only on explicit interaction; another tab releases its audio.
     try{localStorage.setItem(AUDIO_OWNER_KEY,owner)}catch{}
     mixer.configure(mix,mix.track);
     const ok=await mixer.enable();
-    if(destroyed||request!==audioRequest||(safeOwner()&&safeOwner()!==owner)){if(!destroyed)mixer.disable();return;}
+    soundBusy=false;
+    if(destroyed||request!==audioRequest||(safeOwner()&&safeOwner()!==owner)){if(!destroyed){mixer.disable();draw();}return;}
     sound=ok;draw();
   }
   function onClick(e){
@@ -153,12 +156,12 @@ export function mountStudyWithMe(host,options={}){
     if(e.target.id==='swm-chime'){mix.chime=e.target.checked;saveMix();}
   }
   function onStorage(e){
-    if(e.key===TIMER_KEY){state=normalizeTimer(safeRead(TIMER_KEY,null));seenCompletion=state.completedAt;syncControls();tick();}
+    if(e.key===TIMER_KEY){const previous=state.sessionId;state=normalizeTimer(safeRead(TIMER_KEY,null));if(state.completedAt&&state.sessionId===previous)notifyFinish();else{seenCompletion=state.completedAt;pendingSummary=false;}syncControls();tick();}
     if(e.key===MIX_KEY){mix=readMix();mixer.configure(mix,mix.track);syncControls();draw();}
-    if(e.key===AUDIO_OWNER_KEY&&e.newValue!==owner){audioRequest++;sound=false;mixer.disable();draw();}
+    if(e.key===AUDIO_OWNER_KEY&&e.newValue!==owner){audioRequest++;sound=false;soundBusy=false;mixer.disable();draw();}
   }
   function onSubmit(e){e.preventDefault();if(minutes.checkValidity())selectDuration(Number(minutes.value),'custom');}
-  function onDialogClose(){draw();}
+  function onDialogClose(){if(previousOverflow!==null){document.body.style.overflow=previousOverflow;previousOverflow=null;}draw();}
   function onVisibility(){tick();}
   host.addEventListener('click',onClick);host.addEventListener('input',onInput);host.addEventListener('change',onChange);
   $('.swm-custom').addEventListener('submit',onSubmit);dialog.addEventListener('close',onDialogClose);
@@ -170,6 +173,6 @@ export function mountStudyWithMe(host,options={}){
       visible=path!=='/'&&path!=='/index.html'&&path!=='/studio'&&!path.startsWith('/studio/');
       host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;draw();
     },
-    destroy(){destroyed=true;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+    destroy(){close();onDialogClose();destroyed=true;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
   };
 }
