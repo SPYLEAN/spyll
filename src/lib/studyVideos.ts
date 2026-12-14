@@ -9,6 +9,14 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "bp-23csede11-m1-t7-basic-http-server":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"HTTP module and basic server setup","start":5758},
+ "bp-23csede11-m2-t1-node-js-runtime":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Node.js runtime and server-side JavaScript","start":101},
+ "bp-23csede11-m2-t3-repl":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Node REPL demonstration","start":668},
+ "bp-23csede11-m2-t6-modules-and-debugging":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Module setup and imports; debugging details remain in the notes","start":1774},
+ "bp-23csede11-m2-t7-event-driven-execution":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Event loop and asynchronous execution","start":8858},
+ "bp-23csede11-m3-t5-router-and-application-configuration":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Express Router setup and controllers","start":28205},
+ "bp-23csede11-m3-t7-student-api-answer-framework":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Example GET/POST/PUT/DELETE API implementation; use notes for the exam answer framework","start":24206},
+
  "rm-22hss203-m1-t5-eleven-step-process":{"id":"1Ir9z_O4P3A","title":"How To Write A Dissertation Or Thesis - 8 Step Tutorial + Examples","channel":"Grad Coach","focus":"A complementary eight-step research workflow; use the notes for the prescribed eleven steps"},
  "rm-22hss203-m2-t7-research-plan":{"id":"Hs5qVavUjwI","title":"Research Proposal Examples & Samples","channel":"Grad Coach","focus":"Project planning and feasibility","start":811},
  "rm-22hss203-m2-t10-design-formulation-c-064-c-134":{"id":"oUiKwFNzKDM","title":"How To Write A Research Proposal 101","channel":"Grad Coach","focus":"Methodology choices when formulating a design","start":282},
