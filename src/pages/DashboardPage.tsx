@@ -186,10 +186,11 @@ export default function DashboardPage() {
 
   // STANDARD LIGHT / DARK / READING DASHBOARD
   return (
-    <div className="stack-lg">
-      {/* Greeting & Next Exam Header */}
-      <div className="card row-between" style={{ padding: '22px 24px' }}>
-        <div className="stack-sm" style={{ gap: 6, flex: '1 1 320px' }}>
+    <div className="stack-lg signature-desk">
+      {/* Signature study desk */}
+      <div className="signature-hero">
+        <div className="signature-hero-copy stack-sm">
+          <span className="signature-eyebrow signature-hero-kicker">SPYLL. / YOUR STUDY DESK</span>
           <div className="row-wrap">
             <span className="badge badge-cobalt">JAIN CSE Sem V · Dec 2026</span>
             {nextExam && <span className="badge badge-mint">{nextExam.schedule.relativeLabel}</span>}
@@ -202,7 +203,7 @@ export default function DashboardPage() {
               ? `Next up: ${nextExam.name} (${nextExam.code}) on ${nextExam.schedule.formattedDate} · ${nextExam.schedule.formattedWindow}`
               : 'Choose a subject below to begin studying offline.'}
           </p>
-          <div className="row-wrap" style={{ paddingTop: 6 }}>
+          <div className="row-wrap signature-hero-actions" style={{ paddingTop: 6 }}>
             {activeExamAttempt && (
               <Link to={`/exam/${activeExamAttempt.id}`} className="btn btn-primary">
                 <span>Resume {activeExamAttempt.subjectCode} Exam</span>
@@ -230,14 +231,15 @@ export default function DashboardPage() {
             </Link>
           </div>
         </div>
-        <img
-          src={mascotSrc}
-          alt="spyll. study companion"
-          width={116}
-          height={116}
-          style={{ flexShrink: 0 }}
-        />
+        <div className="signature-hero-art" aria-hidden="true"><span>01 / DECODE</span><img src={mascotSrc} alt="" width={116} height={116}/><span>LEARN AT YOUR PACE.</span></div>
       </div>
+
+      <nav className="signature-path" aria-label="Quick study actions">
+        <Link to={nextExam?`/subject/${nextExam.id}/module/1?depth=zero`:'/subjects'}><span className="signature-path-icon"><Icon name="book" size={21}/></span><span><strong>Learn</strong><small>Understand first</small></span><span aria-hidden="true">↗</span></Link>
+        <Link to={nextExam?`/subject/${nextExam.id}/module/1?depth=rapid`:'/subjects'}><span className="signature-path-icon"><Icon name="file" size={21}/></span><span><strong>Revise</strong><small>One-page notes</small></span><span aria-hidden="true">↗</span></Link>
+        <Link to={nextExam?`/subject/${nextExam.id}/quiz`:'/subjects'}><span className="signature-path-icon"><Icon name="bolt" size={21}/></span><span><strong>Practise</strong><small>Test your recall</small></span><span aria-hidden="true">↗</span></Link>
+        <Link to={nextExam?`/ask?subject=${nextExam.id}`:'/ask'}><span className="signature-path-icon"><Icon name="search" size={21}/></span><span><strong>Ask</strong><small>Clear a doubt</small></span><span aria-hidden="true">↗</span></Link>
+      </nav>
 
       {/* Announcements */}
       {manifest?.announcements && manifest.announcements.length > 0 && (
