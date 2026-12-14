@@ -51,3 +51,15 @@ test('learning personality is visible in light mode but not Reading or Stress mo
  await modes.getByRole('button',{name:'Light',exact:true}).click();
  await expect(page.locator('.study-moment')).toBeVisible();
 });
+
+test('touch-enabled phone context can enter the study workspace and select Headers',async({browser,baseURL})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true,baseURL});
+ try{
+  const page=await context.newPage();await page.goto('/');
+  await expect(page.locator('.launch-mobile-finale')).toBeVisible();
+  await page.getByRole('link',{name:'Enter study desk'}).tap();
+  await page.getByRole('button',{name:'Open menu and mode switcher'}).tap();
+  await page.getByRole('dialog',{name:'Navigation and mode menu'}).getByRole('link',{name:'Headers Only',exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
+ }finally{await context.close();}
+});

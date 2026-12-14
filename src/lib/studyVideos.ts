@@ -9,6 +9,10 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "bcst-22hss101-m3-t5-cover-letter-and-video-r-sum":{"id":"3etzKSdtvxE","title":"How to Write a Cover Letter That Sounds Like YOU (and Gets Noticed)","channel":"Harvard Business Review","focus":"Cover letter preparation; video résumé requirements remain in the syllabus"},
+ "bcst-22hss101-m4-t4-rapport-and-interpersonal-skills":{"id":"eIho2S0ZahI","title":"How to Speak So That People Want to Listen","channel":"TED","focus":"Speaking with empathy and building listener engagement"},
+ "bcst-22hss101-m1-t5-verbal-and-nonverbal-communication":{"id":"eIho2S0ZahI","title":"How to Speak So That People Want to Listen","channel":"TED","focus":"Voice, delivery and verbal expression; nonverbal communication is covered in the notes"},
+
  "rm-22hss203-m4-t3-questionnaire-construction":{"id":"FkX-t0Pgzzs","title":"Designing a Questionnaire or Survey - statistics help","channel":"Dr Nic's Maths and Stats","focus":"Questionnaire planning, design and checking questions"},
  "rm-22hss203-m4-t4-pilot-study":{"id":"FkX-t0Pgzzs","title":"Designing a Questionnaire or Survey - statistics help","channel":"Dr Nic's Maths and Stats","focus":"Piloting and checking a survey before data collection"},
  "rm-22hss203-m3-t5-measurement-tool-cdii":{"id":"n34OnLnKzIg","title":"Writing Good Survey Questions - Statistics Help","channel":"Dr Nic's Maths and Stats","focus":"Writing effective questions for a measurement instrument; use the course notes for the CDII framework"},
