@@ -192,7 +192,7 @@ export interface SpyllBackupPayload {
 }
 
 const DB_NAME = 'spyll-academic-os';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 
 const STORES = {
   packs: 'packs',
@@ -202,6 +202,10 @@ const STORES = {
   flashcards: 'flashcards',
   clutchPlans: 'clutchPlans',
   studioVersions: 'studioVersions',
+  spillQueue: 'spillQueue',
+  spillHistory: 'spillHistory',
+  spillStudioInbox: 'spillStudioInbox',
+  spillChangelog: 'spillChangelog',
 } as const;
 
 let dbPromise: Promise<IDBDatabase> | null = null;
@@ -244,6 +248,18 @@ export function openSpyllDb(): Promise<IDBDatabase> {
       }
       if (!db.objectStoreNames.contains(STORES.studioVersions)) {
         db.createObjectStore(STORES.studioVersions, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORES.spillQueue)) {
+        db.createObjectStore(STORES.spillQueue, { keyPath: 'clientSubmissionId' });
+      }
+      if (!db.objectStoreNames.contains(STORES.spillHistory)) {
+        db.createObjectStore(STORES.spillHistory, { keyPath: 'referenceCode' });
+      }
+      if (!db.objectStoreNames.contains(STORES.spillStudioInbox)) {
+        db.createObjectStore(STORES.spillStudioInbox, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORES.spillChangelog)) {
+        db.createObjectStore(STORES.spillChangelog, { keyPath: 'id' });
       }
     };
     req.onsuccess = () => resolve(req.result);

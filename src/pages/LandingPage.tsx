@@ -308,6 +308,7 @@ export default function LandingPage() {
               <ul>
                 <li><Link to="/offline">Offline Downloads</Link></li>
                 <li><Link to="/progress">Score & Mastery</Link></li>
+                <li><Link to="/updates">You spilled. We built.</Link></li>
                 <li><Link to="/settings">Settings & Backup</Link></li>
                 <li><Link to="/studio">spyll. studio (Admin)</Link></li>
               </ul>

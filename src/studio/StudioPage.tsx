@@ -27,6 +27,7 @@ import {
 import { Icon } from '../components/Icon';
 import { Wordmark } from '../components/Wordmark';
 import { Link } from '../lib/router';
+import SpillStudioTab from './SpillStudioTab';
 
 const SUPABASE_URL =
   (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
@@ -55,7 +56,7 @@ export default function StudioPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [tab, setTab] = useState<'subjects' | 'editor' | 'import' | 'versions' | 'timetable'>('subjects');
+  const [tab, setTab] = useState<'subjects' | 'editor' | 'import' | 'versions' | 'timetable' | 'spill'>('subjects');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('rm-22hss203');
   const [draftPack, setDraftPack] = useState<SubjectPack | null>(null);
   const [editingQId, setEditingQId] = useState<string>('');
@@ -382,6 +383,7 @@ export default function StudioPage() {
             ['import', 'JSON Pack Importer'],
             ['timetable', 'Timetable & Metadata'],
             ['versions', `Versions & Rollback (${versions.length})`],
+            ['spill', 'SPILL Inbox & Insights'],
           ] as const
         ).map(([id, label]) => (
           <button
@@ -725,6 +727,21 @@ export default function StudioPage() {
             </div>
           )}
         </div>
+      )}
+      {/* Tab 6: SPILL Student Support, Insights & Changelog */}
+      {tab === 'spill' && (
+        <SpillStudioTab
+          session={session}
+          onJumpToContentEditor={(subjId, qId) => {
+            const target = activePacks[subjId];
+            if (target) {
+              setSelectedSubjectId(subjId);
+              setDraftPack(structuredClone(target));
+              setEditingQId(qId && target.questions.some((q) => q.id === qId) ? qId : target.questions[0]?.id ?? '');
+              setTab('editor');
+            }
+          }}
+        />
       )}
     </div>
   );

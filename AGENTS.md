@@ -56,12 +56,19 @@ Philosophy: **Build once. Publish every exam season.**
   - Atomic download with progress, schema validation before IndexedDB commit, interrupted download recovery, and active-exam update deferral.
   - Full JSON backup export & import.
 
-## 5. Live Content Management (`spyll. studio`)
+## 5. Live Content Management (`spyll. studio`) & SPILL Ecosystem
 - Target infra: Vercel hosting + Supabase PostgreSQL + Supabase Auth + Storage + Vercel Serverless Functions (`/api/*`).
 - Real server-side JWT & admin authorization in `/api/*` and Supabase RLS policies (`supabase/schema.sql`).
 - Never expose `SUPABASE_SERVICE_ROLE_KEY` in client code.
 - Treat all imported HTML/JSON/text as untrusted; sanitize strictly and never execute imported HTML/scripts.
 - When Supabase env vars are not configured locally, Studio operates transparently in clearly labeled Local Sandbox Mode without faking remote publication.
+- **SPILL ("Just spill it." — Real people. Real problems. Real solutions.)**:
+  - Permanent direct student-to-team communication, feedback, doubt, and problem-discovery feature (NOT an AI chatbot).
+  - Global branded `"Spill."` launcher using custom rounded vector speech-container icon; hidden during active timed examinations (`/exam/:id`) and inside `/studio`; lazy-loads `SpillPanel` to keep initial JS under budget.
+  - 12 deterministic routed categories (`academic_support`, `content_verification`, `development_issues`, `product_roadmap`, `future_opportunities`, `general_feedback`) + transparent non-sensitive context attachment + optional attachments (2 MB max, allowlisted MIME types) + anonymous submission default + pre-submission local library suggestions (explicitly labeled non-human).
+  - Offline-first draft & duplicate-safe queue: NEVER shows `"Spilled. We're listening."` until backend acknowledges receipt; when offline or unconfigured (HTTP 503), saves drafts locally and labels delivery honestly as undelivered.
+  - Integrated into `spyll. studio` (`SPILL Inbox & Insights`, conversion workflows, duplicate grouping, internal notes, human responses, real demand analytics, and anonymized `"You spilled. We built."` changelog).
+  - Architected for future student solutions ecosystem pillars: Projects, Hackathons, Technology, Careers, and Student Entrepreneurship (demand discovery only in V1; no fake incomplete services).
 
 ## 6. Verification Checklist
 - `npm run typecheck`

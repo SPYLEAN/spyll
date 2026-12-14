@@ -30,7 +30,8 @@ Earlier December 2026 papers (`26SWGAI04`, `23CSE506`, `23CSE503`, `23CSE530`, `
 - **RECALL**: Offline SM-2 spaced-repetition flashcards with keyboard shortcuts (`Space`, `1`–`4`).
 - **SCORE**: Real local analytics with zero fabricated readiness scores or pass guarantees.
 - **Four One-Click Persistent Modes**: `Light`, `Dark`, `Reading Mode` (warm paper, serif typography, adjustable font size & spacing, collapsible sidebar), and `Stress Mode` (calm single-priority action, optional countdown, reduced motion, zero anxiety triggers). Switching modes never resets exams or progress.
-- **spyll. studio (`/studio`)**: Code-split administrator CMS supporting Supabase Auth + PostgreSQL + immutable versioned publishing & rollback, plus an honest Local Authoring Sandbox when remote env vars are not configured.
+- **SPILL ("Just spill it.")**: Zero-AI direct student-to-team communication, feedback, doubt, and problem-discovery system. Accessible via a branded `"Spill."` launcher (hidden during active timed exams), featuring 12 deterministically routed categories, pre-submission local library suggestions, transparent context snapshots, optional attachments, anonymous status tracking, offline draft persistence & duplicate-safe retries, Studio triage/insights, and the anonymized `"You spilled. We built."` changelog (`/updates`).
+- **spyll. studio (`/studio`)**: Code-split administrator CMS supporting Supabase Auth + PostgreSQL + immutable versioned publishing, rollback, SPILL Inbox & Insights, plus an honest Local Authoring Sandbox when remote env vars are not configured.
 
 ---
 
@@ -86,6 +87,7 @@ npm run test:e2e
 - [docs/CONTENT_COVERAGE_REPORT.md](./docs/CONTENT_COVERAGE_REPORT.md) — Complete Source Audit, Deduplication & Errata Report
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) — System Architecture, Offline-First Design & Studio Publishing Flow
 - [docs/CONTENT_SCHEMA.md](./docs/CONTENT_SCHEMA.md) — `spyll.pack.v1` & `spyll.manifest.v1` Schema & Import Guide
+- [docs/SPILL_ROADMAP.md](./docs/SPILL_ROADMAP.md) — SPILL Architecture & Future Student Solutions Ecosystem Roadmap
 
 ---
 

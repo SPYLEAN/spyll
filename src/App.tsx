@@ -8,6 +8,7 @@ import { AppProvider } from './context/AppContext';
 import { RouterProvider, matchPath, useRouter } from './lib/router';
 import { AppShell } from './components/AppShell';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -26,6 +27,7 @@ const ClutchPlannerPage = lazy(() => import('./pages/ClutchPlannerPage'));
 const ProgressAnalyticsPage = lazy(() => import('./pages/ProgressAnalyticsPage'));
 const OfflineDownloadsPage = lazy(() => import('./pages/OfflineDownloadsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const CommunityUpdatesPage = lazy(() => import('./pages/CommunityUpdatesPage'));
 const StudioPage = lazy(() => import('./studio/StudioPage'));
 
 function RouteLoader() {
@@ -81,6 +83,8 @@ function AppRoutes() {
     page = <OfflineDownloadsPage />;
   } else if (pathname === '/settings') {
     page = <SettingsPage />;
+  } else if (pathname === '/updates') {
+    page = <CommunityUpdatesPage />;
   } else if (pathname === '/studio' || pathname.startsWith('/studio/')) {
     page = <StudioPage />;
   } else {
@@ -100,6 +104,7 @@ export default function App() {
       <AppProvider>
         <AppRoutes />
         <GlobalSearchModal />
+        <SpillLauncher />
       </AppProvider>
     </RouterProvider>
   );

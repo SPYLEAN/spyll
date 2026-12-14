@@ -40,6 +40,13 @@ College Materials → External Authoring (ChatGPT High) → Structured spyll.pac
 
 ## 4. Security Boundaries
 - `api/studio/*` verifies Bearer tokens against Supabase Auth (`/auth/v1/user`) and checks administrator allowlist / `public.studio_admins` using server-only `SUPABASE_SERVICE_ROLE_KEY`.
-- `supabase/schema.sql` enforces Row-Level Security on all administrative tables.
-- All imported academic content passes through `sanitizeAcademicText` and `validateSubjectPack` before entering storage or rendering; React renders text nodes safely without `dangerouslySetInnerHTML`.
+- `api/spill/submit` enforces rate limiting, honeypot spam filtering, strict attachment MIME/size caps, idempotent `clientSubmissionId` deduplication, private bucket attachment storage, and returns HTTP 503 honestly when unconfigured.
+- `api/spill/status` verifies anonymous reference codes + SHA-256 hashed status tokens and exposes only safe public status fields and human admin replies.
+- `supabase/schema.sql` enforces Row-Level Security on all administrative and SPILL tables.
+- All imported academic content and SPILL submissions pass through `sanitizeAcademicText` before entering storage or rendering; React renders text nodes safely without `dangerouslySetInnerHTML`.
 - Original private PDFs, ZIP design archives, and raw exports remain excluded from `public/` and `.gitignore`.
+
+## 5. SPILL Architecture (Zero-AI Direct Student Support)
+- `SpillLauncher` sits in the root shell (~1 KB gzipped), hides automatically during active timed examinations (`/exam/:id`), and dynamically lazy-loads `SpillPanel` on first open.
+- Offline drafts and retry queues live in IndexedDB (`spyll-academic-os` v2 stores: `spillQueue`, `spillHistory`, `spillStudioInbox`, `spillChangelog`).
+- `SpillStudioTab` lives inside the lazy-loaded `/studio` chunk for unified triage, insights, conversion workflows, and publishing anonymized `"You spilled. We built."` updates.

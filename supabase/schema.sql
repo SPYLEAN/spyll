@@ -140,3 +140,122 @@ create policy "studio_admins_audit_read_insert" on public.studio_audit_log
   for select using (public.is_studio_admin());
 create policy "studio_admins_audit_insert" on public.studio_audit_log
   for insert with check (public.is_studio_admin());
+
+-- ============================================================================
+-- SPILL — Student Support, Feedback & Problem-Discovery Ecosystem Tables
+-- Private by default; never published publicly without explicit admin summary.
+-- ============================================================================
+
+create table if not exists public.spill_submissions (
+  id uuid primary key default gen_random_uuid(),
+  reference_code text not null unique,
+  client_submission_id text not null unique,
+  status_token_hash text not null,
+  category text not null check (category in (
+    'academic_doubt', 'incorrect_answer', 'missing_material', 'mock_exam_request',
+    'website_feedback', 'bug_report', 'feature_request', 'project_help',
+    'hackathon_help', 'technical_help', 'student_life', 'something_else'
+  )),
+  queue text not null check (queue in (
+    'academic_support', 'content_verification', 'development_issues',
+    'product_roadmap', 'future_opportunities', 'general_feedback'
+  )),
+  ecosystem_pillar text not null default 'academics',
+  priority text not null check (priority in ('low', 'medium', 'high', 'urgent')) default 'medium',
+  status text not null check (status in (
+    'received', 'under_review', 'more_info_needed', 'planned',
+    'in_progress', 'resolved', 'closed'
+  )) default 'received',
+  message text not null check (char_length(message) between 5 and 5000),
+  is_anonymous boolean not null default true,
+  contact_info text,
+  project_brief text,
+  context_json jsonb,
+  tags text[] not null default '{}',
+  duplicate_of text,
+  conversion_type text,
+  conversion_note text,
+  retention_expires_at timestamptz default (now() + interval '365 days'),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists idx_spill_queue_status on public.spill_submissions (queue, status, created_at desc);
+create index if not exists idx_spill_category on public.spill_submissions (category);
+
+create table if not exists public.spill_attachments (
+  id uuid primary key default gen_random_uuid(),
+  submission_id uuid not null references public.spill_submissions(id) on delete cascade,
+  filename text not null,
+  mime_type text not null,
+  bytes integer not null check (bytes > 0 and bytes <= 2097152),
+  storage_path text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.spill_status_history (
+  id uuid primary key default gen_random_uuid(),
+  submission_id uuid not null references public.spill_submissions(id) on delete cascade,
+  status text not null,
+  changed_by text not null,
+  note text,
+  changed_at timestamptz not null default now()
+);
+
+create table if not exists public.spill_admin_notes (
+  id uuid primary key default gen_random_uuid(),
+  submission_id uuid not null references public.spill_submissions(id) on delete cascade,
+  author_id uuid references auth.users(id),
+  author_email text not null,
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.spill_responses (
+  id uuid primary key default gen_random_uuid(),
+  submission_id uuid not null references public.spill_submissions(id) on delete cascade,
+  author_id uuid references auth.users(id),
+  author_label text not null default 'SPYLL Team',
+  body text not null,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.spill_changelog (
+  id text primary key,
+  title text not null,
+  summary text not null,
+  category text not null,
+  related_submission_ids uuid[] not null default '{}',
+  approved boolean not null default false,
+  published_by uuid references auth.users(id),
+  published_at timestamptz not null default now()
+);
+
+alter table public.spill_submissions enable row level security;
+alter table public.spill_attachments enable row level security;
+alter table public.spill_status_history enable row level security;
+alter table public.spill_admin_notes enable row level security;
+alter table public.spill_responses enable row level security;
+alter table public.spill_changelog enable row level security;
+
+-- Submissions, attachments, notes, history & responses are strictly admin-only via RLS.
+-- Public student writes & anonymous token-verified reads run through rate-limited /api/spill/* serverless endpoints.
+create policy "studio_admins_manage_spills" on public.spill_submissions
+  for all using (public.is_studio_admin()) with check (public.is_studio_admin());
+
+create policy "studio_admins_manage_spill_attachments" on public.spill_attachments
+  for all using (public.is_studio_admin()) with check (public.is_studio_admin());
+
+create policy "studio_admins_manage_spill_history" on public.spill_status_history
+  for all using (public.is_studio_admin()) with check (public.is_studio_admin());
+
+create policy "studio_admins_manage_spill_notes" on public.spill_admin_notes
+  for all using (public.is_studio_admin()) with check (public.is_studio_admin());
+
+create policy "studio_admins_manage_spill_responses" on public.spill_responses
+  for all using (public.is_studio_admin()) with check (public.is_studio_admin());
+
+create policy "public_read_approved_changelog" on public.spill_changelog
+  for select using (approved = true);
+create policy "studio_admins_manage_changelog" on public.spill_changelog
+  for all using (public.is_studio_admin()) with check (public.is_studio_admin());

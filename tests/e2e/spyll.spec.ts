@@ -145,4 +145,60 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.getByRole('button', { name: /Versions & Rollback/i }).click();
     await expect(page.getByRole('button', { name: /Roll Back to v1\.0\.1/i })).toBeVisible();
   });
+
+  test('SPILL launcher opens cleanly on desktop/mobile across modes, hides during active exams, saves honest offline drafts, and triages in Studio', async ({ page }) => {
+    // 1. Desktop: Launcher visible on Dashboard, opens side panel with 12 categories & library suggestion
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/subject/rm-22hss203/module/1');
+    await expect(page.getByRole('heading', { name: /Research objectives/i })).toBeVisible({ timeout: 15_000 });
+
+    const launcher = page.getByRole('button', { name: /Open SPILL student support/i });
+    await expect(launcher).toBeVisible();
+    await launcher.click();
+
+    await expect(page.getByRole('heading', { name: 'Just spill it.' })).toBeVisible();
+    await page.getByRole('button', { name: 'Academic doubt', exact: true }).click();
+    await page.locator('#spill-message').fill('Need clarification on Research objectives EDDH vs hypothesis testing');
+
+    // Verify deterministic pre-submission verified resource suggestion appears (and is clearly labeled non-human)
+    await expect(page.getByText(/automated library match — not a human reply/i)).toBeVisible();
+
+    // Submit against static preview (no live Supabase backend) -> must save draft honestly, NOT fake delivery!
+    await page.getByRole('button', { name: /Spill it\./i }).click();
+    await expect(page.getByText(/Saved locally \(not yet delivered\)/i)).toBeVisible();
+    await expect(page.getByText(/Spilled\. We're listening\./i)).toHaveCount(0);
+
+    await page.getByRole('button', { name: /Close SPILL panel/i }).click();
+
+    // 2. Active Timed Exam: SPILL launcher MUST be hidden so it never obstructs examination controls!
+    await page.goto('/subject/rm-22hss203/exam/new');
+    await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
+    await page.getByRole('button', { name: /Start Examination/i }).click();
+    await expect(page.locator('#exam-answer-box')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Open SPILL student support/i })).toHaveCount(0);
+
+    // 3. Mobile viewport (390px): Launcher sits cleanly above bottom nav with zero horizontal overflow
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/dashboard');
+    await expect(page.getByRole('button', { name: /Open SPILL student support/i })).toBeVisible();
+    await page.getByRole('button', { name: /Open SPILL student support/i }).click();
+    await expect(page.getByRole('heading', { name: 'Just spill it.' })).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+    await page.getByRole('button', { name: /Close SPILL panel/i }).click();
+
+    // 4. Studio SPILL Inbox & Insights: Pull local draft into Sandbox, triage, and publish anonymized update!
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/studio');
+    await page.getByRole('button', { name: /Open Local Authoring Sandbox/i }).click();
+    await page.getByRole('button', { name: /SPILL Inbox & Insights/i }).click();
+    await page.getByRole('button', { name: /Pull Local Queued Drafts/i }).click();
+    await expect(page.getByText(/Need clarification on Research objectives/i).first()).toBeVisible();
+
+    // Verify SPILL Insights displays real count
+    await page.getByRole('button', { name: 'SPILL Insights', exact: true }).click();
+    await expect(page.getByText('TOTAL SPILLS')).toBeVisible();
+  });
 });

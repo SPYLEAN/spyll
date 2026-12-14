@@ -30,8 +30,15 @@
 - [x] Add `vercel.json` with SPA rewrites, SW headers, and immutable pack cache headers
 
 ## Phase D: Testing, Hardening & Documentation
-- [x] Write and pass Vitest unit tests (17/17 passing: schema, deduplication, exam selection/duplication/marks, objective & descriptive scoring, loop, clutch, flashcards, IST dates, calculators, migrations, deferred updates, rollback, backup, server auth/rate-limiting)
-- [x] Verify production build & real bundle budgets (`82.50 KB` initial JS gzip < 150 KB; `88.07 KB` initial shell gzip < 500 KB)
-- [x] Pass Playwright E2E tests against production build across viewports (320px–1440px), 4 modes, autosave/recovery, offline cold reload, Studio publish/rollback
-- [x] Complete `README.md`, `docs/ARCHITECTURE.md`, `docs/CONTENT_SCHEMA.md`, `.env.example`
+- [x] Write and pass Vitest unit tests (schema, deduplication, exam selection/duplication/marks, objective & descriptive scoring, loop, clutch, flashcards, IST dates, calculators, migrations, deferred updates, rollback, backup, server auth/rate-limiting, SPILL routing/validation/offline-queue/insights)
+- [x] Verify production build & real bundle budgets (initial JS gzip < 150 KB; initial shell gzip < 500 KB)
+- [x] Pass Playwright E2E tests against production build across viewports (320px–1440px), 4 modes, autosave/recovery, offline cold reload, Studio publish/rollback, and SPILL workflows
+- [x] Complete `README.md`, `docs/ARCHITECTURE.md`, `docs/CONTENT_SCHEMA.md`, `docs/SPILL_ROADMAP.md`, `.env.example`
 - [x] Initialize Git repository and commit verified milestones cleanly (excluding private sources/ZIPs/PDFs)
+
+## Phase E: SPILL Feature & Student Solutions Ecosystem Extension
+- [x] Branded global `"Spill."` launcher (custom vector icon, lazy-loaded panel, hidden during active timed exams, 4-mode & mobile safe-area support)
+- [x] Responsive desktop side panel & mobile bottom sheet with 12 categories, pre-submission local resource suggestions, transparent context preview, attachments, anonymous option & privacy notice
+- [x] Honest offline draft persistence, duplicate-safe retry queue, and unconfigured-backend handling (never simulates delivery)
+- [x] Serverless endpoints (`/api/spill/submit`, `/api/spill/status`, `/api/studio/spills`) & Supabase SPILL schema + RLS policies
+- [x] `spyll. studio` SPILL Inbox, queue triage, conversion workflow, duplicate grouping, real SPILL Insights & `"You spilled. We built."` changelog publisher (`/updates`)
