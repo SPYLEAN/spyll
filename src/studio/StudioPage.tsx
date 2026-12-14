@@ -35,6 +35,8 @@ const SUPABASE_URL =
 const SUPABASE_ANON_KEY =
   (import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined)?.trim() || '';
 const LIVE_BACKEND_CONFIGURED = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+// Local authoring is a developer-only sandbox, never a hosted admin login.
+const LOCAL_SANDBOX_ALLOWED = typeof window !== 'undefined' && ['localhost', '127.0.0.1', '[::1]'].includes(window.location.hostname);
 
 interface AdminSession {
   email: string;
@@ -86,7 +88,7 @@ export default function StudioPage() {
     e.preventDefault();
     setAuthError(null);
     if (!LIVE_BACKEND_CONFIGURED) {
-      setAuthError('Supabase credentials are not configured in this environment. Use Local Sandbox Mode below for offline authoring.');
+      setAuthError('Administrator authentication is not configured for this deployment.');
       return;
     }
     setAuthLoading(true);
@@ -266,7 +268,7 @@ export default function StudioPage() {
           {!LIVE_BACKEND_CONFIGURED && (
             <div className="notice-box info">
               <div>
-                <strong>Local Environment Detected:</strong> <code>VITE_SUPABASE_URL</code> is not set. Live remote publishing requires Supabase + Vercel env vars (see <code>.env.example</code>). You can test the complete Studio authoring, validation, and local version rollback workflow in Local Sandbox Mode below.
+                <strong>Studio unavailable:</strong> Administrator authentication has not been configured. {LOCAL_SANDBOX_ALLOWED && 'Local authoring is available for developer testing below.'}
               </div>
             </div>
           )}
@@ -306,7 +308,7 @@ export default function StudioPage() {
             </button>
           </form>
 
-          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }} className="stack-sm">
+          {LOCAL_SANDBOX_ALLOWED && (<div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }} className="stack-sm">
             <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
               Testing locally without remote Supabase credentials?
             </div>
@@ -323,7 +325,7 @@ export default function StudioPage() {
             >
               Open Local Authoring Sandbox (On-Device Only)
             </button>
-          </div>
+          </div>)}
         </div>
       </div>
     );

@@ -341,7 +341,6 @@ export default function LandingPage() {
                 <li><Link to="/progress">Score & Mastery</Link></li>
                 <li><Link to="/updates">You spilled. We built.</Link></li>
                 <li><Link to="/settings">Settings & Backup</Link></li>
-                <li><Link to="/studio">spyll. studio (Admin)</Link></li>
               </ul>
             </div>
             <div>

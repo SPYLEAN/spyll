@@ -47,7 +47,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const utilityNav: NavItem[] = [
     { to: '/offline', label: 'Offline Downloads', icon: 'upload' },
     { to: '/settings', label: 'Settings & Backup', icon: 'settings' },
-    { to: '/studio', label: 'spyll. studio', icon: 'sparkle' },
   ];
 
   const visiblePrimary = isStress ? primaryNav.filter((n) => n.essential) : primaryNav;

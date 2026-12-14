@@ -68,8 +68,8 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never cache /api/* authenticated calls
-  if (url.pathname.startsWith('/api/')) return;
+  // Never cache authenticated API calls or Studio documents.
+  if (url.pathname.startsWith('/api/') || url.pathname === '/studio' || url.pathname.startsWith('/studio/')) return;
 
   // Immutable versioned subject packs: cache-first
   if (url.pathname.startsWith('/content/packs/')) {
