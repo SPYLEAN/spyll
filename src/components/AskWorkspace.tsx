@@ -105,6 +105,7 @@ export function AskWorkspace({
   const [retrievalError,setRetrievalError]=useState('');
   const [coverageNotice,setCoverageNotice]=useState('');
   const requestRef=useRef<AbortController|null>(null);
+  const skipNextReformat=useRef(false);
   const lastSearch=useRef<{query:string;packs:SubjectPack[];scope:AskSearchScope;context:AskContext}|null>(null);
   const downloadedPacks=useMemo(()=>Object.values(activePacks),[activePacks]);
   const packs=useMemo(()=>Object.values({...activePacks,...publishedPacks}),[activePacks,publishedPacks]);
@@ -213,6 +214,7 @@ export function AskWorkspace({
 
   // Reformat using precisely the same verified evidence and scope, not a new guess.
   useEffect(() => {
+    if(skipNextReformat.current){skipNextReformat.current=false;return;}
     const previous=lastSearch.current;
     if (effective.format && response?.status==='answered' && previous && !retrievalBusy) {
       const res=runAskQuery({...previous,format:effective.format});
@@ -289,12 +291,13 @@ export function AskWorkspace({
       currentFormat: fmt,
     });
     if (resolved.handled && resolved.response) {
-      if (resolved.formatOverride) setExplicitFormat(resolved.formatOverride);
-      // Do not re-run the previous unrelated search when the follow-up changes format.
-      lastSearch.current=null;
+      if (resolved.formatOverride){skipNextReformat.current=resolved.formatOverride!==effective.format;setExplicitFormat(resolved.formatOverride);}
+      const ans=resolved.response.answer;
+      lastSearch.current=ans?{query:ans.canonicalTitle,packs,scope:'subject',context:{subjectId:ans.source.subjectId,moduleNumber:ans.source.moduleNumber,topicId:ans.source.topicId}}:null;
       setSubmittedQuery(trimmed);
       setResponse(resolved.response);
       recordTurn(trimmed,resolved.response.answer);
+      setQuery('');
       setFollowUpNote(resolved.note ?? null);
       if (resolved.response.answer) {
         setSession((prev) => ({ ...prev, previousQuery:trimmed,currentAnswer: resolved.response!.answer! }));
