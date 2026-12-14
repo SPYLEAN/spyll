@@ -2,6 +2,7 @@ import {test,expect} from '@playwright/test';
 const key='spyll.studyWithMe.timer.v1';
 test('focus timer survives navigation, reload and pause at mobile width',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/dashboard');
+ await expect(page.locator('.swm-bar')).toBeHidden();
  await page.getByRole('button',{name:'Open Study With Me',exact:true}).click();
  const dialog=page.getByRole('dialog',{name:'Study with me.'});
  await expect(dialog).toBeVisible();
@@ -30,6 +31,8 @@ test('completion uses stored deadline and links to mistakes',async({page})=>{
 test('compact landing fits a short mobile scroll',async({page})=>{
  await page.setViewportSize({width:390,height:844});await page.goto('/');
  await expect(page.locator('.pocket-landing h1')).toBeVisible();
+ await expect(page.getByRole('heading',{name:'From blank mind to exam-ready.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'JAIN · Semester 5'})).toBeVisible();
  await expect(page.locator('.desktop-landing-section').first()).toBeHidden();
  expect(await page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThan(844*3);
 });

@@ -55,6 +55,12 @@ export function SpillLauncher() {
   const isActiveExamRoute =
     pathname.startsWith('/exam/') && !pathname.endsWith('/results');
   const isStudioRoute = pathname === '/studio' || pathname.startsWith('/studio/');
+  const panelVisible = open && !isActiveExamRoute && !isStudioRoute;
+  useEffect(()=>{
+    window.dispatchEvent(new CustomEvent('spyll:study-help-state',{detail:panelVisible}));
+    return()=>window.dispatchEvent(new CustomEvent('spyll:study-help-state',{detail:false}));
+  },[panelVisible,pathname]);
+  useEffect(()=>{if(isActiveExamRoute||isStudioRoute){setOpen(false);setPrefill(null)}},[isActiveExamRoute,isStudioRoute]);
 
   const refreshQueueCount = () => {
     getQueuedSpills()
