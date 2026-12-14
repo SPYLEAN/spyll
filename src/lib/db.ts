@@ -156,6 +156,7 @@ export interface ClutchTask {
 export interface ClutchPlan {
   id: string;
   subjectId: string;
+  moduleNumber?: number;
   budgetMinutes: number;
   createdAt: string;
   honestNotice: string;

@@ -22,25 +22,28 @@ export function generateClutchPlan(
   budgetMinutes: number,
   progress: StudentProgressState,
   mistakes: MistakeRecord[],
-  skippedTaskIds: Set<string> = new Set()
+  skippedTaskIds: Set<string> = new Set(),
+  moduleNumber?: number
 ): ClutchPlan {
-  const safeBudget = Math.max(15, Math.min(2880, Math.round(budgetMinutes)));
+  const safeBudget = Math.max(1, Math.min(2880, Math.round(budgetMinutes)));
   const tasks: ClutchTask[] = [];
   let usedMinutes = 0;
   let continuousStudyMinutes = 0;
 
   // For >= 12 hours (e.g., 1 day), reserve realistic sleep & rest blocks
   const isFullDay = safeBudget >= 720;
-  const usableStudyBudget = isFullDay ? Math.round(safeBudget * 0.58) : safeBudget;
+  const usableStudyBudget = isFullDay ? Math.min(Math.round(safeBudget * 0.58), safeBudget - 450) : safeBudget;
 
+  const scopedModules = pack.modules.filter(m => !moduleNumber || m.number === moduleNumber);
+  const scopedTopicIds = new Set(scopedModules.flatMap(m => m.topics.map(t=>t.id)));
   const subjectMistakes = mistakes.filter(
-    (m) => m.subjectId === pack.subject.id && m.status !== 'mastered'
+    (m) => m.subjectId === pack.subject.id && m.status !== 'mastered' && scopedTopicIds.has(m.topicId)
   );
   const mistakeTopicIds = new Set(subjectMistakes.map((m) => m.topicId));
 
   // Flatten all topics and score by urgency: unresolved mistake > unstudied high priority > unstudied medium > revision
-  const allTopics: TopicItem[] = pack.modules.flatMap((m) => m.topics);
-  const studiedSet = new Set(Object.keys(progress.studiedTopicIds));
+  const allTopics: TopicItem[] = scopedModules.flatMap((m) => m.topics);
+  const studiedSet = new Set(Object.keys(progress.studiedTopicIds).filter(id=>scopedTopicIds.has(id)));
   const topicMap = new Map(allTopics.map((t) => [t.id, t]));
 
   const scoreTopic = (t: TopicItem): number => {
@@ -100,7 +103,7 @@ export function generateClutchPlan(
   };
 
   // 1. If unresolved mistakes exist and budget allows, schedule a focused Mistake Loop first
-  if (subjectMistakes.length > 0 && !skippedTaskIds.has('clutch-mistakes')) {
+  if (!moduleNumber && subjectMistakes.length > 0 && !skippedTaskIds.has('clutch-mistakes')) {
     const mins = Math.min(safeBudget <= 30 ? 8 : 15, Math.max(8, subjectMistakes.length * 4));
     if (usedMinutes + mins <= usableStudyBudget) {
       tasks.push({
@@ -121,7 +124,7 @@ export function generateClutchPlan(
   }
 
   // 2. If subject has formulas/frameworks (e.g. RM), include a compact formula/header pass
-  if (pack.formulas.length > 0 && !skippedTaskIds.has('clutch-formulas')) {
+  if (!moduleNumber && safeBudget >= 15 && pack.formulas.length > 0 && !skippedTaskIds.has('clutch-formulas')) {
     const fMins = safeBudget <= 30 ? 5 : 10;
     if (usedMinutes + fMins <= usableStudyBudget) {
       tasks.push({
@@ -143,7 +146,7 @@ export function generateClutchPlan(
 
   // Reserve space for a closing practice drill if budget >= 45 min
   const reserveDrillMins =
-    safeBudget >= 180 ? 35 : safeBudget >= 90 ? 20 : safeBudget >= 45 ? 12 : 0;
+    safeBudget >= 180 ? 35 : safeBudget >= 90 ? 20 : safeBudget >= 45 ? 12 : safeBudget >= 15 ? 5 : 0;
   const topicBudgetCap = Math.max(0, usableStudyBudget - reserveDrillMins);
 
   // 3. Fill with highest-value topics
@@ -151,7 +154,7 @@ export function generateClutchPlan(
   for (const t of orderedTopics) {
     const taskId = `clutch-topic-${t.id}`;
     if (skippedTaskIds.has(taskId)) continue;
-    const est = safeBudget <= 60 ? Math.min(8, t.estimatedMinutes) : t.estimatedMinutes;
+    const est = safeBudget <= 60 ? Math.min(safeBudget <= 10 ? 3 : 8, Math.max(1,t.estimatedMinutes), topicBudgetCap) : t.estimatedMinutes;
     if (usedMinutes + est > topicBudgetCap) continue;
 
     maybeInsertBreak(est);
@@ -184,22 +187,22 @@ export function generateClutchPlan(
   // 4. Add closing timed practice check
   if (reserveDrillMins > 0 && !skippedTaskIds.has('clutch-drill')) {
     maybeInsertBreak(reserveDrillMins);
-    tasks.push({
+    if (usedMinutes + reserveDrillMins <= usableStudyBudget) tasks.push({
       id: 'clutch-drill',
       kind: 'practice_drill',
       subjectId: pack.subject.id,
       title:
         reserveDrillMins >= 30
           ? 'Attempt a 50-Mark Practice Mock without notes'
-          : 'Quick 2-Mark & 5-Mark active recall drill',
-      subtitle: 'Self-assess honestly against model answers; send misses to Loop.',
+          : safeBudget <= 60 ? 'Quick MCQ recall check' : 'Quick 2-Mark & 5-Mark active recall drill',
+      subtitle: safeBudget <= 60 ? 'Use a short practice set; stop when your allotted time ends and review the misses.' : 'Self-assess honestly against model answers; send misses to Loop.',
       estimatedMinutes: reserveDrillMins,
       priority: 'high',
-      route: `/subject/${pack.subject.id}/exam/new`,
+      route: safeBudget <= 60 ? `/subject/${pack.subject.id}/quiz${moduleNumber ? '?mod='+moduleNumber : ''}` : `/subject/${pack.subject.id}/exam/new${moduleNumber ? '?mod='+moduleNumber : ''}`,
       completed: false,
       skipped: false,
     });
-    usedMinutes += reserveDrillMins;
+    if (usedMinutes + reserveDrillMins <= usableStudyBudget) usedMinutes += reserveDrillMins;
   }
 
   // 5. Add realistic sleep block for 1-day plans
@@ -220,14 +223,14 @@ export function generateClutchPlan(
   const totalTopics = Math.max(1, allTopics.length);
   const estimatedCoveragePct = Math.min(
     100,
-    Math.round(((studiedSet.size + topicsIncluded) / totalTopics) * 100)
+    Math.round(new Set([...studiedSet,...tasks.filter(t=>t.kind==='topic').map(t=>t.topicId)]).size / totalTopics * 100)
   );
 
   let honestNotice: string;
   if (safeBudget <= 30) {
     honestNotice = `In ${safeBudget} minutes you cannot master all ${allTopics.length} topics — this triage targets the ${topicsIncluded} highest-yield concepts and key headers only.`;
   } else if (safeBudget <= 60) {
-    honestNotice = `A 1-hour Clutch plan covers ${topicsIncluded} prioritized concepts (${estimatedCoveragePct}% total syllabus footprint). Focus on structured headings and definitions rather than cramming everything.`;
+    honestNotice = `A ${safeBudget}-minute Clutch plan schedules ${topicsIncluded} prioritized concepts. Estimated syllabus footprint, including previously studied topics: ${estimatedCoveragePct}%. Focus on structured headings and definitions rather than cramming everything.`;
   } else if (isFullDay) {
     honestNotice = `Full-day comeback schedule includes rest breaks and protected sleep so you arrive steady for the 9:00 AM exam. Complete, skip, or recalculate anytime.`;
   } else {
@@ -235,7 +238,8 @@ export function generateClutchPlan(
   }
 
   return {
-    id: `clutch-${pack.subject.id}-${safeBudget}`,
+    id: `clutch-${pack.subject.id}-${safeBudget}${moduleNumber ? '-m'+moduleNumber : ''}`,
+    moduleNumber,
     subjectId: pack.subject.id,
     budgetMinutes: safeBudget,
     createdAt: new Date().toISOString(),
