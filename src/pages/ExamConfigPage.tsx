@@ -122,6 +122,7 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
               </div>
             )}
 
+            <div className="card card-tint-pink row-between"><div className="stack-sm"><strong>Want quick objective revision?</strong><span>Choose module-based or mixed MCQs with immediate explanations or timed practice.</span></div><Link to={`/subject/${pack.subject.id}/quiz${selectedModules.length===1?`?mod=${selectedModules[0]}`:''}`} className="btn btn-primary">MCQ Practice</Link></div>
             {/* Template Cards */}
             <div className="stack-sm">
               <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>1. Choose Paper Format</h2>

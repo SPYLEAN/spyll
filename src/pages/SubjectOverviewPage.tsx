@@ -53,6 +53,10 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                   <Icon name="book" size={16} />
                   <span>Decode Modules</span>
                 </Link>
+                <Link to={`/subject/${pack.subject.id}/quiz`} className="btn btn-primary">
+                  <Icon name="bolt" size={16} />
+                  <span>MCQ Quick Practice ({pack.questions.filter(q => q.type === 'mcq').length})</span>
+                </Link>
                 <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-secondary">
                   <Icon name="graduation" size={16} />
                   <span>Mock Exam</span>

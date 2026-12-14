@@ -668,6 +668,7 @@ export default function ModuleReaderPage({
                       >
                         Practice Module {mod.number}
                       </Link>
+                      <Link to={`/subject/${pack.subject.id}/quiz?mod=${mod.number}`} className="btn btn-sm btn-primary">Module MCQs</Link>
                     </div>
                   </div>
 

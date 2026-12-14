@@ -13,6 +13,32 @@ const VIEWPORTS = [
 ];
 
 test.describe('SPYLL Production Build E2E Verification', () => {
+  test('module filters, deep links, mascot, and MCQ practice', async ({page}) => {
+    await page.setViewportSize({width:390,height:844});
+    await page.goto('/subject/rm-22hss203/module/1');
+    await expect(page.getByRole('heading',{name:/Research objectives/i})).toBeVisible({timeout:15000});
+    await page.getByRole('tab',{name:'Quick Revision'}).click();
+    await expect(page.getByText('Quick Revision Summary')).toBeVisible();
+    await expect(page.getByText('Detailed Explanation',{exact:true})).toHaveCount(0);
+    await expect(page.locator('#decode-topic')).toBeVisible();
+    await page.getByRole('tab',{name:'Headers Only'}).click();
+    await expect(page.getByRole('heading',{name:/Headers-Only Memory Sheet/})).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('heading',{name:/Headers-Only Memory Sheet/})).toBeVisible();
+    await page.goto('/subject/rm-22hss203/quiz?mod=1');
+    await expect(page.getByRole('heading',{name:'MCQ Quick Practice'})).toBeVisible({timeout:15000});
+    await expect(page.locator('#quiz-module')).toHaveValue('1');
+    await page.getByRole('button',{name:'5',exact:true}).click();
+    await page.getByRole('button',{name:'Start 5 MCQs'}).click();
+    await page.getByRole('radio').first().check();
+    await expect(page.getByText('First answer recorded. Continue when ready.')).toBeVisible();
+    await expect(page.getByRole('radio').first()).toBeDisabled();
+    await page.getByRole('button',{name:'Submit Paper'}).click();
+    await page.getByRole('button',{name:'Submit & Review Model Answers'}).click();
+    await expect(page.getByText('AUTO-GRADED OBJECTIVE')).toBeVisible();
+    await expect(page.getByText('Explanation',{exact:true}).first()).toBeVisible();
+  });
+
   test('renders landing page with zero horizontal overflow across all 9 required viewports', async ({ page }) => {
     for (const vp of VIEWPORTS) {
       await page.setViewportSize({ width: vp.width, height: vp.height });
@@ -101,7 +127,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await expect(page.getByText('Offline Downloads & Storage')).toBeVisible();
 
     // Wait until RM is marked Offline Ready (auto-installed or click Download)
-    const rmReady = page.getByText(/Offline Ready \(v1\.0\.0\)/i).first();
+    const rmReady = page.getByText(/Offline Ready \(v1\.1\.0\)/i).first();
     await expect(rmReady).toBeVisible({ timeout: 15_000 });
 
     // Wait until SW is controlling the page & precache completes
@@ -127,7 +153,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await context.setOffline(false);
   });
 
-  test('spyll. studio local sandbox edits, publishes v1.0.1, and rolls back to v1.0.0', async ({ page }) => {
+  test('spyll. studio local sandbox edits, publishes v1.1.1, and exposes version rollback', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     // Ensure RM is downloaded first
     await page.goto('/subject/rm-22hss203');
@@ -139,11 +165,11 @@ test.describe('SPYLL Production Build E2E Verification', () => {
 
     await page.getByRole('button', { name: /Edit Subject Pack/i }).first().click();
     await page.getByRole('button', { name: /Publish Next Version/i }).click();
-    await expect(page.getByText(/Local Sandbox Published:.*v1\.0\.1/i)).toBeVisible();
+    await expect(page.getByText(/Local Sandbox Published:.*v1\.1\.1/i)).toBeVisible();
 
     // Check Versions tab & roll back
     await page.getByRole('button', { name: /Versions & Rollback/i }).click();
-    await expect(page.getByRole('button', { name: /Roll Back to v1\.0\.1/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Roll Back to v1\.1\.1/i })).toBeVisible();
   });
 
   test('SPILL launcher opens cleanly on desktop/mobile across modes, hides during active exams, saves honest offline drafts, and triages in Studio', async ({ page }) => {

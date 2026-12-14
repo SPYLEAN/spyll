@@ -17,6 +17,7 @@ const SubjectLibraryPage = lazy(() => import('./pages/SubjectLibraryPage'));
 const SubjectOverviewPage = lazy(() => import('./pages/SubjectOverviewPage'));
 const ModuleReaderPage = lazy(() => import('./pages/ModuleReaderPage'));
 const QuestionBankPage = lazy(() => import('./pages/QuestionBankPage'));
+const McqPracticePage = lazy(() => import('./pages/McqPracticePage'));
 const ExamConfigPage = lazy(() => import('./pages/ExamConfigPage'));
 const ExamAttemptPage = lazy(() => import('./pages/ExamAttemptPage'));
 const ExamResultsPage = lazy(() => import('./pages/ExamResultsPage'));
@@ -65,6 +66,8 @@ function AppRoutes() {
     page = <ModuleReaderPage key={m.subjectId!} subjectId={m.subjectId!} moduleNum={Number(m.moduleNum) || 1} />;
   } else if ((m = matchPath('/subject/:subjectId/bank', pathname))) {
     page = <QuestionBankPage key={m.subjectId!} subjectId={m.subjectId!} />;
+  } else if ((m = matchPath('/subject/:subjectId/quiz', pathname))) {
+    page = <McqPracticePage key={m.subjectId!} subjectId={m.subjectId!} />;
   } else if ((m = matchPath('/subject/:subjectId/exam/new', pathname))) {
     page = <ExamConfigPage key={m.subjectId!} subjectId={m.subjectId!} />;
   } else if ((m = matchPath('/exam/:attemptId', pathname))) {

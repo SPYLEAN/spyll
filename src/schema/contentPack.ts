@@ -244,6 +244,7 @@ export interface ManifestSubjectEntry {
     topics: number;
     questions: number;
     flashcards: number;
+    mcqs?: number;
   };
 }
 
