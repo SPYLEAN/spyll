@@ -9,6 +9,10 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'rm-22hss203-m3-t2-sound-measurement-vrp':{id:'clAJ1sXwzNQ',title:'What Are Validity & Reliability In Research?',channel:'Grad Coach',focus:'Validity and reliability of measurements'},
+ 'rm-22hss203-m3-t6-instrument-validation':{id:'clAJ1sXwzNQ',title:'What Are Validity & Reliability In Research?',channel:'Grad Coach',focus:'Instrument validation',start:92},
+ 'rm-22hss203-m3-t7-reliability-numericals':{id:'clAJ1sXwzNQ',title:'What Are Validity & Reliability In Research?',channel:'Grad Coach',focus:'Reliability concepts before numerical practice',start:276},
+
  'rm-22hss203-m1-t1-research-objectives-eddh':{id:'9d3JO-mCzfw',title:'Research Aims, Objectives & Research Questions',channel:'Grad Coach',focus:'Research aims, objectives and questions',start:394},
  'rm-22hss203-m1-t7-literature-discovery':{id:'LPLvMQCkZd4',title:'How to Write a Literature Review (The Smart Way)',channel:'Grad Coach',focus:'Find and evaluate relevant literature',start:151},
  'rm-22hss203-m2-t2-variables-and-hypotheses':{id:'9d3JO-mCzfw',title:'Research Aims, Objectives & Research Questions',channel:'Grad Coach',focus:'Research questions and hypotheses',start:986},
