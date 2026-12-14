@@ -72,101 +72,36 @@ export default function LandingPage() {
       </header>
 
       <main id="landing-main">
-        <section className="pocket-landing" aria-label="Study with spyll">
-          <div className="pocket-hero">
-            <span className="pocket-cohort"><Icon name="graduation" size={15}/> JAIN University · CSE · Sem 5</span>
-            <h1>Your syllabus.<br/><span>Decoded.</span></h1>
-            <p>Your exam preparation companion. Learn from zero, understand difficult concepts, and practice your actual syllabus.</p>
-            <img className="pocket-mascot" src="/assets/mascots/spyll-hero-mascot-books.svg" alt="" width={190} height={121}/>
-            <Link to="/dashboard" className="btn btn-primary pocket-start">Start studying <Icon name="arrow-right" size={18}/></Link>
-            <Link to="/subjects" className="btn btn-secondary pocket-start">Explore subjects</Link>
-            <div className="pocket-trust">No sign-up · Offline-ready · No AI model</div>
+        <section className="launch-hero" aria-label="Study with spyll">
+          <div className="launch-copy">
+            <span className="launch-kicker"><span className="launch-dot"/> JAIN · CSE · SEM 05</span>
+            <h1>Study smart.<br/> <span>Spyll it.</span></h1>
+            <p>Your syllabus, decoded. From absolutely no idea to exam-ready, one concept at a time.</p>
+            <div className="launch-actions"><Link to="/dashboard" className="launch-primary">Start studying <Icon name="arrow-right" size={19}/></Link><Link to="/headers" className="launch-secondary">Headers only <Icon name="file" size={17}/></Link></div>
+            <form className="launch-search" onSubmit={handleSearch} role="search"><Icon name="search" size={19}/><input type="search" aria-label="Ask or search your syllabus" placeholder="Stuck on a concept?" value={heroSearch} onChange={e=>setHeroSearch(e.target.value)}/><button type="submit" aria-label="Ask syllabus"><Icon name="arrow-right" size={18}/></button></form>
+            <span className="launch-trust">No sign-up. Offline-ready. Your course, your pace.</span>
           </div>
-          {nextExam&&<Link to={`/subject/${nextExam.id}`} className="card pocket-exam"><span className="badge badge-cobalt">Next exam · {nextExam.schedule.relativeLabel}</span><strong>{nextExam.name}</strong><span>{nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow}</span><span className="pocket-exam-arrow" aria-hidden="true">→</span></Link>}
-          <section className="pocket-intro" aria-labelledby="pocket-intro-title"><span className="pocket-section-kicker">BUILT FOR THE WAY YOU STUDY</span><h2 id="pocket-intro-title">From blank mind to exam-ready.</h2><p>One place for the notes, questions, explanations and revision tools you need. Even when you have only 30 minutes left.</p><div className="pocket-learning-steps"><Link to="/subjects" className="pocket-step"><span className="pocket-step-icon pocket-step-pink"><Icon name="book" size={20}/></span><div><strong>Understand first.</strong><small>Beginner lessons, concept diagrams and worked examples.</small></div><Icon name="arrow-right" size={16}/></Link><Link to="/loop" className="pocket-step"><span className="pocket-step-icon pocket-step-mint"><Icon name="loop" size={20}/></span><div><strong>Practice. Retry. Improve.</strong><small>MCQs, mock exams and a mistake loop that helps you revisit weak areas.</small></div><Icon name="arrow-right" size={16}/></Link><Link to="/clutch" className="pocket-step"><span className="pocket-step-icon pocket-step-blue"><Icon name="timer" size={20}/></span><div><strong>Make every minute count.</strong><small>Time-based study plans and a Study With Me focus room.</small></div><Icon name="arrow-right" size={16}/></Link></div></section>
-          <section className="pocket-quick" aria-label="Quick learning tools"><h2>Pick your next move.</h2><div className="pocket-tools">
-            <Link to="/ask" className="card card-tint-blue"><Icon name="search" size={20}/><strong>Ask spyll.</strong><small>Exam syllabus only</small></Link>
-            <Link to={nextExam?`/subject/${nextExam.id}/quiz`:'/subjects'} className="card card-tint-pink"><Icon name="bolt" size={20}/><strong>MCQ practice</strong><small>Test yourself</small></Link>
-            <Link to="/clutch" className="card card-tint-mint"><Icon name="timer" size={20}/><strong>Study plan</strong><small>Make time count</small></Link>
-            <Link to="/flashcards" className="card card-tint-lavender"><Icon name="brain" size={20}/><strong>Flashcards</strong><small>Recall faster</small></Link>
-          </div></section>
-          <section className="pocket-library" aria-label="Current subject library"><div><span className="pocket-section-kicker">AVAILABLE NOW</span><h2>JAIN · Semester 5</h2><p>Research Methodology, BCST, Back End Programming and NoSQL.</p></div>{subjects.length>0&&<div className="pocket-library-stats"><span><strong>{subjects.reduce((n,s)=>n+s.counts.questions,0)}</strong> questions</span><span><strong>{subjects.reduce((n,s)=>n+(s.counts.mcqs??0),0)}</strong> MCQs</span><span><strong>{subjects.reduce((n,s)=>n+s.counts.flashcards,0)}</strong> flashcards</span></div>}<Link to="/subjects" className="btn btn-secondary pocket-start">Open subject library <Icon name="arrow-right" size={16}/></Link><p className="pocket-availability">B.Tech CSE · Third Year. Other years, semesters and colleges coming soon.</p></section>
-        </section>
-        {/* Hero */}
-        <section className="landing-hero desktop-landing-section">
-          <div className="landing-eyebrow">
-            <Icon name="graduation" size={15} />
-            <span>Exclusively for JAIN University students.</span>
+          <div className="launch-art" aria-hidden="true">
+            <span className="launch-art-index">FIELD NOTES / 001</span>
+            <div className="launch-art-orbit"/><div className="launch-art-sticker">NO<br/>PANIC.</div>
+            <img src="/assets/mascots/spyll-hero-mascot-books.svg" className="launch-mascot" alt="" width={420} height={266}/>
+            <span className="launch-art-caption">THE COMEBACK CLUB <span>✳</span></span>
           </div>
-
-          <h1 className="landing-h1">
-            Tomorrow&rsquo;s exam.{' '}
-            <span>Today&rsquo;s </span>
-            <span className="landing-underline-wrap">
-              comeback.
-              <img
-                src="/assets/decorations/underline-pink.svg"
-                alt=""
-                aria-hidden="true"
-                className="landing-underline-svg"
-              />
-            </span>
-          </h1>
-
-          <p className="landing-subtitle">
-            <strong>Understand your subjects. Master your mistakes. Prepare with confidence.</strong>{' '}
-            Your syllabus, decoded into structured notes, instant offline ASK answers, mock exams,
-            and adaptive mistake loops. Start learning without creating an account; download a subject to study offline.
-          </p>
-
-          {/* Local Search & Instant ASK Bar */}
-          <form className="landing-search-form" onSubmit={handleSearch} role="search">
-            <Icon name="search" size={18} />
-            <input
-              type="search"
-              placeholder="Exam question or study plan (e.g. 30 minutes for RM Module 1)"
-              aria-label="Ask or search your syllabus"
-              value={heroSearch}
-              onChange={(e) => setHeroSearch(e.target.value)}
-            />
-            <button type="submit" className="landing-search-submit" aria-label="Ask syllabus">
-              <Icon name="arrow-right" size={18} />
-            </button>
-          </form>
-
-          <div className="stack-sm" style={{fontSize:'0.84rem',marginTop:8}}><strong>Only your exam syllabus. No general-purpose AI.</strong><span style={{color:'var(--muted)'}}>JAIN · B.Tech CSE · Semester 5. Answers from available academic packs, plus time-based revision plans.</span><div className="row-wrap"><Link to="/ask?q=I%20have%2030%20minutes%20to%20prepare%20Module%201" className="btn btn-sm btn-secondary">30-minute module revision</Link><Link to="/ask?q=Make%20a%201%20hour%20study%20plan%20for%20the%20whole%20syllabus" className="btn btn-sm btn-secondary">Whole syllabus plan</Link></div></div>
-          {/* Dynamic Next Priority Examination Strip */}
-          {nextExam && (
-            <div className="landing-next-exam-strip">
-              <div className="stack-sm" style={{ gap: 4 }}>
-                <div className="row-wrap" style={{ gap: 8 }}>
-                  <span className="badge badge-cobalt">Next Priority · {nextExam.code}</span>
-                  <span className="badge badge-mint">{nextExam.schedule.relativeLabel}</span>
-                  {activePacks[nextExam.id] && (
-                    <span className="badge badge-outline">Offline Ready</span>
-                  )}
-                </div>
-                <div style={{ fontWeight: 800, fontSize: '1.08rem' }}>{nextExam.name}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
-                  {nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow} ·{' '}
-                  <strong>{nextExam.schedule.countdownLabel}</strong>
-                </div>
-              </div>
-              <div className="row-wrap">
-                <Link to={`/subject/${nextExam.id}`} className="btn btn-primary">
-                  <span>Open {nextExam.shortCode}</span>
-                  <Icon name="arrow-right" size={16} />
-                </Link>
-                <Link to={`/clutch?subject=${nextExam.id}`} className="btn btn-secondary">
-                  <Icon name="bolt" size={16} />
-                  <span>1-Hr Clutch</span>
-                </Link>
-              </div>
-            </div>
-          )}
         </section>
-
-        <section id="availability" className="landing-timetable-section desktop-landing-section" aria-labelledby="availability-title">
+        <div className="launch-stats" aria-label="Published study library">
+          <div><strong>{subjects.reduce((n,s)=>n+s.counts.questions,0)}</strong><span>Practice questions</span></div><div><strong>{subjects.reduce((n,s)=>n+(s.counts.mcqs??0),0)}</strong><span>MCQs</span></div><div><strong>{subjects.reduce((n,s)=>n+s.counts.flashcards,0)}</strong><span>Flashcards</span></div><div><strong>{subjects.length}</strong><span>Subjects</span></div>
+        </div>
+        {nextExam&&<Link to={`/subject/${nextExam.id}`} className="launch-next"><div><span className="launch-kicker">NEXT EXAM / {nextExam.schedule.relativeLabel}</span><strong>{nextExam.name}</strong><small>{nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow}</small></div><Icon name="arrow-right" size={22}/></Link>}
+        <section className="launch-tools" aria-label="Explore learning tools">
+          <div className="launch-section-title"><span className="launch-kicker">THE STUDY KIT</span><h2>Pick your move.</h2></div>
+          <div className="launch-tools-grid">
+            <Link to="/subjects" className="launch-tool launch-tool-pink"><span className="launch-tool-index">01 / LEARN</span><Icon name="book" size={30}/><h3>Decode it.</h3><p>Simple explanations, visual lessons and topic videos.</p><Icon name="arrow-right" size={18}/></Link>
+            <Link to="/headers" className="launch-tool launch-tool-mint"><span className="launch-tool-index">02 / REVISE</span><Icon name="file" size={30}/><h3>Skip the fluff.</h3><p>Headers only and quick revision for your next exam.</p><Icon name="arrow-right" size={18}/></Link>
+            <Link to="/loop" className="launch-tool launch-tool-blue"><span className="launch-tool-index">03 / PRACTISE</span><Icon name="loop" size={30}/><h3>Miss. Retry. Win.</h3><p>MCQs, mock exams and the adaptive mistake loop.</p><Icon name="arrow-right" size={18}/></Link>
+            <Link to="/ask" className="launch-tool launch-tool-lavender"><span className="launch-tool-index">04 / ASK</span><Icon name="search" size={30}/><h3>Clear the doubt.</h3><p>Answers grounded in your published course library.</p><Icon name="arrow-right" size={18}/></Link>
+          </div>
+        </section>
+        <section id="availability" className="landing-timetable-section" aria-labelledby="availability-title">
           <div className="card stack-md">
             <div>
               <h2 id="availability-title" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>Currently available.</h2>
@@ -194,93 +129,8 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Mascot + 4 Sticky-Note Engine Cards */}
-        <section className="landing-mascot-stage desktop-landing-section" aria-label="Core learning engines">
-          <img
-            src="/assets/mascots/spyll-hero-mascot-books.svg"
-            alt="spyll. mascot peeking over study books"
-            className="landing-mascot-img"
-            width={320}
-            height={203}
-          />
-
-          <div className="sticky-grid">
-            <Link
-              to={nextExam ? `/subject/${nextExam.id}/module/1` : '/subjects'}
-              className="sticky-card card-tint-pink"
-            >
-              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
-              <div className="row">
-                <span className="badge badge-pink">
-                  <Icon name="book" size={14} /> Study
-                </span>
-              </div>
-              <h3>Decode modules.</h3>
-              <p>
-                Learn from zero to exam-ready with simple explanations, answer headers, formulas, and
-                worked calculators.
-              </p>
-              <img src="/assets/decorations/squiggle-pink.svg" alt="" aria-hidden="true" className="sticky-deco" />
-            </Link>
-
-            <Link to="/loop" className="sticky-card card-tint-blue">
-              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
-              <div className="row">
-                <span className="badge badge-cobalt">
-                  <Icon name="loop" size={14} /> Practice
-                </span>
-              </div>
-              <h3>Loop mistakes.</h3>
-              <p>
-                Missed, skipped, or low-confidence answers automatically become targeted revision sets
-                with alternate questions.
-              </p>
-              <img src="/assets/decorations/rays-cobalt.svg" alt="" aria-hidden="true" className="sticky-deco" />
-            </Link>
-
-            <Link to="/clutch" className="sticky-card card-tint-mint">
-              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
-              <div className="row">
-                <span className="badge badge-mint">
-                  <Icon name="bolt" size={14} /> Revise
-                </span>
-              </div>
-              <h3>Clutch last-minute prep.</h3>
-              <p>
-                Pick 15 minutes, 1 hour, or a full day to get a realistic, prerequisite-aware study
-                sequence with built-in breaks.
-              </p>
-              <img src="/assets/decorations/growth-arrow-mint.svg" alt="" aria-hidden="true" className="sticky-deco" />
-            </Link>
-
-            <Link to="/flashcards" className="sticky-card card-tint-lavender">
-              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
-              <div className="row">
-                <span className="badge badge-lavender">
-                  <Icon name="brain" size={14} /> Remember
-                </span>
-              </div>
-              <h3>Recall faster.</h3>
-              <p>
-                Spaced-repetition flashcards for definitions, formulas, and 2-mark rapid recall that
-                work cleanly in airplane mode.
-              </p>
-              <img src="/assets/decorations/sparkle-cobalt.svg" alt="" aria-hidden="true" className="sticky-deco" />
-            </Link>
-          </div>
-        </section>
-
-        <section className="landing-timetable-section desktop-landing-section" aria-label="Explore learning tools"><div className="card stack-md"><h2 style={{margin:0,fontSize:'1.35rem'}}>From first revision to exam day.</h2><p style={{margin:0,color:'var(--muted)'}}>Read, ask, test, learn from mistakes and track progress. Every tool connects to your downloaded syllabus.</p><div className="grid-3">
-          <Link to="/ask" className="card card-compact stack-sm card-tint-blue"><strong>ASK · Syllabus answers</strong><span>Understand concepts in your preferred answer format.</span></Link>
-          <Link to={nextExam ? `/subject/${nextExam.id}/quiz` : '/subjects'} className="card card-compact stack-sm card-tint-pink"><strong>MCQ Quick Practice</strong><span>{subjects.reduce((sum,s)=>sum+(s.counts.mcqs??0),0)} supplementary MCQs · Learn as You Go or timed.</span></Link>
-          <Link to={nextExam ? `/subject/${nextExam.id}/exam/new` : '/subjects'} className="card card-compact stack-sm"><strong>EXAM · Mock papers</strong><span>Test your preparation with realistic formats.</span></Link>
-          <Link to="/progress" className="card card-compact stack-sm card-tint-mint"><strong>SCORE · Your progress</strong><span>See actual learning activity and weak topics.</span></Link>
-          <Link to="/offline" className="card card-compact stack-sm"><strong>VAULT · Offline learning</strong><span>Download once. Study without connectivity.</span></Link>
-          <Link to="/subjects" className="card card-compact stack-sm card-tint-lavender"><strong>Explore all subjects</strong><span>Open the complete current semester library.</span></Link>
-        </div></div></section>
-
         {/* Four One-Click Modes */}
-        <section id="modes" className="landing-modes-section desktop-landing-section">
+        <section id="modes" className="landing-modes-section">
           <h2>Four one-click modes.</h2>
           <p>
             Switch your study environment in a tap without ever losing an active exam, scroll
@@ -290,7 +140,7 @@ export default function LandingPage() {
         </section>
 
         {/* Authoritative December 2026 Examination Schedule */}
-        <section id="timetable" className="landing-timetable-section desktop-landing-section">
+        <section id="timetable" className="landing-timetable-section">
           <div className="card stack-md">
             <div className="row-between">
               <div>
@@ -388,7 +238,7 @@ export default function LandingPage() {
           <p className="pocket-footer-disclaimer">Independent student-built initiative. Not officially affiliated with JAIN University.</p>
           <div className="landing-footer-bottom">
             <span>spyll. — Your syllabus. Decoded. Don&rsquo;t just pass. Understand. Excel.</span>
-            <span>On-device privacy · Offline-first PWA · Zero runtime AI</span>
+            <span>Offline-first study · Source-grounded answers</span>
             <span>© 2026 spyll. · <a href="https://spylean.vercel.app/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', fontWeight: 700 }}>Built by SPYLEAN ↗</a></span>
           </div>
         </div>
