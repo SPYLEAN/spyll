@@ -47,7 +47,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([SHELL_CACHE, CONTENT_CACHE, RUNTIME_CACHE]);
+  const keep = new Set([SHELL_CACHE, CONTENT_CACHE, RUNTIME_CACHE, 'spyll-audio-v1']);
   event.waitUntil(
     caches
       .keys()
@@ -71,6 +71,25 @@ self.addEventListener('fetch', (event) => {
 
   // Never cache authenticated API calls or Studio documents.
   if (url.pathname.startsWith('/api/') || url.pathname === '/studio' || url.pathname.startsWith('/studio/')) return;
+
+  // Audio: only cache full, verified audio responses on demand. No install-time audio.
+  // Content-addressed files are immutable; canonical drop-in paths use HTTP revalidation.
+  if (url.pathname.startsWith('/audio/')) {
+    if (request.headers.has('range') || !url.pathname.startsWith('/audio/versioned/')) return;
+    event.respondWith(caches.open('spyll-audio-v1').then(async cache=>{
+      const hit=await cache.match(request);if(hit)return hit;
+      try{
+        const response=await fetch(request);
+        if(response.status===200 && /^audio\//i.test(response.headers.get('content-type')||'')){
+          await cache.put(request,response.clone()).catch(()=>{});
+          const keys=await cache.keys();
+          while(keys.length>5)await cache.delete(keys.shift());
+        }
+        return response;
+      }catch{return new Response('',{status:504});}
+    }));
+    return;
+  }
 
   // Immutable versioned subject packs: cache-first
   if (url.pathname.startsWith('/content/packs/')) {

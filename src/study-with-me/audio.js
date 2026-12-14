@@ -1,6 +1,9 @@
 // Local tracks first when available; lightweight generated audio works without any assets or network.
-export const TRACKS = ['/audio/lofi-1.mp3','/audio/lofi-2.mp3','/audio/lofi-3.mp3'];
-const PATHS={rain:'/audio/rain.mp3',wind:'/audio/wind.mp3'};
+import {LIBRARY} from './audio-library.generated.js';
+const pathFor=name=>LIBRARY[name]?.path||'/audio/'+name;
+export const TRACKS = ['lofi-1.mp3','lofi-2.mp3','lofi-3.mp3'].map(pathFor);
+export const TRACK_TITLES = ['Chapter By Lamplight','2 AM Debug Loop','Terminal Rain'];
+const PATHS={rain:pathFor('rain.mp3'),wind:pathFor('wind.mp3')};
 const DEFAULTS={lofi:.65,rain:.35,wind:.20};
 const CHORDS=[
   [[48,55,59,64],[45,52,55,60],[50,57,60,65],[43,50,53,59]],
@@ -49,7 +52,7 @@ export class AmbienceMixer {
       const C=window.AudioContext||window.webkitAudioContext;
       if(!C){this.onStatus('Audio is unavailable in this browser.');return false;}
       if(!this.ctx||this.ctx.state==='closed'){
-        this.ctx=new C();
+        try{this.ctx=new C({sampleRate:24000});}catch{this.ctx=new C();}
         this.master=this.ctx.createGain();this.master.gain.value=.38;this.master.connect(this.ctx.destination);
       }
       if(this.ctx.state!=='running')await this.ctx.resume();
@@ -58,7 +61,7 @@ export class AmbienceMixer {
   }
   configure(levels,track){
     this.levels={...levels};const old=this.track;this.track=track;
-    if(this.enabled&&old!==track){this.stopVoice('lofi');this.ensureVoice('lofi');}
+    if(old!==track){this.files.delete(TRACKS[old]);this.pending.get(TRACKS[old])?.abort();if(this.enabled){this.stopVoice('lofi');this.ensureVoice('lofi');}}
     for(const key of ['lofi','rain','wind']){
       const voice=this.voices[key];if(voice&&this.ctx)voice.gain.gain.setTargetAtTime(this.levels[key]||0,this.ctx.currentTime,.08);
       if(this.enabled&&this.levels[key]>0&&!voice)this.ensureVoice(key);
@@ -101,18 +104,19 @@ export class AmbienceMixer {
     if(this.files.has(path)){this.attach(key,this.files.get(path),false);return;}
     if(!this.cache.has(cacheKey))this.cache.set(cacheKey,synth(this.ctx,key,track));
     this.attach(key,this.cache.get(cacheKey),true);
-    if(!navigator.onLine||this.pending.has(path))return;
+    if(this.pending.has(path))return;
     const gen=this.generation,controller=new AbortController();
     this.pending.set(path,controller);
-    const timeout=setTimeout(()=>controller.abort(),6000);
+    const timeout=setTimeout(()=>controller.abort(),45000);
     fetch(path,{signal:controller.signal}).then(async response=>{
       if(!response.ok||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')||''))return;
       const length=Number(response.headers.get('content-length')||0);if(length>25*1024*1024)return;
       const buf=await response.arrayBuffer();
       if(buf.byteLength>25*1024*1024||!this.ctx)return;
       const decoded=await this.ctx.decodeAudioData(buf);
+      if(key==='lofi'&&track!==this.track)return;
       this.files.set(path,decoded);
-      if(this.enabled&&gen===this.generation&&(key!=='lofi'||track===this.track))this.attach(key,decoded,false);
+      if(this.enabled&&gen===this.generation){this.attach(key,decoded,false);this.onStatus('Sound on · self-hosted audio ready.');}
     }).catch(()=>{}).finally(()=>{clearTimeout(timeout);if(this.pending.get(path)===controller)this.pending.delete(path);});
   }
   chime(){
