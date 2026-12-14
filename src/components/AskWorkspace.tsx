@@ -119,7 +119,7 @@ export function AskWorkspace({
     const hits=mentionedSubjects(qText,availableSubjects);
     const missing=hits.length===1&&!activePacks[hits[0]!] ? hits[0]! : ctx.subjectId&&!activePacks[ctx.subjectId]&&!hits.length?ctx.subjectId:null;
     setStudyRequest(plan);setOutside(out);setNeededSubject(plan||out?null:missing);setDownloadError('');
-    if(plan||out||missing){setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);return true;}
+    if(plan||out||missing){setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);setSession({previousQuery:qText,currentAnswer:null,context:ctx});return true;}
     return false;
   };
 
@@ -367,7 +367,7 @@ export function AskWorkspace({
         </div>
       )}
 
-      <div className="notice-box info" style={{fontSize:'0.84rem'}}><div><strong>Exam &amp; syllabus help only.</strong> Uses available notes, question banks and model answers. Not a general-purpose AI chatbot. General knowledge, live news and topics outside the library are not supported. Study requests stay on your device.</div></div>
+      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">No AI model</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. General knowledge and live information are not supported. Study requests stay on your device.</span></div>
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
         <div className="row" style={{ gap: 8 }}>

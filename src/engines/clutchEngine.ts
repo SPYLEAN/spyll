@@ -230,7 +230,7 @@ export function generateClutchPlan(
   if (safeBudget <= 30) {
     honestNotice = `In ${safeBudget} minutes you cannot master all ${allTopics.length} topics — this triage targets the ${topicsIncluded} highest-yield concepts and key headers only.`;
   } else if (safeBudget <= 60) {
-    honestNotice = `A ${safeBudget}-minute Clutch plan schedules ${topicsIncluded} prioritized concepts. Estimated syllabus footprint, including previously studied topics: ${estimatedCoveragePct}%. Focus on structured headings and definitions rather than cramming everything.`;
+    honestNotice = `A ${safeBudget===60?'1-hour':safeBudget+'-minute'} Clutch plan schedules ${topicsIncluded} prioritized concepts. Estimated syllabus footprint, including previously studied topics: ${estimatedCoveragePct}%. Focus on structured headings and definitions rather than cramming everything.`;
   } else if (isFullDay) {
     honestNotice = `Full-day comeback schedule includes rest breaks and protected sleep so you arrive steady for the 9:00 AM exam. Complete, skip, or recalculate anytime.`;
   } else {

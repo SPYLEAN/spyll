@@ -22,7 +22,8 @@ export function parseStudyRequest(query:string,subjects:StudySubject[],context:{
   const intent=/\b(?:study|revise|revision|prepare|preparation|cram|learn|cover|plan|schedule|help me|exam|syllabus|module)\b/.test(q);
   const durationHint=/\b(?:minutes?|mins?|hours?|hrs?|days?|half an hour)\b|\b\d+\s*[hm]\b/.test(q);
   const planning=/\b(?:study plan|revision plan|study schedule|prepare for|help me (?:study|prepare|revise)|whole syllabus|entire syllabus|full syllabus|all modules|cram)\b/.test(q);
-  if(clearlyOutsideSyllabus(query)||!intent||(!durationHint&&!planning))return null;
+  const hits=mentionedSubjects(query,subjects);
+  if(clearlyOutsideSyllabus(query)||(!intent&&!(durationHint&&(hits.length>0||context.subjectId||/^\s*\d/.test(q))))||(!durationHint&&!planning))return null;
   let mins=0,found=false;
   for(const m of q.matchAll(/\b(\d+(?:\.\d+)?)\s*(days?|d|hours?|hrs?|h|minutes?|mins?|m)\b/g)){const unit=m[2]??'';mins+=Number(m[1])*(unit.startsWith('d')?1440:unit.startsWith('h')?60:1);found=true;}
   if(!found&&/\bhalf an hour\b/.test(q)){mins=30;found=true;}
@@ -31,7 +32,6 @@ export function parseStudyRequest(query:string,subjects:StudySubject[],context:{
   const mod=q.match(/\b(?:module|unit|m)\s*[-:]?\s*(\d+|one|two|three|four|five|first|second|third|fourth|fifth|iv|iii|ii|i|v)\b/);
   const all=/\b(?:whole|entire|full|complete|all)\s+(?:subject|syllabus|modules?)\b/.test(q);
   const modN=mod?(names[mod[1]??'']??Number(mod[1])):null;
-  const hits=mentionedSubjects(query,subjects);
   const sid=hits.length===1?hits[0]!:hits.length>1?null:context.subjectId??null;
   return {query,minutes:found&&mins>0?Math.max(1,Math.min(2880,Math.round(mins))):null,subjectId:sid,ambiguousSubjects:hits.length>1,moduleNumber:all?null:modN??(sid===context.subjectId?context.moduleNumber??null:null),invalidModule:Boolean(modN!==null&&(modN<1||modN>5)),};
 }

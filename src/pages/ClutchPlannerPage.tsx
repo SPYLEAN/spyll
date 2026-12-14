@@ -11,7 +11,7 @@ import type { ClutchPlan } from '../lib/db';
 import { Icon } from '../components/Icon';
 
 export default function ClutchPlannerPage() {
-  const { activePacks, progress, mistakes, clutchPlans, upsertClutchPlan } = useApp();
+  const { activePacks, manifest, progress, mistakes, clutchPlans, upsertClutchPlan, isOnline, downloadSubject } = useApp();
   const { params } = useRouter();
 
   const packList = useMemo(() => Object.values(activePacks), [activePacks]);
@@ -34,6 +34,8 @@ export default function ClutchPlannerPage() {
   );
 
   const [plan, setPlan] = useState<ClutchPlan | null>(null);
+  const [downloadBusy,setDownloadBusy]=useState(false);
+  const [downloadError,setDownloadError]=useState('');
 
   useEffect(() => {
     if (!pack) {
@@ -86,29 +88,31 @@ export default function ClutchPlannerPage() {
             Tell spyll. how much time you actually have — get a realistic, prerequisite-aware study sequence.
           </p>
         </div>
-        {pack && (
+        {(manifest?.subjects.length || packList.length) ? (
           <select
             className="select"
             style={{ width: 'auto', minWidth: 220 }}
             aria-label="Subject for Clutch plan"
-            value={pack.subject.id}
+            value={subjectId}
             onChange={(e) => {
               setSubjectId(e.target.value);
               setSkippedIds(new Set());
             }}
           >
-            {packList.map((p) => (
-              <option key={p.subject.id} value={p.subject.id}>
-                {p.subject.code} · {p.subject.name}
+            {(manifest?.subjects??packList.map(p=>p.subject)).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} · {p.name}{!activePacks[p.id]?' (download needed)':''}
               </option>
             ))}
           </select>
-        )}
+        ) : null}
       </div>
 
       {!pack ? (
         <div className="card stack-sm">
-          <strong>Download a subject pack first to generate a Clutch plan.</strong>
+          <strong>Download the selected subject to generate a Clutch plan.</strong>
+          {downloadError&&<span role="alert">{downloadError}</span>}
+          <button type="button" className="btn btn-primary btn-sm" disabled={!isOnline||downloadBusy} onClick={async()=>{setDownloadBusy(true);setDownloadError('');try{await downloadSubject(subjectId)}catch{setDownloadError('Download failed. Please retry.')}finally{setDownloadBusy(false)}}}>{downloadBusy?'Downloading…':'Download selected subject'}</button>
           <Link to="/offline" className="btn btn-primary btn-sm" style={{ width: 'fit-content' }}>
             Offline Downloads
           </Link>
