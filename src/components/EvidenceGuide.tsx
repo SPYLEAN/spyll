@@ -10,7 +10,10 @@ export function EvidenceGuide({query,answer}:{query:string;answer:AskFormattedAn
  function extract(){request.current?.abort();request.current=null;setBusy(false);setNotice('');setMethod('extractive');setSteps(extractGuide(query,evidence));}
  async function generate(){
   request.current?.abort();const controller=new AbortController();request.current=controller;setBusy(true);setSteps(null);setNotice('');
-  const timeout=window.setTimeout(()=>controller.abort(),20000);
+  const timeout=window.setTimeout(()=>{
+   if(request.current!==controller)return;
+   controller.abort();request.current=null;setBusy(false);setMethod('extractive');setSteps(extractGuide(query,evidence));setNotice('Local AI timed out. Showing source-only revision points instead.');
+  },20000);
   try{
    const result=await generateEvidenceGuide(query,evidence,controller.signal);
    if(request.current!==controller)return;
@@ -21,8 +24,9 @@ export function EvidenceGuide({query,answer}:{query:string;answer:AskFormattedAn
  }
  if(!evidence.length)return null;
  return <section className="evidence-guide stack-sm" aria-label="Optional study guide">
-  <div className="row-between"><div><span className="signature-eyebrow">SPYLL. / LENS</span><h3 style={{margin:'3px 0'}}>Guided study</h3></div><span className="badge badge-outline">Source grounded</span></div>
+  <div className="row-between"><div><span className="signature-eyebrow">SPYLL. / LENS</span><h3 style={{margin:'3px 0'}}>Guided study</h3></div><span className="badge badge-outline">{availability==='available'?'Local AI ready':'Source grounded'}</span></div>
   <p className="page-subtitle" style={{margin:0}}>Organise the existing answer into short revision points. On supported devices, an installed browser model can select and arrange the same evidence. No uploads or automatic model downloads.</p>
+  {availability!=='checking'&&availability!=='available'&&<small className="page-subtitle">Generative guidance is unavailable on this browser or its model is not installed. Source-only revision works here without a download.</small>}
   <div className="row-wrap"><button type="button" className="btn btn-secondary" onClick={extract}>Quick revision points</button>{availability==='available'&&<button type="button" className="btn btn-secondary" disabled={busy} onClick={()=>void generate()}>{busy?'Organising evidence…':'Organise with local AI'}</button>}{busy&&<button type="button" className="btn btn-sm btn-secondary" onClick={extract}>Cancel</button>}</div>
   {notice&&<p role="status">{notice}</p>}
   {steps&&<div className="stack-sm">{steps.map(step=><div className="evidence-guide-step" key={step.evidenceId}><strong>{step.label}</strong><pre className="answer-block">{evidence.find(e=>e.id===step.evidenceId)?.text}</pre></div>)}<small>{method==='local'?'AI-selected order':'Extracted source passages'}; text remains from {answer.source.resourceLabel} · pack {answer.source.contentVersion}. Check against the original answer.</small></div>}

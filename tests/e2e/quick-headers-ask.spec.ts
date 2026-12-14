@@ -35,3 +35,20 @@ test('headers only is discoverable from desktop sidebar and mobile menu',async({
  await page.getByRole('dialog',{name:'Navigation and mode menu'}).getByRole('link',{name:'Headers Only',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
 });
+
+test('desktop revision entry stays visible on a short laptop and in all display modes',async({page})=>{
+ await page.setViewportSize({width:1280,height:600});
+ await page.goto('/dashboard');
+ const sidebar=page.getByRole('complementary',{name:'Main navigation'});
+ const entry=sidebar.getByRole('link',{name:'Headers Only',exact:true});
+ const modes=page.getByRole('group',{name:'Product display mode'});
+ for(const name of ['Light','Dark','Reading Mode','Stress Mode']){
+  await modes.getByRole('button',{name,exact:true}).click();
+  await expect(entry).toBeVisible();
+  const r=await entry.boundingBox();
+  expect(r!.y).toBeGreaterThanOrEqual(0);
+  expect(r!.y+r!.height).toBeLessThanOrEqual(600);
+ }
+ await entry.click();
+ await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
+});

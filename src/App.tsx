@@ -3,11 +3,12 @@
  * Every screen and spyll. studio is route-level code-split via React.lazy
  * to keep the initial student JavaScript transfer far below the 150 KB gzip budget.
  */
-import React, { Suspense, lazy } from 'react';
-import { AppProvider } from './context/AppContext';
+import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { AppProvider, useApp } from './context/AppContext';
+import {getNextPriorityExam} from './lib/timetable';
 import { RouterProvider, matchPath, useRouter } from './lib/router';
 import { AppShell } from './components/AppShell';
-import { GlobalSearchModal } from './components/GlobalSearchModal';
+const GlobalSearchModal = lazy(()=>import('./components/GlobalSearchModal').then(m=>({default:m.GlobalSearchModal})));
 import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
@@ -42,6 +43,34 @@ function RouteLoader() {
       <span role="status" className="route-loading"><img src="/assets/mascots/spyll-mascot-blue.svg" alt="" width={72} height={46}/><span>Loading your study space…</span></span>
     </div>
   );
+}
+
+// Keep heavy workspace utilities off the public marketing route. Once the workspace
+// has been opened, preserve the mounted timer/audio across subsequent navigation.
+function WorkspaceTools(){
+ const {pathname}=useRouter();
+ const {searchOpen,ready,manifest,settings,activePacks,isOnline,downloads,downloadSubject}=useApp();
+ const workspace=pathname!=='/'&&pathname!=='/index.html'&&!pathname.startsWith('/studio');
+ const [visited,setVisited]=useState(workspace);
+ const attempted=useRef(new Set<string>());
+ useEffect(()=>{if(workspace)setVisited(true)},[workspace]);
+ const targetId=ready&&manifest?(getNextPriorityExam(manifest.subjects,settings.electiveChoice)?.id??manifest.subjects[0]?.id):undefined;
+ const shouldWarm=pathname==='/dashboard'&&isOnline&&Boolean(targetId&&!activePacks[targetId]&&!downloads[targetId]);
+ useEffect(()=>{
+   if(!shouldWarm||!targetId||attempted.current.has(targetId))return;
+   const start=()=>{if(attempted.current.has(targetId))return;attempted.current.add(targetId);void downloadSubject(targetId).catch(()=>{});};
+   // Prioritize visible controls; the direct subject route still loads immediately via PackGate.
+   if(typeof window.requestIdleCallback==='function'){
+     const id=window.requestIdleCallback(start,{timeout:3000});
+     return()=>window.cancelIdleCallback(id);
+   }
+   const id=window.setTimeout(start,500);
+   return()=>window.clearTimeout(id);
+ },[shouldWarm,targetId,downloadSubject]);
+ return <Suspense fallback={null}>
+   {searchOpen&&<GlobalSearchModal/>}
+   {(workspace||visited)&&<><AskDrawer/><StudyWithMe/><StudentReview/></>}
+ </Suspense>;
 }
 
 function AppRoutes() {
@@ -115,12 +144,8 @@ export default function App() {
     <RouterProvider>
       <AppProvider>
         <AppRoutes />
-        <GlobalSearchModal />
-        <Suspense fallback={null}>
-          <AskDrawer />
-        </Suspense>
         <SpillLauncher />
-        <Suspense fallback={null}><StudyWithMe /><StudentReview /></Suspense>
+        <WorkspaceTools />
       </AppProvider>
     </RouterProvider>
   );
