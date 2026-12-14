@@ -74,3 +74,20 @@ test('mock exams sidebar opens five papers and selected paper seed is retained',
  await expect(page.locator('#paper-seed')).toHaveValue('2417',{timeout:30000});
  await expect(page.getByRole('heading',{name:/Paper Summary.*100 Marks/})).toBeVisible();
 });
+
+test('Lens remembers source-backed questions across reload and handles main-input follow-ups',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/ask');
+ await expect(page.getByRole('img',{name:'Lens, a blue optical study companion'})).toBeVisible();
+ const input=page.getByRole('searchbox',{name:'Ask an academic question from your syllabus'});
+ const submit=page.getByRole('search').getByRole('button',{name:'Ask',exact:true});
+ await input.fill('What is CAP theorem in NoSQL?');await submit.click();
+ await expect(page.getByRole('heading',{name:/CAP theorem/i}).first()).toBeVisible({timeout:30000});
+ await input.fill('Explain simply');await submit.click();
+ await expect(page.getByText(/Conversation memory · 2 saved questions/)).toBeVisible();
+ await page.reload();
+ await expect(page.getByText(/Conversation memory · 2 saved questions/)).toBeVisible();
+ await page.getByText(/Conversation memory · 2 saved questions/).click();
+ await expect(page.getByRole('button',{name:/What is CAP theorem in NoSQL/})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
