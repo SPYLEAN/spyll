@@ -5,6 +5,7 @@
  * optional time remaining display, and supportive microcopy — never anxiety-inducing.
  */
 import { useMemo } from 'react';
+import {publishedCatalogue} from '../lib/publishedCatalogue';
 import { useApp } from '../context/AppContext';
 import { Link } from '../lib/router';
 import {
@@ -29,7 +30,8 @@ export default function DashboardPage() {
     flashcardProgress,
   } = useApp();
 
-  const subjects = manifest?.subjects ?? [];
+  const subjects = manifest?.subjects ?? publishedCatalogue.subjects;
+  const announcements=manifest?.announcements??publishedCatalogue.announcements;
   const relevantSubjects = useMemo(
     () => filterSubjectsByStream(subjects, settings.electiveChoice),
     [subjects, settings.electiveChoice]
@@ -242,11 +244,11 @@ export default function DashboardPage() {
       </nav>
 
       {/* Announcements */}
-      {manifest?.announcements && manifest.announcements.length > 0 && (
+      {announcements && announcements.length > 0 && (
         <div className="notice-box info">
           <Icon name="bell" size={18} />
           <div>
-            <strong>{manifest.announcements[0]!.title}</strong> — {manifest.announcements[0]!.body}
+            <strong>{announcements[0]!.title}</strong> — {announcements[0]!.body}
           </div>
         </div>
       )}
@@ -254,7 +256,7 @@ export default function DashboardPage() {
       {/* Bento 4-Card Workspace Grid (matches Visual Reference Board 3) */}
       <div className="grid-2">
         {/* Card 1: Your Progress */}
-        <div className="card stack-sm">
+        <div className="card stack-sm dashboard-progress-card">
           <div className="row-between">
             <div className="row">
               <Icon name="chart" size={18} />
@@ -284,9 +286,7 @@ export default function DashboardPage() {
               </div>
             </>
           ) : (
-            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>
-              Download your next exam pack to track real syllabus coverage and topic mastery.
-            </p>
+            <><p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>Download your next exam pack to track syllabus coverage and topic mastery.</p><div className="progress-track" aria-hidden="true"/><div className="row-between" style={{paddingTop:4}}><span style={{fontSize:'.82rem',color:'var(--muted)'}}>Your saved progress appears here.</span><Link to="/progress" className="btn btn-sm btn-secondary">Analytics</Link></div></>
           )}
         </div>
 
