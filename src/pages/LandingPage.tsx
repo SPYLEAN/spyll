@@ -60,6 +60,7 @@ export default function LandingPage() {
           <Link to="/dashboard">Dashboard</Link>
           <Link to="/ask">Ask Syllabus</Link>
           <Link to="/subjects">Subjects</Link>
+          <a href="#availability">Availability</a>
           <a href="#modes">Modes</a>
           <a href="#timetable">Dec 2026 Schedule</a>
         </nav>
@@ -75,7 +76,7 @@ export default function LandingPage() {
         <section className="landing-hero">
           <div className="landing-eyebrow">
             <Icon name="graduation" size={15} />
-            <span>JAIN University · B.Tech CSE Sem V · Dec 2026</span>
+            <span>Exclusively for JAIN University students.</span>
           </div>
 
           <h1 className="landing-h1">
@@ -95,7 +96,7 @@ export default function LandingPage() {
           <p className="landing-subtitle">
             <strong>Understand your subjects. Master your mistakes. Prepare with confidence.</strong>{' '}
             Your syllabus, decoded into structured notes, instant offline ASK answers, mock exams,
-            and adaptive mistake loops — zero runtime AI needed.
+            and adaptive mistake loops. Start learning without creating an account; download a subject to study offline.
           </p>
 
           {/* Local Search & Instant ASK Bar */}
@@ -142,6 +143,34 @@ export default function LandingPage() {
               </div>
             </div>
           )}
+        </section>
+
+        <section id="availability" className="landing-timetable-section" aria-labelledby="availability-title">
+          <div className="card stack-md">
+            <div>
+              <h2 id="availability-title" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>Currently available.</h2>
+              <p style={{ margin: '4px 0 0', color: 'var(--muted)' }}>Starting with JAIN. More undergraduate resources coming soon.</p>
+            </div>
+            <div className="grid-3">
+              <Link to="/subjects" className="card card-compact stack-sm card-tint-mint">
+                <span className="badge badge-mint">Available now</span>
+                <strong>JAIN University</strong>
+                <span> B.Tech CSE · Third Year · Semester 5</span>
+                <span>Batch 2024 · Back End Programming and NoSQL</span>
+                <span>{subjects.length > 0 ? `${subjects.length} published subjects · Explore subjects →` : 'Explore subjects →'}</span>
+              </Link>
+              <div className="card card-compact stack-sm">
+                <span className="badge badge-outline">Coming soon</span>
+                <strong>Other years &amp; semesters</strong>
+                <span>More JAIN academic resources.</span>
+              </div>
+              <div className="card card-compact stack-sm">
+                <span className="badge badge-outline">Coming soon</span>
+                <strong>Other colleges</strong>
+                <span>More undergraduate communities.</span>
+              </div>
+            </div>
+          </div>
         </section>
 
         {/* Mascot + 4 Sticky-Note Engine Cards */}
@@ -321,7 +350,8 @@ export default function LandingPage() {
                 <li>JAIN (Deemed-to-be University)</li>
                 <li>B.Tech CSE · Batch 2024 · Sem V</li>
                 <li>Build once. Publish every exam season.</li>
-                <li>Founded by SPYLEAN</li>
+                <li>An independent student-built initiative for JAIN University students.</li>
+                <li>Not officially affiliated with or endorsed by the university.</li>
               </ul>
             </div>
           </div>
@@ -329,6 +359,7 @@ export default function LandingPage() {
           <div className="landing-footer-bottom">
             <span>spyll. — Your syllabus. Decoded. Don&rsquo;t just pass. Understand. Excel.</span>
             <span>On-device privacy · Offline-first PWA · Zero runtime AI</span>
+            <span>© 2026 spyll. · <a href="https://spylean.vercel.app/" target="_blank" rel="noopener noreferrer" style={{ color: 'inherit', textDecoration: 'underline', fontWeight: 700 }}>Built by SPYLEAN ↗</a></span>
           </div>
         </div>
       </footer>
