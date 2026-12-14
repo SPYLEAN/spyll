@@ -5,6 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {EvidenceGuide} from './EvidenceGuide';
+import {LensCharacter,LensHistory} from './LensCompanion';
+import {LENS_HISTORY_KEY,addLensTurn,readLensHistory,isLensFollowUp,type LensTurn} from '../engines/lensConversation';
 import { fetchAndCacheManifest, fetchPublishedAskPack } from '../lib/packManager';
 import type { SubjectPack } from '../schema/contentPack';
 import { formatReadableAnswerText } from '../lib/formatAnswer';
@@ -63,6 +65,10 @@ export function AskWorkspace({
   } = useApp();
   const { navigate } = useRouter();
 
+  const [history,setHistory]=useState<LensTurn[]>(()=>{if(compact||quickAssistant)return [];try{return readLensHistory(localStorage.getItem(LENS_HISTORY_KEY));}catch{return [];}});
+  const [memoryNotice,setMemoryNotice]=useState('');
+  useEffect(()=>{if(compact||quickAssistant)return;try{localStorage.setItem(LENS_HISTORY_KEY,JSON.stringify(history));setMemoryNotice('');}catch{setMemoryNotice('Browser storage is unavailable. Export your memory before leaving.');}},[history,compact,quickAssistant]);
+  function recordTurn(text:string,answer:AskFormattedAnswer|undefined){if(!compact&&!quickAssistant&&answer)setHistory(prev=>addLensTurn(prev,text,answer));}
   const [query, setQuery] = useState(initialQuery);
   const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
   const [context, setContext] = useState<AskContext>(initialContext ?? {});
@@ -174,6 +180,7 @@ export function AskWorkspace({
       const res=runAskQuery({query:qText,packs:candidates,scope:useScope,context:useCtx,format:targetFormat});
       lastSearch.current={query:qText,packs:candidates,scope:useScope,context:useCtx};
       setResponse(res);
+      recordTurn(qText,res.answer);
       setSession({previousQuery:qText,currentAnswer:res.answer??null,context:useCtx});
     }catch{
       if(!controller.signal.aborted){setRetrievalError('Could not verify the complete published library. Try again or choose downloaded subjects. No answer was invented.');setSession({previousQuery:qText,currentAnswer:null,context:useCtx});}
@@ -246,6 +253,7 @@ export function AskWorkspace({
     e.preventDefault();
     const trimmed = query.trim();
     if (trimmed.length < 2) return;
+    if(session.currentAnswer&&isLensFollowUp(trimmed)){handleFollowUp(trimmed);return;}
     if (interpretRequest(trimmed)) return;
 
     if (!effective.format) {
@@ -282,10 +290,14 @@ export function AskWorkspace({
     });
     if (resolved.handled && resolved.response) {
       if (resolved.formatOverride) setExplicitFormat(resolved.formatOverride);
+      // Do not re-run the previous unrelated search when the follow-up changes format.
+      lastSearch.current=null;
+      setSubmittedQuery(trimmed);
       setResponse(resolved.response);
+      recordTurn(trimmed,resolved.response.answer);
       setFollowUpNote(resolved.note ?? null);
       if (resolved.response.answer) {
-        setSession((prev) => ({ ...prev, currentAnswer: resolved.response!.answer! }));
+        setSession((prev) => ({ ...prev, previousQuery:trimmed,currentAnswer: resolved.response!.answer! }));
       }
     } else {
       setQuery(trimmed);
@@ -364,11 +376,11 @@ export function AskWorkspace({
         <div className="page-header" style={{ marginBottom: 4 }}>
           <div>
             <span className="badge badge-cobalt" style={{ marginBottom: 6 }}>
-              <Icon name="search" size={13} /> spyll. ASK · Offline Knowledge Engine
+              <Icon name="search" size={13} /> spyll. LENS · Offline Knowledge Engine
             </span>
-            <h1 className="page-title">Ask your exam syllabus.</h1>
+            <h1 className="page-title">Meet Lens.</h1>
             <p className="page-subtitle">
-              Find exam answers and last-minute study plans from the published JAIN Semester 5 library.
+              Your syllabus companion. Ask, learn, and keep the conversation going.
             </p>
           </div>
           {!isStress && (
@@ -390,7 +402,8 @@ export function AskWorkspace({
         </div>
       )}
 
-      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. spyll. Lens uses an on-device learned topic classifier and source-backed retrieval. It does not generate new academic claims. General knowledge is not supported.</span></div>
+      {!compact&&!quickAssistant&&<div className="card card-tint-blue row" style={{alignItems:'center',gap:12}}><LensCharacter/><div style={{minWidth:0}}><span className="signature-eyebrow">SPYLL. / LENS V1</span><h2 style={{margin:'4px 0',fontSize:'1.15rem'}}>A little focus changes everything.</h2><p className="page-subtitle" style={{margin:0}}>Ask a syllabus question, then try “explain simply” or “give me an example”. No per-question AI API calls. Download your subjects to use Lens offline.</p></div></div>}
+      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. spyll. Lens uses an on-device learned topic classifier, contextual follow-ups and source-backed retrieval. It does not generate new academic claims. General knowledge is not supported.</span></div>
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
         <div className="row ask-input-row" style={{ gap: 8 }}>
@@ -461,6 +474,7 @@ export function AskWorkspace({
         {retrievalError&&<p role="alert" className="notice-box warning">{retrievalError}</p>}
       </form>
 
+      {!compact&&!quickAssistant&&<><LensHistory history={history} onClear={()=>setHistory([])} onRestore={setHistory} onReopen={turn=>{setQuery(turn.title);setContext(turn.context);setScope('subject');void executeRetrieval(turn.title,effective.format??'short','subject',turn.context);}}/>{memoryNotice&&<p role="status">{memoryNotice}</p>}</>}
       {studyRequest&&<StudyRequestCard key={studyRequest.query} request={studyRequest} onNavigateAway={onNavigateAway}/>}
       {outside&&<div className="card stack-sm" role="status"><span className="badge badge-yellow">Outside syllabus scope</span><strong>This is an exam study assistant, not a general AI.</strong><p style={{margin:0}}>Ask about a supported subject or request a study plan using your available time.</p><Link to="/subjects" onClick={onNavigateAway} className="btn btn-secondary btn-sm">Browse supported subjects</Link></div>}
       {neededSubject&&<div className="card stack-sm"><strong>{availableSubjects.find(s=>s.id===neededSubject)?.name??'Requested subject'} is not downloaded.</strong><span>{isOnline?'Download the published subject pack to search its notes.':'Reconnect to download this subject. Other downloaded subjects cannot answer on its behalf.'}</span>{downloadError&&<span role="alert">{downloadError}</span>}<button type="button" className="btn btn-primary" disabled={!isOnline||downloadBusy} onClick={async()=>{setDownloadBusy(true);setDownloadError('');try{const pack=await downloadSubject(neededSubject);if(pack){const nextCtx={subjectId:neededSubject};const res=runAskQuery({query:submittedQuery,packs:[pack],scope:'subject',context:nextCtx,format:effective.format??'short'});setContext(nextCtx);setScope('subject');setNeededSubject(null);setResponse(res);setSession({previousQuery:submittedQuery,currentAnswer:res.answer??null,context:nextCtx})}}catch{setDownloadError('Download failed. Try again.')}finally{setDownloadBusy(false)}}}>{downloadBusy?'Downloading…':'Download & answer'}</button></div>}
