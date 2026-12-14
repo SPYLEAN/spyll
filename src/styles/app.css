@@ -1591,3 +1591,5 @@ table.spyll-table th {
 }
 [data-mode="reading"] .signature-hero-art{background-image:none}
 [data-mode="stress"] .app-shell .card{border-radius:12px}
+
+.evidence-guide{border-top:2px solid var(--accent);padding-top:14px;min-width:0}.evidence-guide-step{border-left:3px solid var(--accent);padding-left:12px;min-width:0}.evidence-guide-step strong{font-size:.85rem;color:var(--accent-strong)}.evidence-guide-step pre{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere}
