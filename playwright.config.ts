@@ -27,7 +27,8 @@ function findFallbackChromium(): string | undefined {
   return undefined;
 }
 
-const fallbackExecutable = findFallbackChromium();
+const browserName=process.env.SPYLL_BROWSER==='webkit'?'webkit':'chromium';
+const fallbackExecutable = browserName==='chromium'?findFallbackChromium():undefined;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -35,6 +36,7 @@ export default defineConfig({
   retries: 0,
   use: {
     baseURL: 'http://127.0.0.1:4173',
+    browserName,
     trace: 'retain-on-failure',
     serviceWorkers: 'allow',
     launchOptions: fallbackExecutable ? { executablePath: fallbackExecutable } : undefined,
