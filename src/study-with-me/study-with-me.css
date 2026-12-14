@@ -83,3 +83,28 @@
 
 /* Compact music transport, separate from the focus timer. */
 .swm-player{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--surface);min-width:0}.swm-song-title{font-size:1.15rem;line-height:1.3;overflow-wrap:anywhere}.swm-song-count,.swm-time-row{font-size:.76rem;color:var(--muted)}.swm-time-row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.swm-player input[type=range]{width:100%;min-height:44px;accent-color:var(--swm-accent);margin:0}.swm-transport{display:grid;grid-template-columns:minmax(0,1fr) 44px 48px 44px minmax(0,1fr);gap:4px;align-items:center}.swm-transport .swm-button{padding:4px;font-size:.72rem;min-width:0}.swm-transport .swm-primary{min-height:48px;border-radius:50%}.swm-player button:focus-visible,.swm-player input:focus-visible{outline:2px solid var(--swm-accent);outline-offset:2px}.swm-player .swm-channel{margin-top:4px}
+
+/* Radio is a non-modal companion: never locks the study surface. */
+.swm-floating{position:fixed;z-index:45;right:18px;bottom:20px;width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - 100px);overflow:auto;overscroll-behavior:contain;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:12px;box-shadow:0 12px 36px rgba(11,15,42,.16);display:flex;flex-direction:column;gap:8px}
+.swm-float-head{display:flex;align-items:center;gap:8px;min-width:0}
+.swm-float-art{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:var(--swm-soft);color:var(--swm-ink)}
+.swm-float-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.swm-float-title{font-size:.9rem;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swm-float-meta{font-size:.72rem;color:var(--muted)}
+.swm-float-head>.swm-icon{flex-basis:44px}
+.swm-float-transport{display:flex;justify-content:space-between;align-items:center;gap:2px}
+.swm-float-play{border-radius:50%;background:var(--swm-soft);color:var(--swm-ink);border-color:var(--swm-accent)}
+.swm-float-settings{flex:1;min-width:0;font-size:.75rem;padding:4px}
+.swm-float-extra{display:flex;flex-direction:column;gap:5px;border-top:1px solid var(--border);padding-top:8px}
+.swm-float-extra input[type=range]{width:100%;min-height:44px;margin:0;accent-color:var(--swm-accent)}
+.swm-float-switches{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.swm-floating :focus-visible,.swm-bar :focus-visible{outline:2px solid var(--swm-accent);outline-offset:2px}
+.swm-floating [data-action="radio-size"][aria-expanded="true"] svg{transform:rotate(180deg)}
+@media(min-width:1024px){html[data-swm-radio="true"] .app-main{padding-bottom:190px}html[data-swm-radio-expanded="true"] .app-main{padding-bottom:380px}}
+@media(max-width:1023px){
+ .swm-floating{right:12px;bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 62px);width:min(330px,calc(100vw - 24px));max-height:calc(100dvh - var(--mobile-nav-height) - 135px);border-radius:18px;padding:10px}
+ html[data-swm-radio="true"] .app-main{padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 220px)}
+ html[data-swm-radio-expanded="true"] .app-main{padding-bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 410px)}
+ .swm-root[data-radio="true"] .swm-toast{bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 210px)}
+}
+@media(max-width:360px){.swm-floating{right:8px;width:calc(100vw - 16px)}.swm-float-head{gap:5px}.swm-float-art{flex-basis:36px;height:36px}.swm-float-title{font-size:.82rem}}

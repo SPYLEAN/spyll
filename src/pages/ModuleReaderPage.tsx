@@ -5,7 +5,7 @@
  * Plus Reading Mode typography controls (font size, line spacing, collapsible outline),
  * personal notes saved to IndexedDB, linked exam questions, and interactive RM/DMND Calculators!
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
@@ -58,6 +58,7 @@ export default function ModuleReaderPage({
 
   const [depth, setDepth] = useState<StudyDepth>(initialDepth);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(params.get('topic'));
+  const headersDialog = useRef<HTMLDialogElement>(null);
   const [showOutline, setShowOutline] = useState(() =>
     typeof window !== 'undefined' ? window.innerWidth >= 1080 : true
   );
@@ -164,6 +165,27 @@ export default function ModuleReaderPage({
             </div>
 
             <div className="mobile-reader-heading"><strong>{pack.subject.shortCode} · Module {mod.number}</strong><span>{mod.title}</span></div>
+            <div className="reader-fast-actions">
+              <button type="button" className="btn btn-primary" aria-haspopup="dialog" onClick={()=>headersDialog.current?.showModal()}><Icon name="library" size={16}/> Key points</button>
+              <button type="button" className="btn btn-secondary" onClick={()=>selectDepth('rapid',activeTopic.id)}>One-page notes</button>
+            </div>
+            <dialog ref={headersDialog} className="revision-headers-dialog" aria-labelledby="revision-headers-title" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
+              <div className="revision-headers-shell">
+                <header className="revision-headers-top">
+                  <div><span className="badge badge-outline">{pack.subject.shortCode} · All modules</span><h2 id="revision-headers-title">Headers only</h2><p>{pack.subject.name}</p></div>
+                  <button type="button" className="btn-icon" aria-label="Close key points" autoFocus onClick={()=>headersDialog.current?.close()}><Icon name="close" size={20}/></button>
+                </header>
+                <div className="revision-headers-scroll">
+                  {pack.modules.map(m=><details key={m.id} className="revision-module" open={m.number===mod.number}>
+                    <summary><span>M{m.number}</span> {m.title}</summary>
+                    {m.topics.map(t=><section className="revision-topic" key={t.id}>
+                      <h3>{t.title}</h3>
+                      {t.headers.length>0&&<ul>{Array.from(new Set(t.headers.filter(h=>h.trim()))).map((h,i)=><li key={i}>{h}</li>)}</ul>}
+                    </section>)}
+                  </details>)}
+                </div>
+              </div>
+            </dialog>
             {/* Study Depth Tabs */}
             <div className="tabs reader-depth-tabs" role="tablist" aria-label="Study preparation depth">
               {DEPTHS.map((d) => (
@@ -180,7 +202,7 @@ export default function ModuleReaderPage({
               ))}
             </div>
 
-            <div className="reader-depth-picker"><label className="label" htmlFor="mobile-study-depth">Study style</label><select id="mobile-study-depth" className="select" value={depth} onChange={e=>selectDepth(e.target.value as StudyDepth,activeTopic.id)}>{DEPTHS.map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</select></div>
+            <div className="reader-depth-picker"><label className="label" htmlFor="mobile-study-depth">Study style</label><select id="mobile-study-depth" className="select" value={depth} onChange={e=>selectDepth(e.target.value as StudyDepth,activeTopic.id)}><optgroup label="Learn">{DEPTHS.filter(d=>['zero','full'].includes(d.id)).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</optgroup><optgroup label="Revise">{DEPTHS.filter(d=>['quick','rapid','headers','formulas'].includes(d.id)).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</optgroup><optgroup label="Practice"><option value="important">Important Questions</option></optgroup></select></div>
             {(depth === 'zero' || depth === 'full' || depth === 'quick') && (
               <div className="card card-compact reader-topic-picker">
                 <label className="label" htmlFor="decode-topic">Module {mod.number} · Choose a topic</label>
