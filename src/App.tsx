@@ -12,6 +12,7 @@ import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
 const LandingPage = lazy(() => import('./pages/LandingPage'));
+const HeadersPage = lazy(() => import('./pages/HeadersPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
 const SubjectLibraryPage = lazy(() => import('./pages/SubjectLibraryPage'));
 const SubjectOverviewPage = lazy(() => import('./pages/SubjectOverviewPage'));
@@ -60,6 +61,8 @@ function AppRoutes() {
 
   if (pathname === '/dashboard') {
     page = <DashboardPage />;
+  } else if (pathname === '/headers') {
+    page = <HeadersPage />;
   } else if (pathname === '/subjects') {
     page = <SubjectLibraryPage />;
   } else if ((m = matchPath('/subject/:subjectId', pathname))) {

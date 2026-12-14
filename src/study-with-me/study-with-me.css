@@ -122,3 +122,14 @@
 @media(min-width:1024px){.swm-floating{bottom:86px}}
 @media(max-width:1023px){.swm-floating{bottom:calc(var(--mobile-nav-height) + env(safe-area-inset-bottom,0px) + 62px);max-height:calc(100dvh - var(--mobile-nav-height) - 90px)}.swm-drag{flex-basis:30px}.swm-floating[data-dragging="true"]{z-index:55}}
 @media(max-width:360px){.swm-float-head{gap:3px}.swm-float-art{display:none}.swm-drag{flex-basis:30px}.swm-float-head>.swm-icon{flex-basis:44px}}
+
+/* Keep the desktop timer away from the utility toolbar and the help launcher. */
+@media(min-width:1024px){
+ .swm-bar{top:auto;right:auto;left:calc(var(--sidebar-width) + 18px);bottom:18px;max-width:306px}
+ body:has(.sidebar-collapsed) .swm-bar{left:18px}
+ .swm-toast{top:auto;right:auto;left:calc(var(--sidebar-width) + 18px);bottom:78px}
+ body:has(.sidebar-collapsed) .swm-toast{left:18px}
+ html[data-swm-ready="true"] .app-main{padding-bottom:92px}
+ html[data-swm-radio="true"] .app-main{padding-bottom:190px}
+ html[data-swm-radio-expanded="true"] .app-main{padding-bottom:380px}
+}

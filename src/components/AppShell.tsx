@@ -35,7 +35,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     activeExam?.timed && pathname.startsWith('/exam/') && !pathname.endsWith('/results')
   );
   const isExamRoute = pathname.startsWith('/exam/') && !pathname.endsWith('/results');
-  const subjectMatch=pathname.match(/^\/subject\/([^/]+)\/.+/);
+  const subjectMatch=pathname.match(/^\/subject\/([^/]+)(?:\/|$)/);
+  const headersTo=subjectMatch?'/headers?subject='+encodeURIComponent(subjectMatch[1]!):'/headers';
   useEffect(()=>setMobileMenuOpen(false),[pathname]);
   const mobileMenuRef=useModalFocus(mobileMenuOpen,()=>setMobileMenuOpen(false));
   const isStress = settings.mode === 'stress';
@@ -45,6 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/dashboard', label: 'Dashboard', icon: 'home', essential: true },
     { to: '/ask', label: 'Ask Syllabus', icon: 'search', essential: true },
     { to: '/subjects', label: 'Subjects', icon: 'library', essential: true },
+    { to: headersTo, label: 'Headers Only', icon: 'file', essential: true },
     { to: '/clutch', label: 'Clutch Planner', icon: 'bolt', essential: true },
     { to: '/loop', label: 'Mistake Loop', icon: 'loop', badgeCount: unresolvedMistakes, essential: true },
     { to: '/mistakes', label: 'Mistake Vault', icon: 'target', essential: false },
@@ -58,10 +60,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   const visiblePrimary = isStress ? primaryNav.filter((n) => n.essential) : primaryNav;
-  const isActive = (to: string) => pathname === to || (to !== '/' && pathname.startsWith(to + '/'));
+  const mobileMenuItems = isStress ? visiblePrimary : [...primaryNav, ...utilityNav];
+  const isActive = (to: string) => {const path=to.split('?')[0]!;return pathname === path || (path !== '/' && pathname.startsWith(path + '/'));};
 
   return (
-    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}${isExamRoute?' is-exam-route':''}`}>
+    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}${isExamRoute?' is-exam-route':''}${isStress?' is-stress-mode':''}`}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -156,12 +159,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Top Header */}
       <header className="app-mobile-header">
         <div className="row mobile-header-brand">
-          {subjectMatch&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
+          {subjectMatch&&pathname!==`/subject/${subjectMatch[1]}`&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
           <Link to="/dashboard" aria-label="spyll. home"><Wordmark mode={settings.mode} height={24}/></Link>
         </div>
         <div className="row mobile-header-actions" style={{ gap: 6 }}>
           <button type="button" className="btn-icon mobile-focus-entry" aria-label="Open Study With Me" title="Study With Me" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('spyll:focus-open'))}><Icon name="timer" size={20}/></button>
-          {!isClosedBookExamActive && (
+          {!isClosedBookExamActive && !isStress && (
             <button
               type="button"
               className="btn-icon"
@@ -248,15 +251,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icon name="library" size={20} />
           <span>Subjects</span>
         </Link>
-        <button type="button" className={`mobile-nav-item mobile-study-help${studyHelpOpen?' active':''}`} onClick={openStudyHelp} aria-expanded={studyHelpOpen} aria-haspopup="dialog" aria-label="Open spyll. study help and feedback panel">
+        {isStress ? <Link to={headersTo} className={`mobile-nav-item${isActive('/headers')?' active':''}`} ariaCurrent={isActive('/headers')?'page':undefined}><Icon name="file" size={20}/><span>Headers</span></Link> : <button type="button" className={`mobile-nav-item mobile-study-help${studyHelpOpen?' active':''}`} onClick={openStudyHelp} aria-expanded={studyHelpOpen} aria-haspopup="dialog" aria-label="Open spyll. study help and feedback panel">
           <img src="/assets/mascots/spyll-chat-bubble-v1.webp" width={30} height={30} alt="" aria-hidden="true"/>
           <span>Ask spyll.</span>
-        </button>
+        </button>}
         <Link to="/clutch" className={`mobile-nav-item${isActive('/clutch') ? ' active' : ''}`} ariaCurrent={isActive('/clutch')?'page':undefined}>
           <Icon name="bolt" size={20} />
           <span>Plan</span>
         </Link>
-        <button
+        {!isStress && <button
           type="button"
           className="mobile-nav-item"
           onClick={() => setMobileMenuOpen(true)}
@@ -265,7 +268,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icon name="menu" size={20} />
           <span>More</span>
           {unresolvedMistakes>0&&<span className="mobile-nav-count" aria-label={`${unresolvedMistakes} unresolved mistakes`}>{unresolvedMistakes>99?'99+':unresolvedMistakes}</span>}
-        </button>
+        </button>}
       </nav>}
 
       {/* Mobile Drawer Modal */}
@@ -300,8 +303,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="stack-sm">
-              <button type="button" className="sidebar-link" onClick={()=>{setMobileMenuOpen(false);window.setTimeout(()=>window.dispatchEvent(new Event('spyll:review')),100)}}><Icon name="sparkle" size={18}/> Rate or share spyll.</button>
-              {[...primaryNav, ...utilityNav].map((item) => (
+              {!isStress && <button type="button" className="sidebar-link" onClick={()=>{setMobileMenuOpen(false);window.setTimeout(()=>window.dispatchEvent(new Event('spyll:review')),100)}}><Icon name="sparkle" size={18}/> Rate or share spyll.</button>}
+              {mobileMenuItems.map((item) => (
                 <Link
                   key={item.to}
                   to={item.to}
