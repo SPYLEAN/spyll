@@ -168,7 +168,7 @@ export default function ModuleReaderPage({
 
             <div className="mobile-reader-heading"><strong>{pack.subject.shortCode} · Module {mod.number}</strong><span>{mod.title}</span></div>
             <div className="reader-fast-actions">
-              <button type="button" className="btn btn-primary" aria-haspopup="dialog" onClick={()=>headersDialog.current?.showModal()}><Icon name="library" size={16}/> Key points</button>
+              <button type="button" className="btn btn-primary" aria-haspopup="dialog" onClick={()=>headersDialog.current?.showModal()}><Icon name="library" size={16}/> Headers only</button>
               <button type="button" className="btn btn-secondary" onClick={()=>selectDepth('rapid',activeTopic.id)}>One-page notes</button>
             </div>
             <dialog ref={headersDialog} className="revision-headers-dialog" aria-labelledby="revision-headers-title" onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}>
