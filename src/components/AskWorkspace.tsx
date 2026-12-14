@@ -336,7 +336,7 @@ export function AskWorkspace({
   const isBookmarked = currentAns ? Boolean(progress.bookmarkedAskIds?.[currentAns.entryId]) : false;
 
   return (
-    <div className="stack-md">
+    <div className={`stack-md ask-workspace${quickAssistant?' quick-assistant':''}`}>
       {!compact && (
         <div className="page-header" style={{ marginBottom: 4 }}>
           <div>
@@ -370,7 +370,7 @@ export function AskWorkspace({
       <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">No AI model</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. General knowledge and live information are not supported. Study requests stay on your device.</span></div>
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
-        <div className="row" style={{ gap: 8 }}>
+        <div className="row ask-input-row" style={{ gap: 8 }}>
           <input
             type="search"
             className="input"

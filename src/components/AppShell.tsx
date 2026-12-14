@@ -4,12 +4,13 @@
  * - Mobile: Sticky header + native-app-like 5-tab bottom nav + expandable drawer for secondary screens
  * - Stress Mode: Simplified navigation showing only essential study destinations
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { Icon, type IconName } from './Icon';
 import { ModeSwitcher } from './ModeSwitcher';
 import { Wordmark } from './Wordmark';
+import { openStudyHelp } from './SpillLauncher';
 
 interface NavItem {
   to: string;
@@ -30,6 +31,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isClosedBookExamActive = Boolean(
     activeExam?.timed && pathname.startsWith('/exam/') && !pathname.endsWith('/results')
   );
+  const isExamRoute = pathname.startsWith('/exam/') && !pathname.endsWith('/results');
+  const subjectMatch=pathname.match(/^\/subject\/([^/]+)\/.+/);
+  useEffect(()=>setMobileMenuOpen(false),[pathname]);
   const isStress = settings.mode === 'stress';
   const isReading = settings.mode === 'reading';
 
@@ -53,7 +57,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isActive = (to: string) => pathname === to || (to !== '/' && pathname.startsWith(to + '/'));
 
   return (
-    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}`}>
+    <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}${isExamRoute?' is-exam-route':''}`}>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
@@ -147,9 +151,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Mobile Top Header */}
       <header className="app-mobile-header">
-        <Link to="/" aria-label="spyll. home">
-          <Wordmark mode={settings.mode} height={24} />
-        </Link>
+        <div className="row mobile-header-brand">
+          {subjectMatch&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
+          <Link to="/dashboard" aria-label="spyll. home"><Wordmark mode={settings.mode} height={24}/></Link>
+        </div>
         <div className="row" style={{ gap: 6 }}>
           {!isClosedBookExamActive && (
             <button
@@ -229,7 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
 
       {/* Mobile Native-App-Like Bottom Navigation */}
-      <nav className="app-mobile-nav" aria-label="Mobile navigation">
+      {!isExamRoute && <nav className="app-mobile-nav" aria-label="Mobile navigation">
         <Link to="/dashboard" className={`mobile-nav-item${isActive('/dashboard') ? ' active' : ''}`}>
           <Icon name="home" size={20} />
           <span>Home</span>
@@ -238,13 +243,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <Icon name="library" size={20} />
           <span>Subjects</span>
         </Link>
-        <Link to="/loop" className={`mobile-nav-item${isActive('/loop') ? ' active' : ''}`}>
-          <Icon name="loop" size={20} />
-          <span>Loop{unresolvedMistakes > 0 ? ` (${unresolvedMistakes})` : ''}</span>
-        </Link>
+        <button type="button" className="mobile-nav-item mobile-study-help" onClick={openStudyHelp} aria-label="Open spyll. study help and feedback panel">
+          <img src="/assets/mascots/spyll-chat-bubble-v1.webp" width={30} height={30} alt="" aria-hidden="true"/>
+          <span>Ask spyll.</span>
+        </button>
         <Link to="/clutch" className={`mobile-nav-item${isActive('/clutch') ? ' active' : ''}`}>
           <Icon name="bolt" size={20} />
-          <span>Clutch</span>
+          <span>Plan</span>
         </Link>
         <button
           type="button"
@@ -254,13 +259,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <Icon name="menu" size={20} />
           <span>More</span>
+          {unresolvedMistakes>0&&<span className="mobile-nav-count" aria-label={`${unresolvedMistakes} unresolved mistakes`}>{unresolvedMistakes>99?'99+':unresolvedMistakes}</span>}
         </button>
-      </nav>
+      </nav>}
 
       {/* Mobile Drawer Modal */}
       {mobileMenuOpen && (
         <div
-          className="modal-backdrop"
+          className="modal-backdrop mobile-menu-backdrop"
           role="dialog"
           aria-modal="true"
           aria-label="Navigation and mode menu"
@@ -268,7 +274,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             if (e.target === e.currentTarget) setMobileMenuOpen(false);
           }}
         >
-          <div className="modal-panel stack-md">
+          <div className="modal-panel stack-md mobile-menu-panel">
             <div className="row-between">
               <Wordmark mode={settings.mode} height={24} />
               <button

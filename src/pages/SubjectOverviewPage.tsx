@@ -48,14 +48,14 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                 </p>
               </div>
 
-              <div className="row-wrap">
+              <div className="row-wrap subject-study-actions">
                 <Link to={`/subject/${pack.subject.id}/module/1`} className="btn btn-primary">
                   <Icon name="book" size={16} />
-                  <span>Decode Modules</span>
+                  <span>Study modules</span>
                 </Link>
                 <Link to={`/subject/${pack.subject.id}/quiz`} className="btn btn-primary">
                   <Icon name="bolt" size={16} />
-                  <span>MCQ Quick Practice ({pack.questions.filter(q => q.type === 'mcq').length})</span>
+                  <span>MCQ Practice ({pack.questions.filter(q => q.type === 'mcq').length})</span>
                 </Link>
                 <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-secondary">
                   <Icon name="graduation" size={16} />
@@ -71,7 +71,7 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                 </Link>
                 <Link to={`/clutch?subject=${pack.subject.id}`} className="btn btn-soft">
                   <Icon name="bolt" size={16} />
-                  <span>Clutch Plan</span>
+                  <span>Study plan</span>
                 </Link>
                 <Link to={`/flashcards?subject=${pack.subject.id}`} className="btn btn-secondary">
                   <Icon name="brain" size={16} />

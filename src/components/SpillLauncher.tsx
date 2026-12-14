@@ -12,6 +12,7 @@ import { getQueuedSpills, submitSpillToBackend } from '../lib/spillStore';
 import { subscribeSpillPrefill, type SpillPrefillRequest } from '../lib/askSpillBridge';
 
 const SpillPanel = lazy(() => import('./SpillPanel'));
+export function openStudyHelp(){window.dispatchEvent(new Event('spyll:study-help'));}
 
 export function SpillBubbleIcon({ size = 19 }: { size?: number }) {
   return (
@@ -49,6 +50,7 @@ export function SpillLauncher() {
     });
   }, []);
 
+  useEffect(()=>{const show=()=>{setPrefill(null);setOpen(true)};window.addEventListener('spyll:study-help',show);return()=>window.removeEventListener('spyll:study-help',show)},[]);
   // Hide during active timed examinations and inside admin studio
   const isActiveExamRoute =
     pathname.startsWith('/exam/') && !pathname.endsWith('/results');
@@ -95,7 +97,7 @@ export function SpillLauncher() {
     <>
       <button
         type="button"
-        className="spill-launcher"
+        className={`spill-launcher${pathname === '/' || pathname === '/index.html' ? ' spill-landing-launcher' : ' spill-desktop-launcher'}`}
         aria-label="Open spyll. study help and feedback panel"
         aria-expanded={open}
         onClick={() => setOpen(true)}
