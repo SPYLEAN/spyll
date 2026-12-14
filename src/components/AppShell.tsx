@@ -35,7 +35,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     activeExam?.timed && pathname.startsWith('/exam/') && !pathname.endsWith('/results')
   );
   const isExamRoute = pathname.startsWith('/exam/') && !pathname.endsWith('/results');
-  const subjectMatch=pathname.match(/^\/subject\/([^/]+)\/.+/);
+  const subjectMatch=pathname.match(/^\/subject\/([^/]+)(?:\/|$)/);
+  const headersTo=subjectMatch?'/headers?subject='+encodeURIComponent(subjectMatch[1]!):'/headers';
   useEffect(()=>setMobileMenuOpen(false),[pathname]);
   const mobileMenuRef=useModalFocus(mobileMenuOpen,()=>setMobileMenuOpen(false));
   const isStress = settings.mode === 'stress';
@@ -45,6 +46,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/dashboard', label: 'Dashboard', icon: 'home', essential: true },
     { to: '/ask', label: 'Ask Syllabus', icon: 'search', essential: true },
     { to: '/subjects', label: 'Subjects', icon: 'library', essential: true },
+    { to: headersTo, label: 'Headers Only', icon: 'file', essential: true },
     { to: '/clutch', label: 'Clutch Planner', icon: 'bolt', essential: true },
     { to: '/loop', label: 'Mistake Loop', icon: 'loop', badgeCount: unresolvedMistakes, essential: true },
     { to: '/mistakes', label: 'Mistake Vault', icon: 'target', essential: false },
@@ -58,7 +60,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   const visiblePrimary = isStress ? primaryNav.filter((n) => n.essential) : primaryNav;
-  const isActive = (to: string) => pathname === to || (to !== '/' && pathname.startsWith(to + '/'));
+  const isActive = (to: string) => {const path=to.split('?')[0]!;return pathname === path || (path !== '/' && pathname.startsWith(path + '/'));};
 
   return (
     <div className={`app-shell${sidebarCollapsed ? ' sidebar-collapsed' : ''}${isExamRoute?' is-exam-route':''}`}>
@@ -156,7 +158,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {/* Mobile Top Header */}
       <header className="app-mobile-header">
         <div className="row mobile-header-brand">
-          {subjectMatch&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
+          {subjectMatch&&pathname!==`/subject/${subjectMatch[1]}`&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
           <Link to="/dashboard" aria-label="spyll. home"><Wordmark mode={settings.mode} height={24}/></Link>
         </div>
         <div className="row mobile-header-actions" style={{ gap: 6 }}>
