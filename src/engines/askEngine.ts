@@ -368,6 +368,8 @@ function getPackIndex(pack: SubjectPack): PackIndexBundle {
 
   // 1. Authored AcademicKnowledgeEntries (highest fidelity)
   for (const ke of pack.knowledgeEntries ?? []) {
+    // Drafts and generated drills are not dependable answers to student doubts.
+    if(ke.verificationStatus==='unverified_draft'||ke.verificationStatus==='generated_practice') continue;
     const titleNorm = fastNorm(ke.canonicalQuestion);
     const phrasesNorm = [titleNorm, ...ke.alternatePhrasings.map(fastNorm)];
     const titleTokens = new Set([
@@ -409,7 +411,7 @@ function getPackIndex(pack: SubjectPack): PackIndexBundle {
   // 2. Canonical Questions
   for (const q of pack.questions) {
     // Objective drill prompts are not authoritative explanatory answers.
-    if(q.type==='mcq') continue;
+    if(q.type==='mcq'||q.origin==='generated_practice') continue;
     const titleNorm = fastNorm(q.question);
     const topic = topicById.get(q.topicId);
     const titleTokens = new Set([
