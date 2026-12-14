@@ -1,7 +1,7 @@
 {
   "schemaVersion": "spyll.manifest.v1",
-  "manifestVersion": "2026.12.14.2",
-  "updatedAt": "2026-12-14T18:45:00+05:30",
+  "manifestVersion": "2026.12.14.3",
+  "updatedAt": "2026-12-14T20:00:00+05:30",
   "cohort": {
     "university": "JAIN (Deemed-to-be University), Bengaluru",
     "programme": "B.Tech Computer Science and Engineering",
@@ -13,6 +13,13 @@
     "timezone": "Asia/Kolkata"
   },
   "announcements": [
+    {
+      "id": "ann-beginner-topic-practice",
+      "title": "Beginner practice for every topic",
+      "body": "186 supplementary MCQs across all four subjects. Every syllabus topic has at least one objective practice check. Update to pack v1.2.0.",
+      "severity": "update",
+      "publishedAt": "2026-12-14T20:00:00+05:30"
+    },
     {
       "id": "ann-mcq-practice",
       "title": "100 new syllabus-based practice MCQs",
@@ -43,17 +50,17 @@
       "accentToken": "cobalt",
       "tagline": "Methods, experimental design, NOIR scaling, sampling & statistical analysis.",
       "verificationStatus": "verified_with_notes",
-      "packVersion": "1.1.0",
-      "publishedAt": "2026-12-14T18:45:00+05:30",
-      "url": "/content/packs/rm-22hss203/1.1.0/pack.json",
-      "bytes": 931490,
-      "sha256": "ee9efa0532978013af55fe8802ddc74c1a1515b0635abb758c8040da94af31f7",
+      "packVersion": "1.2.0",
+      "publishedAt": "2026-12-14T20:00:00+05:30",
+      "url": "/content/packs/rm-22hss203/1.2.0/pack.json",
+      "bytes": 978979,
+      "sha256": "01a66812e2f82a6a2f91e05eb08f2b66bd9ae166700b751dd4402bcce5bbdf03",
       "counts": {
         "modules": 5,
         "topics": 56,
-        "questions": 241,
+        "questions": 277,
         "flashcards": 202,
-        "mcqs": 25
+        "mcqs": 61
       }
     },
     {
@@ -70,17 +77,17 @@
       "accentToken": "pink",
       "tagline": "Narrative persuasion, business writing, reports, résumés, negotiation & presentations.",
       "verificationStatus": "verified_partial_practice",
-      "packVersion": "1.1.0",
-      "publishedAt": "2026-12-14T18:45:00+05:30",
-      "url": "/content/packs/bcst-22hss101/1.1.0/pack.json",
-      "bytes": 380630,
-      "sha256": "ff3d78af36738d1fbf29d8b122c0cea14f3271a8e35281f35c012324d0b920b4",
+      "packVersion": "1.2.0",
+      "publishedAt": "2026-12-14T20:00:00+05:30",
+      "url": "/content/packs/bcst-22hss101/1.2.0/pack.json",
+      "bytes": 403273,
+      "sha256": "27262e83e130fb5bbb4c32a6613fef5dc94acde23984e77f5d18ce025e618d76",
       "counts": {
         "modules": 5,
         "topics": 37,
-        "questions": 144,
+        "questions": 161,
         "flashcards": 100,
-        "mcqs": 25
+        "mcqs": 42
       }
     },
     {
@@ -97,17 +104,17 @@
       "accentToken": "mint",
       "tagline": "HTTP servers, Node.js runtime, Express REST APIs, React UI & MongoDB/Mongoose.",
       "verificationStatus": "verified_partial_practice",
-      "packVersion": "1.1.0",
-      "publishedAt": "2026-12-14T18:45:00+05:30",
-      "url": "/content/packs/bp-23csede11/1.1.0/pack.json",
-      "bytes": 439841,
-      "sha256": "8c65e188debc82298eb335e678e62185bf6183067c193324aa331685f41d2865",
+      "packVersion": "1.2.0",
+      "publishedAt": "2026-12-14T20:00:00+05:30",
+      "url": "/content/packs/bp-23csede11/1.2.0/pack.json",
+      "bytes": 461940,
+      "sha256": "ee18d83660854b0be371e31df4e615d5cf1b7d1ac05757aa620f8dedfdcf3056",
       "counts": {
         "modules": 5,
         "topics": 37,
-        "questions": 176,
+        "questions": 193,
         "flashcards": 98,
-        "mcqs": 25
+        "mcqs": 42
       }
     },
     {
@@ -124,17 +131,17 @@
       "accentToken": "lavender",
       "tagline": "Aggregate models, CAP & distribution, Key-Value, Document, Column-Family & Graph DBs.",
       "verificationStatus": "verified_with_caution",
-      "packVersion": "1.1.0",
-      "publishedAt": "2026-12-14T18:45:00+05:30",
-      "url": "/content/packs/dmnd-23csede21/1.1.0/pack.json",
-      "bytes": 518118,
-      "sha256": "c7e67f1aa77865db7cb6bd737e132bce5b8ee6d4024c1bceadae15fe6dfcfdf7",
+      "packVersion": "1.2.0",
+      "publishedAt": "2026-12-14T20:00:00+05:30",
+      "url": "/content/packs/dmnd-23csede21/1.2.0/pack.json",
+      "bytes": 539590,
+      "sha256": "cb104fe30139a78568ced8c94fa23d75e287462f4e21703a61f53379ab5f82f3",
       "counts": {
         "modules": 5,
         "topics": 36,
-        "questions": 177,
+        "questions": 193,
         "flashcards": 109,
-        "mcqs": 25
+        "mcqs": 41
       }
     }
   ],

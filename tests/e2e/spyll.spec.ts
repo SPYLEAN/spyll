@@ -127,7 +127,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await expect(page.getByText('Offline Downloads & Storage')).toBeVisible();
 
     // Wait until RM is marked Offline Ready (auto-installed or click Download)
-    const rmReady = page.getByText(/Offline Ready \(v1\.1\.0\)/i).first();
+    const rmReady = page.getByText(/Offline Ready \(v1\.2\.0\)/i).first();
     await expect(rmReady).toBeVisible({ timeout: 15_000 });
 
     // Wait until SW is controlling the page & precache completes
@@ -153,7 +153,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await context.setOffline(false);
   });
 
-  test('spyll. studio local sandbox edits, publishes v1.1.1, and exposes version rollback', async ({ page }) => {
+  test('spyll. studio local sandbox edits, publishes v1.2.1, and exposes version rollback', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     // Ensure RM is downloaded first
     await page.goto('/subject/rm-22hss203');
@@ -165,11 +165,11 @@ test.describe('SPYLL Production Build E2E Verification', () => {
 
     await page.getByRole('button', { name: /Edit Subject Pack/i }).first().click();
     await page.getByRole('button', { name: /Publish Next Version/i }).click();
-    await expect(page.getByText(/Local Sandbox Published:.*v1\.1\.1/i)).toBeVisible();
+    await expect(page.getByText(/Local Sandbox Published:.*v1\.2\.1/i)).toBeVisible();
 
     // Check Versions tab & roll back
     await page.getByRole('button', { name: /Versions & Rollback/i }).click();
-    await expect(page.getByRole('button', { name: /Roll Back to v1\.1\.1/i })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Roll Back to v1\.2\.1/i })).toBeVisible();
   });
 
   test('SPILL launcher opens cleanly on desktop/mobile across modes, hides during active exams, saves honest offline drafts, and triages in Studio', async ({ page }) => {

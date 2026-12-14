@@ -504,7 +504,7 @@ export default function ModuleReaderPage({
                     {depth === 'zero' && (
                       <>
                         <div className="card card-compact card-tint-blue">
-                          <span className="badge badge-blue">START FROM ZERO</span><h2 style={{margin:'8px 0 0',fontSize:'1.08rem'}}>What does this mean?</h2>
+                          <span className="badge badge-cobalt">START FROM ZERO</span><h2 style={{margin:'8px 0 0',fontSize:'1.08rem'}}>What does this mean?</h2>
                           <p style={{ margin: '6px 0 0' }}>{activeTopic.simpleExplanation}</p>
                         </div>
                         <div className="card card-compact">
@@ -583,7 +583,7 @@ export default function ModuleReaderPage({
                   {activeTopic.questionIds.length > 0 && (
                     <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
                       <h2 style={{ margin: 0, fontSize: '1.06rem', fontWeight: 800 }}>
-                        Associated Questions ({activeTopic.questionIds.length})
+                        Associated descriptive &amp; numerical questions ({activeTopic.questionIds.filter(id=>qById.get(id)?.type!=='mcq').length})
                       </h2>
                       {activeTopic.questionIds.filter(id=>qById.get(id)?.type!=='mcq').slice(0, 8).map((qid) => {
                         const q = qById.get(qid);
