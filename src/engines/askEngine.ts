@@ -931,6 +931,12 @@ export function runAskQuery(args: {
         continue;
       }
 
+      // Named frameworks must be supported explicitly; generic communication notes
+      // are not evidence for the seven Cs.
+      if(coreTokens.includes('7cs')&&!doc.titleTokens.has('7cs')&&!doc.bodyTokens.has('7cs')){
+        const supported=ACADEMIC_ALIASES['7cs']!.filter(t=>doc.titleTokens.has(t)||doc.bodyTokens.has(t));
+        if(supported.length<5)continue;
+      }
       let score = 0;
       let exactPhraseMatched = false;
 
@@ -1029,6 +1035,11 @@ export function runAskQuery(args: {
         else if (ratio < 0.4 && score < 36) continue;
       }
 
+      // Prefer the actual requested topic over incidental mentions in long case-study answers.
+      if(pack.subject.shortCode==='BCST'){
+        if(/\binterview\b/.test(norm)&&/\b(prepar\w*|candidate)\b/.test(norm)&&/interview types and preparation/.test(doc.titleNorm))score+=95;
+        if(/\breport\b/.test(norm)&&/\b(structure|format|writing|summary)\b/.test(norm)&&/^(report writing|business report)/.test(doc.titleNorm))score+=95;
+      }
       // Context boost (current subject / module / topic)
       if (args.context.subjectId && doc.subjectId === args.context.subjectId) score += 8;
       if (args.context.moduleNumber && doc.moduleNumber === args.context.moduleNumber) score += 4;
