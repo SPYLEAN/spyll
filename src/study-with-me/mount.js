@@ -1,5 +1,5 @@
 import {TIMER_KEY,MIX_KEY,AUDIO_OWNER_KEY,MAX_MINUTES,freshTimer,normalizeTimer,remainingMs,startTimer,pauseTimer,finishTimer,phaseFor,formatCountdown,formatDuration} from './timer.js';
-import {AmbienceMixer} from './audio.js';
+import {AmbienceMixer,TRACK_TITLES} from './audio.js';
 const ICONS={
  play:'<path d="M9 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
  pause:'<path d="M8 5v14M16 5v14"/>',
@@ -35,11 +35,11 @@ const template=`
       <p class="swm-note">Your countdown stays saved on this browser. Pause whenever you need a break.</p>
     </section>
     <section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Ambience mixer</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
-      <label class="swm-track-label" for="swm-track">Lo-fi track</label><select id="swm-track"><option value="0">Chill Beats 1</option><option value="1">Midnight Study</option><option value="2">Rainy Keys</option></select>
+      <label class="swm-track-label" for="swm-track">Lo-fi track</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select>
       ${[['lofi','Lo-fi beats'],['rain','Soft rain'],['wind','Soft wind']].map(([k,l])=>'<div class="swm-channel"><label for="swm-'+k+'">'+l+'</label><output id="swm-'+k+'-value" for="swm-'+k+'"></output><input id="swm-'+k+'" data-channel="'+k+'" type="range" min="0" max="100" step="1"/></div>').join('')}
       <label class="swm-check"><input type="checkbox" id="swm-chime"/> Gentle completion chime (when sound is enabled)</label>
       <p class="swm-note swm-audio-status" role="status">Sound is off. Tap Enable sound to start.</p>
-      <p class="swm-note">Local tracks if available; generated soft music and nature sounds otherwise. Mobile browsers may suspend audio when backgrounded or locked.</p>
+      <p class="swm-note">Self-hosted tracks load on demand; built-in ambience plays while loading or offline. Mobile browsers may suspend audio when backgrounded or locked.</p>
     </section>
     <p class="swm-note swm-storage-warning" role="status" hidden>Browser storage is unavailable. This session works now but may not survive refresh.</p>
   </div>

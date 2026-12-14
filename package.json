@@ -6,7 +6,7 @@
   "description": "spyll. — Your syllabus. Decoded. Offline-first academic preparation platform for JAIN University B.Tech CSE Sem V Dec 2026 examinations.",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/inject-sw-precache.mjs && node scripts/check-budget.mjs",
+    "build": "npm run prepare:audio && tsc --noEmit && vite build && node scripts/inject-sw-precache.mjs && node scripts/check-budget.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
     "typecheck": "tsc --noEmit",
     "compile:packs": "python scripts/compile-packs.py && node scripts/validate-packs.mjs",
@@ -14,7 +14,8 @@
     "check:security": "node scripts/check-security.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "prepare:audio": "python3 scripts/prepare-audio.py"
   },
   "dependencies": {
     "react": "^19.0.0",

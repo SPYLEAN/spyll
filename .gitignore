@@ -26,3 +26,7 @@ Thumbs.db
 .vercel/
 
 .vercel
+
+# Build-generated content-addressed audio copies
+/public/audio/versioned/
+/public/audio/library.json
