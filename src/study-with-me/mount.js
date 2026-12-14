@@ -6,6 +6,9 @@ const ICONS={
  sound:'<path d="M3 9v6h4l5 4V5L7 9zM15 9q4 3 0 6M18 6q7 6 0 12"/>',
  mute:'<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6m0-6-5 6"/>',
  expand:'<path d="M5 15l7-7 7 7"/>',
+ next:'<path d="M6 5l10 7-10 7z" fill="currentColor" stroke="none"/><path d="M18 5v14"/>',
+ previous:'<path d="M18 5L8 12l10 7z" fill="currentColor" stroke="none"/><path d="M6 5v14"/>',
+ music:'<path d="M9 18V5l11-2v13M9 18c0 4-7 4-7 1s7-4 7-1M20 16c0 4-7 4-7 1s7-4 7-1"/>',
  close:'<path d="M6 6l12 12M18 6L6 18"/>'
 };
 const icon=(name)=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
@@ -20,8 +23,30 @@ const template=`
   <button type="button" class="swm-expand swm-clock-button" data-action="expand" aria-label="Open Study With Me" aria-expanded="false"><i class="swm-dot" aria-hidden="true"></i><span class="swm-mini-text"><span class="swm-mini-title">Study with me</span><span class="swm-mini-clock">01:00:00</span></span></button>
   <button type="button" class="swm-icon" data-action="toggle" aria-label="Start study timer">${icon('play')}</button>
   <button type="button" class="swm-icon" data-action="sound" aria-label="Enable ambience" aria-pressed="false">${icon('mute')}</button>
+  <button type="button" class="swm-icon swm-radio-open" data-action="radio-show" aria-label="Show floating music player" hidden>${icon('music')}</button>
   <button type="button" class="swm-icon" data-action="expand" aria-label="Expand Study With Me" aria-expanded="false">${icon('expand')}</button>
 </div>
+<section class="swm-floating" role="region" aria-label="Floating music player" hidden>
+  <div class="swm-float-head">
+    <div class="swm-float-art" aria-hidden="true">${icon('music')}</div>
+    <div class="swm-float-info"><span class="swm-kicker">SPYLL. RADIO</span><strong class="swm-float-title"></strong><span class="swm-float-meta"></span></div>
+    <button type="button" class="swm-icon" data-action="radio-size" aria-label="Expand floating music player" aria-expanded="false">${icon('expand')}</button>
+    <button type="button" class="swm-icon" data-action="radio-hide" aria-label="Hide floating music player" title="Hide player; music continues">${icon('close')}</button>
+  </div>
+  <div class="swm-float-transport">
+    <button type="button" class="swm-icon" data-action="previous" aria-label="Previous song">${icon('previous')}</button>
+    <button type="button" class="swm-icon swm-float-play" data-action="music" aria-label="Play music">${icon('play')}</button>
+    <button type="button" class="swm-icon" data-action="next" aria-label="Next song">${icon('next')}</button>
+    <button type="button" class="swm-icon" data-action="sound" aria-label="Enable ambience" aria-pressed="false">${icon('mute')}</button>
+    <button type="button" class="swm-button swm-float-settings" data-action="expand" aria-label="Open full music and timer settings">Mixer</button>
+  </div>
+  <div class="swm-float-extra" hidden>
+    <div class="swm-time-row"><span class="swm-float-elapsed">0:00</span><span class="swm-float-duration">0:00</span></div>
+    <input type="range" id="swm-float-seek" aria-label="Floating player playback position" min="0" max="1" value="0" step=".1" disabled/>
+    <div class="swm-channel"><label for="swm-float-master">Volume</label><output id="swm-float-master-value"></output><input type="range" id="swm-float-master" data-channel="master" min="0" max="100" step="1"/></div>
+    <div class="swm-float-switches"><button type="button" class="swm-button" data-action="shuffle" aria-pressed="false">Shuffle</button><button type="button" class="swm-button" data-action="repeat" aria-pressed="false">Repeat</button></div>
+  </div>
+</section>
 <div class="swm-toast" role="status" hidden><span>Final stretch! Lock in your key headings &amp; formulas.</span><button class="swm-icon" data-action="dismiss" aria-label="Dismiss final stretch">${icon('close')}</button></div>
 <dialog class="swm-dialog" aria-labelledby="swm-title">
   <div class="swm-sheet">
@@ -63,6 +88,7 @@ export function mountStudyWithMe(host,options={}){
   const $=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s));
   const dialog=$('.swm-dialog'),toast=$('.swm-toast'),minutes=$('#swm-minutes');
   let state=normalizeTimer(safeRead(TIMER_KEY,null)),mix=readMix(),sound=false,destroyed=false,route='/',isExam=false,visible=false,seenCompletion=state.completedAt,pendingSummary=false,toastSession=null,interval=null,soundBusy=false,previousOverflow=null;
+  let radioHidden=false,radioExpanded=false;
   const owner=globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random();
   let audioRequest=0;
   const mixer=new AmbienceMixer(msg=>{if(!destroyed)$('.swm-audio-status').textContent=msg;});
@@ -75,10 +101,11 @@ export function mountStudyWithMe(host,options={}){
     $('#swm-track').value=String(mix.track);
     for(const k of ['lofi','rain','wind','master']){$('#swm-'+k).value=String(Math.round(mix[k]*100));$('#swm-'+k+'-value').textContent=Math.round(mix[k]*100)+'%';}
     $('#swm-chime').checked=mix.chime;
-    $('[data-action="shuffle"]').setAttribute('aria-pressed',String(mix.shuffle));$('[data-action="repeat"]').setAttribute('aria-pressed',String(mix.repeat));
+    all('[data-action="shuffle"]').forEach(b=>b.setAttribute('aria-pressed',String(mix.shuffle)));all('[data-action="repeat"]').forEach(b=>b.setAttribute('aria-pressed',String(mix.repeat)));
+    $('#swm-float-master').value=String(Math.round(mix.master*100));$('#swm-float-master-value').textContent=Math.round(mix.master*100)+'%';
   }
   const timeLabel=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
-  let seeking=false;
+  let seeking=null;
   function chooseTrack(index){mix.track=(index+TRACK_TITLES.length)%TRACK_TITLES.length;mixer.configure(mix,mix.track);saveMix();syncControls();draw();}
   function nextTrack(){if(mix.shuffle){const offset=1+Math.floor(Math.random()*(TRACK_TITLES.length-1));chooseTrack(mix.track+offset);}else chooseTrack(mix.track+1);}
   mixer.onTrackEnd=()=>{if(mix.repeat)mixer.restart();else nextTrack();};
@@ -86,12 +113,19 @@ export function mountStudyWithMe(host,options={}){
     const pos=mixer.position(),playing=sound&&!mixer.musicPaused;
     $('.swm-song-title').textContent=TRACK_TITLES[mix.track];
     $('.swm-song-count').textContent=(mix.track+1)+' of '+TRACK_TITLES.length+' · '+(pos.fallback?'Offline / loading preview':'Open Lo-Fi');
-    const button=$('[data-action="music"]'),label=playing?'Pause music':'Play music';
-    if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.innerHTML=icon(playing?'pause':'play');}
-    button.disabled=soundBusy;
-    const seek=$('#swm-seek');seek.disabled=!pos.duration||pos.fallback;
-    if(!seeking){seek.max=String(pos.duration||1);seek.value=String(pos.elapsed);}
+    const label=playing?'Pause music':'Play music';
+    all('[data-action="music"]').forEach(button=>{if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.innerHTML=icon(playing?'pause':'play');}button.disabled=soundBusy;});
+    for(const seek of [$('#swm-seek'),$('#swm-float-seek')]){seek.disabled=!pos.duration||pos.fallback;if(seeking!==seek.id){seek.max=String(pos.duration||1);seek.value=String(pos.elapsed);}}
     $('.swm-elapsed').textContent=timeLabel(pos.elapsed);$('.swm-duration').textContent=timeLabel(pos.duration);
+    $('.swm-float-title').textContent=TRACK_TITLES[mix.track];
+    $('.swm-float-meta').textContent=(playing?'Playing':sound?'Paused':'Sound off')+' · '+(mix.track+1)+' / '+TRACK_TITLES.length;
+    $('.swm-float-elapsed').textContent=timeLabel(pos.elapsed);$('.swm-float-duration').textContent=timeLabel(pos.duration);
+    const floating=visible&&!isExam&&!dialog.open&&(sound||soundBusy)&&!radioHidden;
+    $('.swm-floating').hidden=!floating;
+    $('.swm-radio-open').hidden=!(visible&&!isExam&&!dialog.open&&(sound||soundBusy)&&radioHidden);
+    $('.swm-float-extra').hidden=!radioExpanded;
+    const size=$('[data-action="radio-size"]');size.setAttribute('aria-expanded',String(radioExpanded));size.setAttribute('aria-label',radioExpanded?'Collapse floating music player':'Expand floating music player');
+    host.dataset.radio=String(floating);host.dataset.radioExpanded=String(floating&&radioExpanded);document.documentElement.dataset.swmRadio=String(floating);document.documentElement.dataset.swmRadioExpanded=String(floating&&radioExpanded);
   }
   function draw(){
     drawPlayer();
@@ -154,7 +188,7 @@ export function mountStudyWithMe(host,options={}){
     if(soundBusy)return;
     const request=++audioRequest;
     if(sound){sound=false;mixer.disable();draw();return;}
-    soundBusy=true;draw();
+    radioHidden=false;soundBusy=true;draw();
     // Claim sound output only on explicit interaction; another tab releases its audio.
     try{localStorage.setItem(AUDIO_OWNER_KEY,owner)}catch{}
     mixer.configure(mix,mix.track);
@@ -169,6 +203,9 @@ export function mountStudyWithMe(host,options={}){
     switch(button.dataset.action){
       case 'expand':open();break;
       case 'close':close();break;
+      case 'radio-hide':radioHidden=true;draw();$('.swm-radio-open').focus();break;
+      case 'radio-show':radioHidden=false;draw();$('[data-action="radio-hide"]').focus();break;
+      case 'radio-size':radioExpanded=!radioExpanded;draw();break;
       case 'dismiss':toast.hidden=true;toastSession=null;break;
       case 'toggle':
         if(state.isRunning){state=pauseTimer(state);}
@@ -186,14 +223,15 @@ export function mountStudyWithMe(host,options={}){
   }
   function onInput(e){
     const key=e.target.dataset.channel;
-    if(e.target.id==='swm-seek'){seeking=true;return;}
+    if(e.target.id==='swm-seek'||e.target.id==='swm-float-seek'){seeking=e.target.id;return;}
     if(!['lofi','rain','wind','master'].includes(key))return;
     mix[key]=Math.max(0,Math.min(1,Number(e.target.value)/100));
     $('#swm-'+key+'-value').textContent=Math.round(mix[key]*100)+'%';
+    if(key==='master'){const value=String(Math.round(mix.master*100));$('#swm-master').value=value;$('#swm-float-master').value=value;$('#swm-float-master-value').textContent=value+'%';}
     void mixer.unlock();mixer.configure(mix,mix.track);saveMix();
   }
   function onChange(e){
-    if(e.target.id==='swm-seek'){seeking=false;mixer.seek(Number(e.target.value));draw();}
+    if(e.target.id==='swm-seek'||e.target.id==='swm-float-seek'){seeking=null;mixer.seek(Number(e.target.value));draw();}
     if(e.target.id==='swm-track'){chooseTrack(Number(e.target.value));}
     if(e.target.id==='swm-chime'){mix.chime=e.target.checked;saveMix();}
   }
@@ -217,6 +255,6 @@ export function mountStudyWithMe(host,options={}){
       visible=path!=='/'&&path!=='/index.html'&&path!=='/studio'&&!path.startsWith('/studio/');
       host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;draw();
     },
-    destroy(){close();onDialogClose();destroyed=true;window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+    destroy(){close();onDialogClose();destroyed=true;window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
   };
 }
