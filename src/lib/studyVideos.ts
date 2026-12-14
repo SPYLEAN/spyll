@@ -9,6 +9,11 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'bcst-22hss101-m4-t1-public-speaking-and-elevator-pitch':{id:'1sOgYNgq88E',title:'What’s the best way to give a presentation?',channel:'TED-Ed',focus:'Planning a confident talk; elevator-pitch specifics are in the notes'},
+ 'bcst-22hss101-m5-t2-presentation-planning':{id:'1sOgYNgq88E',title:'What’s the best way to give a presentation?',channel:'TED-Ed',focus:'Plan your presentation around a clear idea'},
+ 'bcst-22hss101-m5-t4-delivery-and-audience-engagement':{id:'1uTRlM6MbMo',title:'How to present your ideas effectively',channel:'TED-Ed',focus:'Three strategies for presenting ideas to an audience'},
+ 'bcst-22hss101-m2-t7-speech-and-writing-structure':{id:'1sOgYNgq88E',title:'What’s the best way to give a presentation?',channel:'TED-Ed',focus:'Speech planning; writing structure remains in the notes'},
+
  'rm-22hss203-m3-t2-sound-measurement-vrp':{id:'clAJ1sXwzNQ',title:'What Are Validity & Reliability In Research?',channel:'Grad Coach',focus:'Validity and reliability of measurements'},
  'rm-22hss203-m3-t6-instrument-validation':{id:'clAJ1sXwzNQ',title:'What Are Validity & Reliability In Research?',channel:'Grad Coach',focus:'Instrument validation',start:92},
  'rm-22hss203-m3-t7-reliability-numericals':{id:'clAJ1sXwzNQ',title:'What Are Validity & Reliability In Research?',channel:'Grad Coach',focus:'Reliability concepts before numerical practice',start:276},
