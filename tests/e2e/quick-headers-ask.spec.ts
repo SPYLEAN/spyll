@@ -52,3 +52,25 @@ test('desktop revision entry stays visible on a short laptop and in all display 
  await entry.click();
  await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
 });
+
+for(const width of [390,1280]){
+ test('continuous recall sheet restores complete key points at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});await page.goto('/headers?subject=rm-22hss203');
+  await expect(page.locator('.recall-topic-grid .header-library-topic')).toHaveCount(56,{timeout:30000});
+  await expect(page.locator('.header-library-module')).toHaveCount(5);
+  await expect(page.locator('.header-library-module details')).toHaveCount(0);
+  await expect(page.getByText(/replication undermine causal claims/)).toBeVisible();
+  await expect(page.getByText(/estimate uncertainty/)).toBeVisible();
+  expect(await page.locator('.recall-topic-grid li').evaluateAll(items=>items.every(el=>el.scrollWidth<=el.clientWidth+1&&!/(?:…|\.{3})$/.test(el.textContent||'')))).toBe(true);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ });
+}
+test('mock exams sidebar opens five papers and selected paper seed is retained',async({page})=>{
+ await page.setViewportSize({width:1280,height:844});await page.goto('/dashboard');
+ await page.getByRole('complementary',{name:'Main navigation'}).getByRole('link',{name:'Mock Exams',exact:true}).click();
+ await page.getByRole('navigation',{name:'Choose mock exam subject'}).getByRole('link',{name:/RM Research Methodology/}).click();
+ await expect(page.locator('.mock-paper-row')).toHaveCount(5,{timeout:30000});
+ await page.locator('.mock-paper-row').nth(1).getByRole('link',{name:'Open paper'}).click();
+ await expect(page.locator('#paper-seed')).toHaveValue('2417',{timeout:30000});
+ await expect(page.getByRole('heading',{name:/Paper Summary.*100 Marks/})).toBeVisible();
+});

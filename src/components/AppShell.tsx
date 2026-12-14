@@ -36,6 +36,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   );
   const isExamRoute = pathname.startsWith('/exam/') && !pathname.endsWith('/results');
   const subjectMatch=pathname.match(/^\/subject\/([^/]+)(?:\/|$)/);
+  const mocksTo=subjectMatch?'/mocks?subject='+encodeURIComponent(subjectMatch[1]!):'/mocks';
   const headersTo=subjectMatch?'/headers?subject='+encodeURIComponent(subjectMatch[1]!):'/headers';
   useEffect(()=>setMobileMenuOpen(false),[pathname]);
   const mobileMenuRef=useModalFocus(mobileMenuOpen,()=>setMobileMenuOpen(false));
@@ -48,6 +49,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/ask', label: 'Ask Syllabus', icon: 'search', essential: true },
     { to: '/subjects', label: 'Subjects', icon: 'library', essential: true },
     { to: headersTo, label: 'Headers Only', icon: 'file', essential: true },
+    { to: mocksTo, label: 'Mock Exams', icon: 'graduation', essential: true },
     { to: '/clutch', label: 'Clutch Planner', icon: 'bolt', essential: true },
     { to: '/loop', label: 'Mistake Loop', icon: 'loop', badgeCount: unresolvedMistakes, essential: true },
     { to: '/mistakes', label: 'Mistake Vault', icon: 'target', essential: false },
@@ -91,6 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {!isClosedBookExamActive&&<Link to={headersTo} className={`sidebar-revision-entry${isActive('/headers')?' active':''}`} ariaCurrent={isActive('/headers')?'page':undefined} aria-label="Headers Only"><span className="sidebar-revision-icon"><Icon name="file" size={20}/></span><span className="sidebar-revision-copy"><strong>Headers Only</strong><small>Last-minute revision</small></span><Icon name="arrow-right" size={15}/></Link>}
 
+        {!isClosedBookExamActive&&<Link to={mocksTo} className={`sidebar-revision-entry sidebar-mock-entry${isActive('/mocks')?' active':''}`} ariaCurrent={isActive('/mocks')?'page':undefined} aria-label="Mock Exams"><span className="sidebar-revision-icon"><Icon name="graduation" size={20}/></span><span className="sidebar-revision-copy"><strong>Mock Exams</strong><small>Five papers per subject</small></span><Icon name="arrow-right" size={15}/></Link>}
         {activeExam && (
           <Link
             to={`/exam/${activeExam.id}`}
@@ -107,7 +110,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav className="sidebar-nav">
           <div className="sidebar-section-label">{isStress ? 'Focus Path' : 'Study OS'}</div>
-          {visiblePrimary.filter(item=>item.label!=='Headers Only').map((item) => (
+          {visiblePrimary.filter(item=>item.label!=='Headers Only'&&item.label!=='Mock Exams').map((item) => (
             <Link
               key={item.to}
               to={item.to}

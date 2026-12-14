@@ -1,3 +1,4 @@
+import {recallHeaders} from '../lib/recallHeaders';
 import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 5: Module & Topic Reader — DECODE Engine
@@ -179,13 +180,13 @@ export default function ModuleReaderPage({
                   <button type="button" className="btn-icon" aria-label="Close key points" autoFocus onClick={()=>headersDialog.current?.close()}><Icon name="close" size={20}/></button>
                 </header>
                 <div className="revision-headers-scroll">
-                  {pack.modules.map(m=><details key={m.id} className="revision-module" open={m.number===mod.number}>
-                    <summary><span>M{m.number}</span> {m.title}</summary>
+                  {pack.modules.map(m=><section key={m.id} className="revision-module">
+                    <h3 className="recall-drawer-module-title"><span>M{m.number}</span> {m.title}</h3>
                     {m.topics.map(t=><section className="revision-topic" key={t.id}>
                       <h3>{t.title}</h3>
-                      {t.headers.length>0&&<ul>{Array.from(new Set(t.headers.filter(h=>h.trim()))).map((h,i)=><li key={i}>{h}</li>)}</ul>}
+                      {t.headers.length>0&&<ul>{recallHeaders(t).map((h,i)=><li key={i}>{h}</li>)}</ul>}
                     </section>)}
-                  </details>)}
+                  </section>)}
                 </div>
               </div>
             </dialog>
@@ -451,7 +452,7 @@ export default function ModuleReaderPage({
                         </button>
                       </div>
                       <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.9rem' }}>
-                        {t.headers.map((h, hi) => (
+                        {recallHeaders(t).map((h, hi) => (
                           <li key={hi}>{h}</li>
                         ))}
                       </ul>
@@ -586,7 +587,7 @@ export default function ModuleReaderPage({
                           University Answer-Writing Headers
                         </h2>
                         <ol style={{ margin: 0, paddingLeft: 20 }}>
-                          {activeTopic.headers.map((h, i) => (
+                          {recallHeaders(activeTopic).map((h, i) => (
                             <li key={i} style={{ marginBottom: 4 }}>
                               {h}
                             </li>
