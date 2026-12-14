@@ -88,12 +88,12 @@ export default function LandingPage() {
             <span className="launch-art-caption">THE COMEBACK CLUB <span>✳</span></span>
           </div>
         </section>
-        <div className="launch-stats" aria-label="Published study library">
+        <div className="launch-stats launch-desktop-only" aria-label="Published study library">
           <div><strong>{subjects.reduce((n,s)=>n+s.counts.questions,0)}</strong><span>Practice questions</span></div><div><strong>{subjects.reduce((n,s)=>n+(s.counts.mcqs??0),0)}</strong><span>MCQs</span></div><div><strong>{subjects.reduce((n,s)=>n+s.counts.flashcards,0)}</strong><span>Flashcards</span></div><div><strong>{subjects.length}</strong><span>Subjects</span></div>
         </div>
-        {nextExam&&<Link to={`/subject/${nextExam.id}`} className="launch-next"><div><span className="launch-kicker">NEXT EXAM / {nextExam.schedule.relativeLabel}</span><strong>{nextExam.name}</strong><small>{nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow}</small></div><Icon name="arrow-right" size={22}/></Link>}
+        {nextExam&&<Link to={`/subject/${nextExam.id}`} className="launch-next launch-desktop-only"><div><span className="launch-kicker">NEXT EXAM / {nextExam.schedule.relativeLabel}</span><strong>{nextExam.name}</strong><small>{nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow}</small></div><Icon name="arrow-right" size={22}/></Link>}
         <section className="launch-tools" aria-label="Explore learning tools">
-          <div className="launch-section-title"><span className="launch-kicker">THE STUDY KIT</span><h2>Pick your move.</h2></div>
+          <div className="launch-section-title"><span className="launch-kicker">02 / THE STUDY KIT</span><h2>Pick your move.</h2></div>
           <div className="launch-tools-grid">
             <Link to="/subjects" className="launch-tool launch-tool-pink"><span className="launch-tool-index">01 / LEARN</span><Icon name="book" size={30}/><h3>Decode it.</h3><p>Simple explanations, visual lessons and topic videos.</p><Icon name="arrow-right" size={18}/></Link>
             <Link to="/headers" className="launch-tool launch-tool-mint"><span className="launch-tool-index">02 / REVISE</span><Icon name="file" size={30}/><h3>Skip the fluff.</h3><p>Headers only and quick revision for your next exam.</p><Icon name="arrow-right" size={18}/></Link>
@@ -101,7 +101,8 @@ export default function LandingPage() {
             <Link to="/ask" className="launch-tool launch-tool-lavender"><span className="launch-tool-index">04 / ASK</span><Icon name="search" size={30}/><h3>Clear the doubt.</h3><p>Answers grounded in your published course library.</p><Icon name="arrow-right" size={18}/></Link>
           </div>
         </section>
-        <section id="availability" className="landing-timetable-section" aria-labelledby="availability-title">
+        <section className="launch-mobile-finale" aria-labelledby="launch-finale-title"><span className="launch-kicker">03 / YOUR COMEBACK</span><img className="launch-finale-mascot" src="/assets/mascots/spyll-mascot-blue.svg" alt="" width={112} height={112}/><h2 id="launch-finale-title">Less panic.<br/>More progress.</h2><p>Currently for JAIN CSE, semester 5. Learn, revise, practise and ask, all in one place.</p><div className="launch-mobile-stats" aria-label="Published study library"><div><strong>{subjects.reduce((n,s)=>n+s.counts.questions,0)}</strong><small>Questions</small></div><div><strong>{subjects.reduce((n,s)=>n+s.counts.flashcards,0)}</strong><small>Flashcards</small></div><div><strong>{subjects.length}</strong><small>Subjects</small></div></div><Link to="/dashboard" className="launch-primary">Enter study desk <Icon name="arrow-right" size={19}/></Link><Link to="/subjects" className="launch-finale-link">Explore the subject library</Link><small className="launch-finale-disclaimer">Independent student-built initiative. Not affiliated with JAIN University.</small></section>
+        <section id="availability" className="landing-timetable-section launch-desktop-only" aria-labelledby="availability-title">
           <div className="card stack-md">
             <div>
               <h2 id="availability-title" style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>Currently available.</h2>
@@ -130,7 +131,7 @@ export default function LandingPage() {
         </section>
 
         {/* Four One-Click Modes */}
-        <section id="modes" className="landing-modes-section">
+        <section id="modes" className="landing-modes-section launch-desktop-only">
           <h2>Four one-click modes.</h2>
           <p>
             Switch your study environment in a tap without ever losing an active exam, scroll
@@ -140,7 +141,7 @@ export default function LandingPage() {
         </section>
 
         {/* Authoritative December 2026 Examination Schedule */}
-        <section id="timetable" className="landing-timetable-section">
+        <section id="timetable" className="landing-timetable-section launch-desktop-only">
           <div className="card stack-md">
             <div className="row-between">
               <div>
