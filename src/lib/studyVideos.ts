@@ -9,6 +9,15 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "rm-22hss203-m1-t5-eleven-step-process":{"id":"1Ir9z_O4P3A","title":"How To Write A Dissertation Or Thesis - 8 Step Tutorial + Examples","channel":"Grad Coach","focus":"A complementary eight-step research workflow; use the notes for the prescribed eleven steps"},
+ "rm-22hss203-m2-t7-research-plan":{"id":"Hs5qVavUjwI","title":"Research Proposal Examples & Samples","channel":"Grad Coach","focus":"Project planning and feasibility","start":811},
+ "rm-22hss203-m2-t10-design-formulation-c-064-c-134":{"id":"oUiKwFNzKDM","title":"How To Write A Research Proposal 101","channel":"Grad Coach","focus":"Methodology choices when formulating a design","start":282},
+ "rm-22hss203-m4-t1-primary-vs-secondary":{"id":"q17s84ADGfA","title":"Research Design: Choosing your Data Collection Methods","channel":"Scribbr","focus":"Primary collection compared with secondary data","start":239},
+ "rm-22hss203-m4-t2-primary-methods":{"id":"q17s84ADGfA","title":"Research Design: Choosing your Data Collection Methods","channel":"Scribbr","focus":"Surveys, interviews and observations","start":31},
+ "rm-22hss203-m4-t11-observation-and-interviews-c-090-c-091":{"id":"q17s84ADGfA","title":"Research Design: Choosing your Data Collection Methods","channel":"Scribbr","focus":"Interviews and observation","start":76},
+ "rm-22hss203-m5-t9-coding-and-classification-c-106-c-107":{"id":"8MHkVtE_sVw","title":"Qualitative Coding Tutorial","channel":"Grad Coach","focus":"Qualitative coding example; course notes cover other classification methods"},
+ "rm-22hss203-m5-t13-normal-distribution-skewness-and-kurtosis-c-112":{"id":"rzFX5NWojp0","title":"The Normal Distribution, Clearly Explained!!!","channel":"StatQuest with Josh Starmer","focus":"Normal distribution foundation; skewness and kurtosis remain in the notes"},
+
  'dmnd-23csede21-m5-t1-graph-database-model':{id:'gZEe-4cyA9c',title:'What Is a Graph Database?',channel:'Neo4j',focus:'Graph relationships and connected data; vendor introduction'},
  'dmnd-23csede21-m5-t2-graph-vs-relational':{id:'gZEe-4cyA9c',title:'What Is a Graph Database?',channel:'Neo4j',focus:'Graph vs relational approaches; vendor perspective'},
 
