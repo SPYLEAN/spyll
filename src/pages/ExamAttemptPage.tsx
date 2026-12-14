@@ -175,6 +175,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
     const clamped = Math.max(0, Math.min(draft.questionIds.length - 1, idx));
     persist({ ...draft, currentIndex: clamped, updatedAt: new Date().toISOString() });
     setPaletteOpenMobile(false);
+    window.scrollTo({top:0,behavior:'auto'});
   };
 
   const answeredCount = draft.questionIds.filter((id) => {
@@ -193,9 +194,9 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
   const handleConfirmSubmit = submit;
 
   return (
-    <div className="stack-md">
+    <div className="stack-md mobile-exam">
       {/* Top Exam Status Bar */}
-      <div className="card card-compact row-between">
+      <div className="card card-compact row-between exam-status-bar">
         <div className="stack-sm" style={{ gap: 2 }}>
           <div className="row-wrap" style={{ gap: 6 }}>
             <span className="badge badge-cobalt">{draft.subjectCode}</span>
@@ -238,7 +239,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
       <div className="exam-layout">
         {/* Question Card */}
         {currentQ && (
-          <div className="card stack-md">
+          <div className="card stack-md exam-question-card">
             <div className="row-between">
               <div className="row-wrap" style={{ gap: 6 }}>
                 <span className="badge badge-cobalt">{currentQ.marks} Marks</span>
@@ -269,7 +270,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
                   return (
                     <label
                       key={idx}
-                      className={`card card-compact row${locked && idx === currentQ.correctOptionIndex ? ' card-tint-mint' : locked && chosen ? ' card-tint-pink' : chosen ? ' card-tint-blue' : ''}`}
+                      className={`card card-compact row exam-answer-option${locked && idx === currentQ.correctOptionIndex ? ' card-tint-mint' : locked && chosen ? ' card-tint-pink' : chosen ? ' card-tint-blue' : ''}`}
                       style={{
                         cursor: 'pointer',
                         borderColor: chosen ? 'var(--accent)' : 'var(--border)',
@@ -319,7 +320,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
               </div>
             )}
 
-            <div className="row-between" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+            <div className="row-between exam-question-actions" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
               <button
                 type="button"
                 className="btn btn-secondary"
@@ -350,7 +351,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
         )}
 
         {/* Desktop Question Navigator Palette */}
-        <aside className="card card-compact stack-sm" aria-label="Question navigator">
+        <aside className="card card-compact stack-sm exam-desktop-palette" aria-label="Question navigator">
           <div style={{ fontWeight: 800, fontSize: '0.94rem' }}>Question Palette</div>
           <div className="exam-palette-grid">
             {draft.questionIds.map((qId, i) => {

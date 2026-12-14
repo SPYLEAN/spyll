@@ -17,11 +17,11 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.setViewportSize({width:390,height:844});
     await page.goto('/subject/rm-22hss203/module/1');
     await expect(page.getByRole('heading',{name:/Research objectives/i})).toBeVisible({timeout:15000});
-    await page.getByRole('tab',{name:'Quick Revision'}).click();
+    await page.locator('#mobile-study-depth').selectOption('quick');
     await expect(page.getByText('Quick Revision Summary')).toBeVisible();
     await expect(page.getByText('Detailed Explanation',{exact:true})).toHaveCount(0);
     await expect(page.locator('#decode-topic')).toBeVisible();
-    await page.getByRole('tab',{name:'Headers Only'}).click();
+    await page.locator('#mobile-study-depth').selectOption('headers');
     await expect(page.getByRole('heading',{name:/Headers-Only Memory Sheet/})).toBeVisible();
     await page.reload();
     await expect(page.getByRole('heading',{name:/Headers-Only Memory Sheet/})).toBeVisible();
@@ -69,7 +69,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await expect(page.getByRole('heading', { name: 'Research Methodology' })).toBeVisible({ timeout: 15_000 });
 
     // 1. Open Module 1 Decode & mark topic studied
-    await page.getByRole('link', { name: /Decode Modules/i }).click();
+    await page.getByRole('link', { name: /Study modules/i }).click();
     await expect(page.getByRole('button', { name: /Mark studied/i })).toBeVisible();
     await page.getByRole('button', { name: /Mark studied/i }).click();
     await expect(page.getByRole('button', { name: /^Studied$/i })).toBeVisible();

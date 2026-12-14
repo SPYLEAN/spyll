@@ -39,6 +39,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
   const [search, setSearch] = useState(params.get('q') ?? '');
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const [pageLimit, setPageLimit] = useState(25);
+  const [advancedFilters,setAdvancedFilters]=useState(false);
 
   useEffect(() => {
     const qParam = params.get('q') ?? '';
@@ -77,7 +78,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
         const visible = filtered.slice(0, pageLimit);
 
         return (
-          <div className="stack-md">
+          <div className="stack-md mobile-question-bank">
             <div className="page-header">
               <div>
                 <div className="row-wrap" style={{ marginBottom: 6 }}>
@@ -104,8 +105,8 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
             </div>
 
             {/* Filters Card */}
-            <div className="card card-compact stack-sm">
-              <div className="grid-4">
+            <div className="card card-compact stack-sm question-filters">
+              <div className="grid-4 question-filter-grid">
                 <input
                   type="search"
                   className="input"
@@ -142,6 +143,12 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                   <option value="5">5 Marks (Part B)</option>
                   <option value="10">10 Marks (Part C)</option>
                 </select>
+
+              </div>
+
+              <button type="button" className="btn btn-sm btn-secondary mobile-filter-toggle" aria-expanded={advancedFilters} aria-controls="question-extra-filters" onClick={()=>setAdvancedFilters(v=>!v)}>{advancedFilters?'Fewer filters':'More filters'}{(originFilter!=='all'||typeFilter!=='all'||numericOnly||bookmarkedOnly)?' · active':''}</button>
+              <div id="question-extra-filters" className={`stack-sm question-extra-filters${advancedFilters?' filters-open':''}`}>
+              <div className="row-wrap">
                 <select
                   className="select"
                   aria-label="Filter by provenance origin"
@@ -155,9 +162,6 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                   <option value="senior_bank">Senior Revision Bank</option>
                   <option value="generated_practice">Practice (Generated)</option>
                 </select>
-              </div>
-
-              <div className="row-wrap">
                 <select className="select" aria-label="Filter by question type" value={typeFilter} onChange={e => setTypeFilter(e.target.value)} style={{ width: 'auto', maxWidth: '100%' }}>
                   <option value="all">All question types</option><option value="mcq">MCQs</option><option value="descriptive">Descriptive</option><option value="numerical">Numerical</option><option value="code">Code</option><option value="case_study">Case study</option>
                 </select>
@@ -182,10 +186,9 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                     <span>Bookmarked only</span>
                   </label>
                 </div>
-                <span style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
-                  Showing {visible.length} of {filtered.length} matching questions
-                </span>
               </div>
+              </div>
+              <div className="row-between question-filter-status"><span role="status">Showing {visible.length} of {filtered.length} matching questions</span><button type="button" className="btn btn-sm btn-secondary mobile-clear-filters" onClick={()=>{setModFilter('all');setMarksFilter('all');setTypeFilter('all');setOriginFilter('all');setSearch('');setNumericOnly(false);setBookmarkedOnly(false);setPageLimit(25)}}>Reset</button></div>
             </div>
 
             {/* Question List */}
@@ -204,7 +207,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                   const inVault = mistakeSet.has(q.id);
 
                   return (
-                    <div key={q.id} className="card stack-sm">
+                    <article key={q.id} className="card stack-sm question-card">
                       <div className="row-between">
                         <div className="row-wrap" style={{ gap: 6 }}>
                           <span className="badge badge-cobalt">{q.marks}M</span>
@@ -265,13 +268,14 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                         </div>
                       )}
 
-                      <div className="row-wrap">
+                      <div className="row-wrap question-card-actions">
                         <button
                           type="button"
                           className="btn btn-sm btn-primary"
+                          aria-expanded={open}
                           onClick={() => setOpenIds((p) => ({ ...p, [q.id]: !p[q.id] }))}
                         >
-                          {open ? 'Hide model answer' : 'View model answer & rubric'}
+                          {open ? 'Hide answer' : 'Reveal answer'}
                         </button>
                         <button
                           type="button"
@@ -336,7 +340,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                           </div>
                         </div>
                       )}
-                    </div>
+                    </article>
                   );
                 })}
               </div>

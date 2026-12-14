@@ -145,6 +145,7 @@ export default function SpillPanel({
     }
   }, [clientSubmissionId, category, message, isAnonymous, contactInfo, projectBrief, deliveredRecord]);
 
+  useEffect(()=>{const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prev}},[]);
   // Escape key closes panel cleanly
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

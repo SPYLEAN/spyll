@@ -117,6 +117,7 @@ export default function ModuleReaderPage({
         const activeTopic =
           mod.topics.find((t) => t.id === selectedTopicId) ?? mod.topics[0]!;
 
+        const topicIndex = mod.topics.findIndex(t=>t.id===activeTopic.id);
         const modImportantQuestions = pack.questions
           .filter((q) => q.moduleNumber === mod.number)
           .sort((a, b) => (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0) || b.frequency - a.frequency);
@@ -126,10 +127,10 @@ export default function ModuleReaderPage({
         const noteValue = progress.topicNotes[activeTopic.id] ?? '';
 
         return (
-          <div className="stack-md">
+          <div className="stack-md mobile-reader">
             {/* Top Module Switcher Bar */}
-            <div className="row-between">
-              <div className="row-wrap">
+            <div className="row-between reader-module-bar">
+              <div className="row-wrap reader-module-tabs">
                 <Link to={`/subject/${pack.subject.id}`} className="badge badge-outline">
                   ← {pack.subject.shortCode}
                 </Link>
@@ -137,6 +138,7 @@ export default function ModuleReaderPage({
                   <button
                     key={m.id}
                     type="button"
+                    aria-pressed={m.number===mod.number}
                     className={`btn btn-sm ${m.number === mod.number ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => {
                       setSelectedTopicId(null);
@@ -149,15 +151,16 @@ export default function ModuleReaderPage({
               </div>
               <button
                 type="button"
-                className="btn btn-sm btn-secondary"
+                className="btn btn-sm btn-secondary reader-outline-toggle"
                 onClick={() => setShowOutline((v) => !v)}
               >
                 {showOutline ? 'Hide topics' : 'Show topics'}
               </button>
             </div>
 
+            <div className="mobile-reader-heading"><strong>{pack.subject.shortCode} · Module {mod.number}</strong><span>{mod.title}</span></div>
             {/* Study Depth Tabs */}
-            <div className="tabs" role="tablist" aria-label="Study preparation depth">
+            <div className="tabs reader-depth-tabs" role="tablist" aria-label="Study preparation depth">
               {DEPTHS.map((d) => (
                 <button
                   key={d.id}
@@ -172,12 +175,14 @@ export default function ModuleReaderPage({
               ))}
             </div>
 
+            <div className="reader-depth-picker"><label className="label" htmlFor="mobile-study-depth">Study style</label><select id="mobile-study-depth" className="select" value={depth} onChange={e=>selectDepth(e.target.value as StudyDepth,activeTopic.id)}>{DEPTHS.map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</select></div>
             {(depth === 'zero' || depth === 'full' || depth === 'quick') && (
-              <div className="card card-compact">
+              <div className="card card-compact reader-topic-picker">
                 <label className="label" htmlFor="decode-topic">Module {mod.number} · Choose a topic</label>
                 <select id="decode-topic" className="select" value={activeTopic.id} onChange={(e) => { setSelectedTopicId(e.target.value); selectDepth(depth, e.target.value); }}>
                   {mod.topics.map((t) => <option key={t.id} value={t.id}>{t.order}. {t.title}</option>)}
                 </select>
+                <div className="mobile-topic-position"><span>Topic {topicIndex+1} of {mod.topics.length}</span><progress aria-label="Position in module" value={topicIndex+1} max={mod.topics.length}/></div>
               </div>
             )}
 
@@ -433,7 +438,7 @@ export default function ModuleReaderPage({
                             textAlign: 'left',
                             width: '100%',
                           }}
-                          onClick={() => setSelectedTopicId(t.id)}
+                          onClick={() => selectDepth(depth,t.id)}
                         >
                           <span style={{ fontSize: '0.78rem', opacity: 0.7 }}>{idx + 1}.</span>
                           <span style={{ flex: 1, fontSize: '0.86rem' }}>{t.title}</span>
@@ -444,7 +449,7 @@ export default function ModuleReaderPage({
                   </aside>
                 )}
 
-                <article className="card stack-md">
+                <article className="card stack-md reader-article">
                   <div className="row-between">
                     <div className="row-wrap" style={{ gap: 6 }}>
                       <span className="badge badge-cobalt">
@@ -673,14 +678,14 @@ export default function ModuleReaderPage({
                   </div>
 
                   {/* Previous / Next Topic Footer */}
-                  <div className="row-between" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+                  <div className="row-between reader-topic-footer" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
                     <button
                       type="button"
                       className="btn btn-secondary btn-sm"
-                      disabled={activeTopic.order <= 1}
+                      disabled={topicIndex <= 0}
                       onClick={() => {
-                        const prev = mod.topics[activeTopic.order - 2];
-                        if (prev) setSelectedTopicId(prev.id);
+                        const prev = mod.topics[topicIndex - 1];
+                        if (prev) selectDepth(depth,prev.id);
                       }}
                     >
                       ← Previous topic
@@ -688,10 +693,10 @@ export default function ModuleReaderPage({
                     <button
                       type="button"
                       className="btn btn-primary btn-sm"
-                      disabled={activeTopic.order >= mod.topics.length}
+                      disabled={topicIndex >= mod.topics.length-1}
                       onClick={() => {
-                        const next = mod.topics[activeTopic.order];
-                        if (next) setSelectedTopicId(next.id);
+                        const next = mod.topics[topicIndex + 1];
+                        if (next) selectDepth(depth,next.id);
                       }}
                     >
                       Next topic →
