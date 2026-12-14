@@ -283,3 +283,20 @@ export async function removeSubjectFromOfflineStorage(subjectId: string): Promis
   delete progress.deferredPackUpdates[subjectId];
   await saveProgress(progress);
 }
+
+// Online ASK reads published packs without changing a student's offline installs or progress.
+// Reject corrupted, mismatched or unverifiable content before retrieval.
+export async function fetchPublishedAskPack(entry: ManifestSubjectEntry, signal?: AbortSignal): Promise<SubjectPack> {
+  const res = await fetch(entry.url,{signal,cache:'no-cache'});
+  if(!res.ok) throw new Error('Published pack unavailable: '+entry.code);
+  const bytes=await res.arrayBuffer();
+  const digest=await sha256Hex(bytes);
+  if(!digest||!entry.sha256||digest!==entry.sha256) throw new Error('Published pack integrity check failed: '+entry.code);
+  const raw:unknown=JSON.parse(new TextDecoder('utf-8').decode(bytes));
+  const migrated=migrateSubjectPack(raw);
+  const check=validateSubjectPack(migrated);
+  if(!check.valid) throw new Error('Published pack schema invalid: '+entry.code);
+  const pack=sanitizeSubjectPack(migrated as SubjectPack);
+  if(pack.subject.id!==entry.id||pack.packVersion!==entry.packVersion) throw new Error('Published pack identity mismatch: '+entry.code);
+  return pack;
+}
