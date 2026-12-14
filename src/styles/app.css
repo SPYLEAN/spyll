@@ -1730,3 +1730,43 @@ table.spyll-table th {
 
 /* Stress mode keeps only essential study navigation, including on phones. */
 @media(max-width:1023px){.is-stress-mode .app-mobile-nav{grid-template-columns:repeat(4,minmax(0,1fr));box-shadow:none}.is-stress-mode .mobile-menu-panel .sidebar-link{min-height:48px}.is-stress-mode .app-mobile-header{border-bottom-color:var(--border)}}
+
+/* Campus Culture: illustrated student-zine campaign, restrained study surfaces. */
+.launch-copy h1{font-size:clamp(3rem,6vw,5.6rem);letter-spacing:-.075em}
+.launch-hero-doodles{position:absolute;inset:12% 5%;width:90%;height:76%;color:#d6e9ff;z-index:0;pointer-events:none}
+.launch-art-note{position:absolute;left:9%;bottom:16%;font:italic 700 .85rem var(--font-mono);transform:rotate(-7deg);z-index:2;color:#fff}
+.launch-tool{position:relative;overflow:hidden;gap:8px;border-radius:9px;transition:transform .18s ease}
+.move-art{position:relative;isolation:isolate;width:100%;height:118px;display:grid;place-items:center;color:#0b0f2a}
+.move-art img{position:relative;z-index:1;width:min(100%,180px);height:100%;object-fit:contain;transition:transform .2s ease}
+.move-art svg{position:absolute;inset:0;width:100%;height:100%;opacity:.62;z-index:0}
+.launch-tool:hover .move-art img{transform:translateY(-3px) rotate(-2deg)}
+.campus-edition{max-width:1120px;margin:28px auto 36px;border-top:1px solid var(--border);padding-top:28px}
+.campus-edition-heading h2{font-size:clamp(2rem,4vw,3.4rem);line-height:1;letter-spacing:-.065em;margin:8px 0}
+.campus-edition-heading p{color:var(--muted);margin:0 0 18px}
+.campus-edition-ticket{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,30%);border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--surface)}
+.campus-ticket-main{padding:clamp(18px,3vw,32px);min-width:0}
+.campus-live{font:800 .72rem var(--font-mono);color:#156c4b;background:#b8f6d3;padding:5px 8px;border-radius:3px;display:inline-block}
+.campus-ticket-main h3{font-size:clamp(1.6rem,3.5vw,2.6rem);letter-spacing:-.055em;line-height:1.1;margin:12px 0 4px}
+.campus-ticket-main p{margin:0;color:var(--muted)}
+.campus-subject-list{margin:18px 0;border-top:1px solid var(--border)}
+.campus-subject-list a{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--border);min-height:44px}
+.campus-subject-list a>span:first-child{font:800 .8rem var(--font-mono);color:var(--accent-strong)}
+.campus-ticket-art{background:#ffa3e8;color:#0b0f2a;border-left:1px dashed #0b0f2a;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:24px 12px;gap:10px}
+.campus-ticket-art span{font:800 .7rem var(--font-mono);letter-spacing:.12em}
+.campus-ticket-art img{width:100%;height:auto;max-width:220px}
+.campus-ticket-art strong{font-size:clamp(1.5rem,3vw,2.8rem);letter-spacing:-.07em;line-height:.95}
+.campus-coming{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;padding:16px 0;color:var(--muted);font-size:.85rem}
+.campus-mobile-ticket{display:grid;gap:5px;text-align:center;width:100%;padding:12px;border-top:1px dashed var(--border);border-bottom:1px dashed var(--border)}
+.campus-mobile-ticket .launch-kicker{justify-content:center}
+.campus-mobile-ticket>strong{font-size:1.2rem;letter-spacing:-.035em}
+.campus-mobile-ticket>span,.campus-mobile-ticket>small{font-size:.8rem;color:var(--muted)}
+.campus-mobile-subjects{display:flex;justify-content:center;flex-wrap:wrap;gap:5px}
+.campus-mobile-subjects span{font:750 .7rem var(--font-mono);padding:4px 7px;background:var(--soft);color:var(--accent-strong);border-radius:4px}
+.study-moment{display:flex;align-items:center;gap:9px;font-weight:700;font-size:.83rem;line-height:1.35;color:var(--accent-strong);min-width:0;padding:5px 0;margin:6px 0 10px}
+.study-moment img{flex:0 0 54px;width:54px;height:36px;object-fit:contain}
+.study-moment-win{color:var(--text)}
+@media(max-width:1160px){.campus-edition{margin-left:20px;margin-right:20px}}
+@media(max-width:767px){.launch-copy h1{font-size:clamp(2.65rem,11vw,4.15rem)}.launch-art-note{font-size:.65rem}.move-art{height:74px}.move-art img{width:116px}.launch-tool{min-height:0;padding:10px;gap:5px}.launch-tools-grid{gap:8px}.launch-tools{padding-top:24px;padding-bottom:24px}.launch-tool h3{font-size:1.02rem}.launch-tool p{font-size:.75rem}.launch-finale-mascot{width:90px;height:75px}.launch-mobile-finale{gap:10px}.study-moment{font-size:.8rem}.study-moment img{width:44px;flex-basis:44px;height:30px}}
+[data-mode="stress"] .study-moment,[data-mode="reading"] .study-moment{display:none}
+@media(prefers-reduced-motion:reduce){.launch-tool,.move-art img{transition:none!important;transform:none!important}}
+[data-reduced-motion="true"] .launch-tool,[data-reduced-motion="true"] .move-art img{transition:none!important;transform:none!important}
