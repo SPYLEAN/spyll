@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /** Offline-first, source-labeled objective practice using the existing pinned exam engine. */
 import { useState } from 'react';
 import { PackGate } from '../components/PackGate';
@@ -47,7 +48,7 @@ function QuizSetup({pack}: {pack: SubjectPack}) {
   }
   return <div className="stack-lg">
     <div className="page-header"><div><Link to={`/subject/${pack.subject.id}`} className="badge badge-outline">← {pack.subject.shortCode}</Link><h1 className="page-title">MCQ Quick Practice</h1><p className="page-subtitle">{pack.subject.name} · {bank.length} objective practice questions · Works offline after download.</p></div><Link to={`/subject/${pack.subject.id}/bank?type=mcq`} className="btn btn-secondary btn-sm">Question bank</Link></div>
-    <div className="notice-box info">Supplementary syllabus-based revision. These are not official university questions or predicted examination questions.</div>
+    <StudyMoment kind="learn" text="Brain warm-up. Take it one question at a time."/><div className="notice-box info">Supplementary syllabus-based revision. These are not official university questions or predicted examination questions.</div>
     {active&&<div className="notice-box warning row-between"><span>Resume or finish your existing session before starting another for this subject.</span><Link to={`/exam/${active.id}`} className="btn btn-sm btn-primary">Resume session</Link></div>}
     <div className="grid-2">
       <button type="button" aria-pressed={mode==='learn'} className={`card stack-sm ${mode==='learn'?'card-tint-pink':''}`} style={{textAlign:'left'}} onClick={()=>setMode('learn')}><span className="badge badge-pink">Recommended</span><strong>Learn as You Go</strong><span>Choose once, see why immediately, then move on.</span></button>

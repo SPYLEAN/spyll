@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 9: Examination Results & Transparent Self-Assessment
  * - Auto-graded objective scores & self-assessed descriptive marks kept strictly separate
@@ -96,7 +97,7 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
               {attempt.phase === 'completed' ? 'Finalized' : 'Self-Assessment In Progress'}
             </span>
           </div>
-          <h1 className="page-title">{attempt.title} — Results</h1>
+          <h1 className="page-title">{attempt.title} — Results</h1><StudyMoment kind="win" text="Practice finished. Every answer is a chance to learn."/>
           <p className="page-subtitle">
             Objective items are graded automatically. Descriptive answers require transparent self-assessment against the model answer and rubric.
           </p>

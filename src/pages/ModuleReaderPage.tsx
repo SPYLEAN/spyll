@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 5: Module & Topic Reader — DECODE Engine
  * Supports 6 preparation depths:
@@ -538,7 +539,7 @@ export default function ModuleReaderPage({
                     </div>
                   </div>
 
-                  <h1 className="page-title">{activeTopic.title}</h1>
+                  <h1 className="page-title">{activeTopic.title}</h1><StudyMoment kind={isStudied?'win':'learn'} text={isStudied?'One concept down. Keep going.':'One concept at a time.'}/>
 
                   <div className="reading-prose stack-md">
                     {depth === 'zero' && (
