@@ -7,7 +7,7 @@
  */
 import { useState } from 'react';
 import { useApp } from '../context/AppContext';
-import type { ReadingFontSize } from '../lib/db';
+import type { AskAnswerFormat, ReadingFontSize, StudyMode } from '../lib/db';
 import { ModeSwitcher } from '../components/ModeSwitcher';
 import { StreamSelector } from '../components/StreamSelector';
 import { Icon } from '../components/Icon';
@@ -120,6 +120,47 @@ export default function SettingsPage() {
               <option value="normal">Normal (1.6×)</option>
               <option value="relaxed">Relaxed (1.85×)</option>
               <option value="spacious">Spacious (2.05×)</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid-2">
+          <div>
+            <label className="label" htmlFor="study-mode-sel">ASK Study Mode (distinct from visual theme)</label>
+            <select
+              id="study-mode-sel"
+              className="select"
+              value={settings.studyMode}
+              onChange={(e) => updateSettings({ studyMode: e.target.value as StudyMode })}
+            >
+              <option value="standard">Standard (uses saved answer preference)</option>
+              <option value="focus">Focus Mode (concise, minimal clutter)</option>
+              <option value="simple">Simple Mode (beginner-friendly explanations)</option>
+              <option value="exam_prep">Exam Prep Mode (mark-specific model answers)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="label" htmlFor="ask-pref-sel">Preferred ASK Answer Format</label>
+            <select
+              id="ask-pref-sel"
+              className="select"
+              value={settings.askPreferredFormat ?? ''}
+              onChange={(e) =>
+                updateSettings({
+                  askPreferredFormat: (e.target.value || null) as AskAnswerFormat | null,
+                })
+              }
+            >
+              <option value="">Ask me each time (unset)</option>
+              <option value="instant">Instant (1–2 sentences)</option>
+              <option value="short">Short (definition + key points)</option>
+              <option value="simple">Simple (beginner-friendly)</option>
+              <option value="detailed">Detailed (full explanation)</option>
+              <option value="exam_ready">Exam Ready (university structure)</option>
+              <option value="headers_only">Headers Only (memory triggers)</option>
+              <option value="step_by_step">Step by Step (worked sequence)</option>
+              <option value="compare">Compare (tables & differences)</option>
             </select>
           </div>
         </div>

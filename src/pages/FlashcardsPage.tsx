@@ -11,7 +11,7 @@ import type { FlashcardKind } from '../schema/contentPack';
 import { Icon } from '../components/Icon';
 
 export default function FlashcardsPage() {
-  const { activePacks, flashcardProgress, upsertFlashcardProgress } = useApp();
+  const { activePacks, progress, flashcardProgress, upsertFlashcardProgress } = useApp();
   const { params } = useRouter();
 
   const packList = useMemo(() => Object.values(activePacks), [activePacks]);
@@ -28,11 +28,13 @@ export default function FlashcardsPage() {
 
   const deck = useMemo(() => {
     if (!pack) return null;
-    return buildRecallQueue(pack.flashcards, flashcardProgress, {
+    const userCards = progress.customFlashcards?.[pack.subject.id] ?? [];
+    const combined = [...userCards, ...pack.flashcards];
+    return buildRecallQueue(combined, flashcardProgress, {
       moduleNumber: modFilter,
       kind: kindFilter,
     });
-  }, [pack, flashcardProgress, modFilter, kindFilter]);
+  }, [pack, progress.customFlashcards, flashcardProgress, modFilter, kindFilter]);
 
   const card = deck?.queue[index] ?? deck?.queue[0];
 

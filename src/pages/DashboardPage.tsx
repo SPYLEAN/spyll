@@ -224,6 +224,10 @@ export default function DashboardPage() {
                 <span>1-Hour Clutch</span>
               </Link>
             )}
+            <Link to={nextExam ? `/ask?subject=${nextExam.id}` : '/ask'} className="btn btn-secondary">
+              <Icon name="search" size={16} />
+              <span>Ask Syllabus</span>
+            </Link>
           </div>
         </div>
         <img

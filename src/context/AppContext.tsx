@@ -4,7 +4,7 @@
  * when switching between Light, Dark, Reading, and Stress modes.
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import type { ContentManifest, ElectiveChoice, SubjectPack } from '../schema/contentPack';
+import type { ContentManifest, ElectiveChoice, FlashcardItem, SubjectPack } from '../schema/contentPack';
 import {
   clearAllStudentData,
   DEFAULT_SETTINGS,
@@ -81,6 +81,8 @@ interface AppContextValue {
   toggleTopicBookmark: (topicId: string) => void;
   toggleQuestionBookmark: (questionId: string) => void;
   toggleQuestionMastered: (questionId: string) => void;
+  toggleAskBookmark: (askEntryId: string) => void;
+  addCustomFlashcard: (subjectId: string, card: FlashcardItem) => void;
   saveTopicNote: (topicId: string, note: string) => void;
   upsertAttempt: (attempt: ExamAttempt) => Promise<void>;
   upsertMistakes: (records: MistakeRecord[]) => Promise<void>;
@@ -416,6 +418,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateProgress]
   );
 
+  const toggleAskBookmark = useCallback(
+    (askEntryId: string) =>
+      mutateProgress((prev) => {
+        const next = { ...(prev.bookmarkedAskIds ?? {}) };
+        if (next[askEntryId]) delete next[askEntryId];
+        else next[askEntryId] = new Date().toISOString();
+        return { ...prev, bookmarkedAskIds: next };
+      }),
+    [mutateProgress]
+  );
+
+  const addCustomFlashcard = useCallback(
+    (subjectId: string, card: FlashcardItem) =>
+      mutateProgress((prev) => {
+        const existing = prev.customFlashcards?.[subjectId] ?? [];
+        if (existing.some((c) => c.id === card.id || c.front === card.front)) return prev;
+        return {
+          ...prev,
+          customFlashcards: {
+            ...(prev.customFlashcards ?? {}),
+            [subjectId]: [card, ...existing],
+          },
+        };
+      }),
+    [mutateProgress]
+  );
+
   const saveTopicNote = useCallback(
     (topicId: string, note: string) =>
       mutateProgress((prev) => {
@@ -522,6 +551,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toggleTopicBookmark,
     toggleQuestionBookmark,
     toggleQuestionMastered,
+    toggleAskBookmark,
+    addCustomFlashcard,
     saveTopicNote,
     upsertAttempt,
     upsertMistakes,

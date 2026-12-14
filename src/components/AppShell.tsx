@@ -32,6 +32,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const primaryNav: NavItem[] = [
     { to: '/dashboard', label: 'Dashboard', icon: 'home', essential: true },
+    { to: '/ask', label: 'Ask Syllabus', icon: 'search', essential: true },
     { to: '/subjects', label: 'Subjects', icon: 'library', essential: true },
     { to: '/clutch', label: 'Clutch Planner', icon: 'bolt', essential: true },
     { to: '/loop', label: 'Mistake Loop', icon: 'loop', badgeCount: unresolvedMistakes, essential: true },

@@ -1,0 +1,871 @@
+/**
+ * SPYLL — ASK Core Workspace Component (used by both /ask page & contextual AskDrawer)
+ * Instant deterministic academic retrieval & 8-format adaptive presentation.
+ * Zero external AI, zero fake typing indicators, strict source grounding.
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { Link, useRouter } from '../lib/router';
+import {
+  ASK_FORMAT_OPTIONS,
+  resolveAskFollowUp,
+  resolveEffectiveAnswerFormat,
+  runAskQuery,
+  type AskContext,
+  type AskFormattedAnswer,
+  type AskQueryResponse,
+  type AskSearchScope,
+  type AskSessionState,
+} from '../engines/askEngine';
+import type { AskAnswerFormat, StudyMode } from '../lib/db';
+import { triggerSpillPrefill } from '../lib/askSpillBridge';
+import { Icon } from './Icon';
+
+const STUDY_MODES: Array<{ id: StudyMode; label: string; desc: string }> = [
+  { id: 'standard', label: 'Standard', desc: 'Uses your saved format' },
+  { id: 'focus', label: 'Focus', desc: 'Concise, minimal clutter' },
+  { id: 'simple', label: 'Simple', desc: 'Beginner-friendly terms' },
+  { id: 'exam_prep', label: 'Exam Prep', desc: 'Mark-oriented model answers' },
+];
+
+export function AskWorkspace({
+  initialQuery = '',
+  initialContext,
+  compact = false,
+  onNavigateAway,
+}: {
+  initialQuery?: string;
+  initialContext?: AskContext;
+  compact?: boolean;
+  onNavigateAway?: () => void;
+}) {
+  const {
+    settings,
+    updateSettings,
+    activePacks,
+    manifest,
+    attempts,
+    progress,
+    isOnline,
+    downloadSubject,
+    toggleAskBookmark,
+    addCustomFlashcard,
+  } = useApp();
+  const { navigate } = useRouter();
+
+  const [query, setQuery] = useState(initialQuery);
+  const [submittedQuery, setSubmittedQuery] = useState(initialQuery);
+  const [context, setContext] = useState<AskContext>(initialContext ?? {});
+  const [scope, setScope] = useState<AskSearchScope>(
+    initialContext?.topicId
+      ? 'subject'
+      : initialContext?.subjectId
+      ? 'subject'
+      : 'downloaded'
+  );
+  const [explicitFormat, setExplicitFormat] = useState<AskAnswerFormat | null>(null);
+  const [rememberChoice, setRememberChoice] = useState(true);
+  const [pendingQueryForFormat, setPendingQueryForFormat] = useState<string | null>(null);
+  const [response, setResponse] = useState<AskQueryResponse | null>(null);
+  const [session, setSession] = useState<AskSessionState>({
+    previousQuery: '',
+    currentAnswer: null,
+    context: initialContext ?? {},
+  });
+  const [followUpInput, setFollowUpInput] = useState('');
+  const [followUpNote, setFollowUpNote] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [flashcardSavedId, setFlashcardSavedId] = useState<string | null>(null);
+  const [stressExpanded, setStressExpanded] = useState(false);
+
+  const packs = useMemo(() => Object.values(activePacks), [activePacks]);
+  const isStress = settings.mode === 'stress';
+  const isFocus = settings.studyMode === 'focus';
+
+  // Closed-book timed mock exam lock (Section 3)
+  const activeClosedBookExam = attempts.find((a) => a.phase === 'in_progress' && a.timed);
+
+  const effective = resolveEffectiveAnswerFormat({
+    explicitFormat,
+    studyMode: settings.studyMode,
+    displayMode: settings.mode,
+    savedPreference: settings.askPreferredFormat,
+  });
+
+  // Sync context when prop changes
+  useEffect(() => {
+    if (initialContext) {
+      setContext(initialContext);
+      if (initialContext.subjectId) setScope('subject');
+    }
+  }, [initialContext?.subjectId, initialContext?.moduleNumber, initialContext?.topicId]);
+
+  const executeRetrieval = (
+    qText: string,
+    targetFormat: AskAnswerFormat,
+    overrideScope?: AskSearchScope,
+    overrideCtx?: AskContext
+  ) => {
+    const useScope = overrideScope ?? scope;
+    const useCtx = overrideCtx ?? context;
+    const res = runAskQuery({
+      query: qText,
+      packs,
+      scope: useScope,
+      context: useCtx,
+      format: targetFormat,
+    });
+    setSubmittedQuery(qText);
+    setResponse(res);
+    setFollowUpNote(null);
+    setStressExpanded(false);
+    setSession({
+      previousQuery: qText,
+      currentAnswer: res.answer ?? null,
+      context: useCtx,
+    });
+  };
+
+  // Run initial query automatically if provided and format is already resolved
+  useEffect(() => {
+    if (initialQuery && initialQuery.trim().length >= 2 && packs.length > 0 && !activeClosedBookExam) {
+      setQuery(initialQuery);
+      if (effective.format) {
+        executeRetrieval(initialQuery, effective.format);
+      } else {
+        setPendingQueryForFormat(initialQuery);
+      }
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialQuery, packs.length]);
+
+  // Re-format active answer immediately whenever format/mode changes without re-entering query!
+  useEffect(() => {
+    if (submittedQuery && effective.format && response && response.status !== 'no_match') {
+      const res = runAskQuery({
+        query: submittedQuery,
+        packs,
+        scope,
+        context,
+        format: effective.format,
+      });
+      setResponse(res);
+      setSession((prev) => ({ ...prev, currentAnswer: res.answer ?? null }));
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [explicitFormat, settings.studyMode, settings.mode, scope, context.subjectId]);
+
+  if (activeClosedBookExam) {
+    return (
+      <div className="card card-tint-pink stack-md">
+        <div className="row">
+          <Icon name="graduation" size={22} />
+          <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 850 }}>
+            ASK is paused during timed closed-book mock examinations
+          </h2>
+        </div>
+        <p style={{ margin: 0, color: 'var(--muted)' }}>
+          You have an active timed examination (<strong>{activeClosedBookExam.title}</strong>).
+          Complete or submit your timed attempt first to preserve exam-like recall conditions.
+          ASK remains available during untimed learning practice sessions.
+        </p>
+        <div>
+          <Link
+            to={`/exam/${activeClosedBookExam.id}`}
+            className="btn btn-primary btn-sm"
+            onClick={onNavigateAway}
+          >
+            Return to Active Exam →
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  const handleSubmitQuestion = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = query.trim();
+    if (trimmed.length < 2) return;
+
+    if (!effective.format) {
+      setPendingQueryForFormat(trimmed);
+      setResponse(null);
+      return;
+    }
+    setPendingQueryForFormat(null);
+    executeRetrieval(trimmed, effective.format);
+  };
+
+  const handlePickInitialFormat = (fmt: AskAnswerFormat) => {
+    setExplicitFormat(fmt);
+    if (rememberChoice) {
+      updateSettings({ askPreferredFormat: fmt });
+    }
+    const qToRun = pendingQueryForFormat || query.trim();
+    setPendingQueryForFormat(null);
+    if (qToRun.length >= 2) {
+      executeRetrieval(qToRun, fmt);
+    }
+  };
+
+  const handleFollowUp = (text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const fmt = effective.format ?? 'short';
+    const resolved = resolveAskFollowUp({
+      followUp: trimmed,
+      session,
+      packs,
+      currentFormat: fmt,
+    });
+    if (resolved.handled && resolved.response) {
+      if (resolved.formatOverride) setExplicitFormat(resolved.formatOverride);
+      setResponse(resolved.response);
+      setFollowUpNote(resolved.note ?? null);
+      if (resolved.response.answer) {
+        setSession((prev) => ({ ...prev, currentAnswer: resolved.response!.answer! }));
+      }
+    } else {
+      setQuery(trimmed);
+      executeRetrieval(trimmed, fmt);
+    }
+    setFollowUpInput('');
+  };
+
+  const handleCopyAnswer = async (ans: AskFormattedAnswer) => {
+    const text = [
+      ans.canonicalTitle,
+      ans.primaryText,
+      ans.bullets.length > 0 ? ans.bullets.map((b) => `• ${b}`).join('\n') : '',
+      ans.formula ? `Formula: ${ans.formula}` : '',
+      ans.example ? `Example: ${ans.example}` : '',
+      `Source: ${ans.source.subjectCode} (${ans.source.subjectName}) · ${ans.source.resourceLabel} v${ans.source.contentVersion}`,
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(ans.entryId);
+      setTimeout(() => setCopiedId(null), 1800);
+    } catch {
+      // Fallback silent
+    }
+  };
+
+  const handleTurnIntoFlashcard = (ans: AskFormattedAnswer) => {
+    const cardId = `ASK-FC-${ans.entryId.replace(/[^a-zA-Z0-9-]/g, '_')}`;
+    addCustomFlashcard(ans.source.subjectId, {
+      id: cardId,
+      moduleId: `${ans.source.subjectId}-m${ans.source.moduleNumber ?? 1}`,
+      moduleNumber: ans.source.moduleNumber ?? 1,
+      topicId: ans.source.topicId ?? `${ans.source.subjectId}-m1-t1`,
+      kind: ans.formula ? 'formula' : 'qa',
+      front: ans.canonicalTitle,
+      back:
+        ans.bullets.length > 0
+          ? `${ans.primaryText}\n\n${ans.bullets.map((b) => `• ${b}`).join('\n')}`
+          : ans.primaryText,
+      hint: ans.headers.slice(0, 3).join(' · ') || ans.source.subjectCode,
+      sourceQuestionId: ans.source.questionId,
+    });
+    setFlashcardSavedId(ans.entryId);
+  };
+
+  const handleSpillQuestion = (questionText: string, cat: 'missing_material' | 'incorrect_answer', ans?: AskFormattedAnswer) => {
+    const pack = ans
+      ? activePacks[ans.source.subjectId]
+      : context.subjectId
+      ? activePacks[context.subjectId]
+      : undefined;
+    triggerSpillPrefill({
+      category: cat,
+      message:
+        cat === 'incorrect_answer' && ans
+          ? `Incorrect / unclear explanation in ASK for "${ans.canonicalTitle}" (${ans.source.subjectCode}): `
+          : `ASK could not find an answer for: "${questionText}" (Requested format: ${effective.format ?? 'unspecified'})`,
+      subjectId: ans?.source.subjectId ?? context.subjectId,
+      moduleNumber: ans?.source.moduleNumber ?? context.moduleNumber,
+      topicId: ans?.source.topicId ?? context.topicId,
+      questionId: ans?.source.questionId ?? context.questionId,
+      requestedFormat: effective.format ?? undefined,
+      contentVersion: pack?.packVersion,
+    });
+  };
+
+  const undownloadedSubjects = (manifest?.subjects ?? []).filter((s) => !activePacks[s.id]);
+  const currentAns = response?.answer;
+  const isBookmarked = currentAns ? Boolean(progress.bookmarkedAskIds?.[currentAns.entryId]) : false;
+
+  return (
+    <div className="stack-md">
+      {!compact && (
+        <div className="page-header" style={{ marginBottom: 4 }}>
+          <div>
+            <span className="badge badge-cobalt" style={{ marginBottom: 6 }}>
+              <Icon name="search" size={13} /> spyll. ASK · Offline Knowledge Engine
+            </span>
+            <h1 className="page-title">Ask anything from your syllabus.</h1>
+            <p className="page-subtitle">
+              Your questions. Your answers. Your way. Instant verified retrieval — zero external AI needed.
+            </p>
+          </div>
+          {!isStress && (
+            <div className="row-wrap" role="group" aria-label="Study mode">
+              {STUDY_MODES.map((sm) => (
+                <button
+                  key={sm.id}
+                  type="button"
+                  className={`btn btn-sm ${settings.studyMode === sm.id ? 'btn-primary' : 'btn-secondary'}`}
+                  aria-pressed={settings.studyMode === sm.id}
+                  title={sm.desc}
+                  onClick={() => updateSettings({ studyMode: sm.id })}
+                >
+                  {sm.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Search Form */}
+      <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
+        <div className="row" style={{ gap: 8 }}>
+          <input
+            type="search"
+            className="input"
+            style={{ flex: 1 }}
+            aria-label="Ask an academic question from your syllabus"
+            placeholder="Ask in plain words (e.g. What is NOIR?, Cronbach alpha formula, Express middleware, CAP theorem)..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <button type="submit" className="btn btn-primary">
+            <Icon name="search" size={16} />
+            <span>Ask</span>
+          </button>
+        </div>
+
+        {/* Scope & Context Controls */}
+        <div className="row-between" style={{ fontSize: '0.82rem' }}>
+          <div className="row-wrap" style={{ gap: 6 }}>
+            <select
+              className="select"
+              style={{ width: 'auto', minHeight: 34, padding: '4px 10px', fontSize: '0.82rem' }}
+              aria-label="Search scope"
+              value={scope}
+              onChange={(e) => setScope(e.target.value as AskSearchScope)}
+            >
+              {context.topicId && <option value="topic">Current Topic</option>}
+              {context.moduleNumber && <option value="module">Current Module (M{context.moduleNumber})</option>}
+              {context.subjectId && <option value="subject">Current Subject</option>}
+              <option value="downloaded">All Downloaded Subjects ({packs.length})</option>
+              <option value="all_published">All Published Subjects</option>
+            </select>
+
+            <select
+              className="select"
+              style={{ width: 'auto', minHeight: 34, padding: '4px 10px', fontSize: '0.82rem' }}
+              aria-label="Subject context"
+              value={context.subjectId ?? ''}
+              onChange={(e) => {
+                const sid = e.target.value || undefined;
+                setContext((prev) => ({ ...prev, subjectId: sid, moduleNumber: undefined, topicId: undefined }));
+                setScope(sid ? 'subject' : 'downloaded');
+              }}
+            >
+              <option value="">Auto / All Downloaded</option>
+              {packs.map((p) => (
+                <option key={p.subject.id} value={p.subject.id}>
+                  {p.subject.code} · {p.subject.shortCode}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <span style={{ color: 'var(--muted)' }}>
+            {effective.format
+              ? `Format: ${ASK_FORMAT_OPTIONS.find((f) => f.id === effective.format)?.label} (${effective.source.replace('_', ' ')})`
+              : 'Format: Choose below'}
+          </span>
+        </div>
+
+        {scope === 'all_published' && undownloadedSubjects.length > 0 && (
+          <div className="notice-box info" style={{ padding: '8px 12px', fontSize: '0.82rem' }}>
+            <div className="row-between" style={{ width: '100%' }}>
+              <span>
+                {!isOnline
+                  ? `Offline: searching ${packs.length} downloaded subject(s) only. ${undownloadedSubjects.length} subject(s) not downloaded.`
+                  : `${undownloadedSubjects.length} published subject(s) not yet downloaded locally (${undownloadedSubjects.map((s) => s.shortCode).join(', ')}).`}
+              </span>
+              {isOnline && undownloadedSubjects[0] && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-secondary"
+                  onClick={() => downloadSubject(undownloadedSubjects[0]!.id).catch(() => {})}
+                >
+                  Download {undownloadedSubjects[0]!.shortCode}
+                </button>
+              )}
+            </div>
+          </div>
+        )}
+      </form>
+
+      {/* Answer Preference Prompt ("How would you like your answer?") */}
+      {(pendingQueryForFormat || (!effective.format && !response)) && (
+        <div className="card card-tint-lavender stack-md">
+          <div>
+            <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 850 }}>
+              How would you like your answer?
+            </h2>
+            <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--muted)' }}>
+              Pick your preferred explanation style — you can switch formats anytime after seeing an answer without re-typing.
+            </p>
+          </div>
+
+          <div className="grid-4">
+            {ASK_FORMAT_OPTIONS.map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                className="card card-compact stack-sm"
+                style={{ textAlign: 'left', gap: 4 }}
+                onClick={() => handlePickInitialFormat(opt.id)}
+              >
+                <strong style={{ fontSize: '0.92rem' }}>{opt.label}</strong>
+                <span style={{ fontSize: '0.78rem', color: 'var(--muted)' }}>{opt.shortDesc}</span>
+              </button>
+            ))}
+          </div>
+
+          <label className="row" style={{ fontSize: '0.84rem', cursor: 'pointer' }}>
+            <input
+              type="checkbox"
+              checked={rememberChoice}
+              onChange={(e) => setRememberChoice(e.target.checked)}
+            />
+            <span>Remember my preferred answer format (saves locally)</span>
+          </label>
+        </div>
+      )}
+
+      {/* Format Switcher Bar (Always available once an answer is open!) */}
+      {effective.format && (response?.status === 'answered' || !isStress) && (
+        <div className="row-wrap" role="group" aria-label="Switch answer format">
+          {ASK_FORMAT_OPTIONS.map((opt) => {
+            const active = effective.format === opt.id;
+            return (
+              <button
+                key={opt.id}
+                type="button"
+                className={`spill-cat-chip${active ? ' active' : ''}`}
+                aria-pressed={active}
+                onClick={() => {
+                  setExplicitFormat(opt.id);
+                  updateSettings({ askPreferredFormat: opt.id });
+                }}
+              >
+                {opt.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Ambiguous Cross-Subject Clarification */}
+      {response?.status === 'ambiguous' && response.ambiguousChoices && (
+        <div className="card card-tint-blue stack-md">
+          <h2 style={{ margin: 0, fontSize: '1.1rem', fontWeight: 800 }}>
+            {response.clarifyingQuestion}
+          </h2>
+          <div className="stack-sm">
+            {response.ambiguousChoices.map((ch) => (
+              <button
+                key={ch.subjectId}
+                type="button"
+                className="card card-compact row-between"
+                style={{ textAlign: 'left' }}
+                onClick={() => {
+                  const nextCtx = { ...context, subjectId: ch.subjectId };
+                  setContext(nextCtx);
+                  setScope('subject');
+                  executeRetrieval(response.sanitizedQuery, effective.format ?? 'short', 'subject', nextCtx);
+                }}
+              >
+                <div>
+                  <span className="badge badge-cobalt">{ch.subjectCode}</span>{' '}
+                  <strong>{ch.subjectName}</strong>
+                  <div style={{ fontSize: '0.84rem', color: 'var(--muted)', marginTop: 4 }}>
+                    Closest match: {ch.topTitle}
+                  </div>
+                </div>
+                <Icon name="arrow-right" size={16} />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Honest No-Match State + ASK to SPILL Handoff */}
+      {response?.status === 'no_match' && (
+        <div className="card stack-md">
+          <div className="stack-sm" style={{ gap: 4 }}>
+            <span className="badge badge-yellow" style={{ width: 'fit-content' }}>
+              Not found in downloaded syllabus ({response.retrievalMs} ms)
+            </span>
+            <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 850 }}>
+              {response.noMatchMessage}
+            </h2>
+            <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
+              We couldn&rsquo;t find a reliable grounded answer for &ldquo;{response.sanitizedQuery}&rdquo; in your
+              current scope. We never invent answers when verified material is missing.
+            </p>
+          </div>
+
+          <div className="row-wrap">
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => handleSpillQuestion(response.sanitizedQuery, 'missing_material')}
+            >
+              <span>Spill this question.</span>
+              <Icon name="arrow-right" size={16} />
+            </button>
+            {scope !== 'downloaded' && (
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => {
+                  setScope('downloaded');
+                  executeRetrieval(response.sanitizedQuery, effective.format ?? 'short', 'downloaded', {});
+                }}
+              >
+                Search all downloaded subjects
+              </button>
+            )}
+          </div>
+
+          {response.suggestedTopics.length > 0 && (
+            <div className="stack-sm">
+              <strong style={{ fontSize: '0.88rem' }}>Related verified topics you can explore:</strong>
+              <div className="row-wrap">
+                {response.suggestedTopics.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    className="btn btn-sm btn-secondary"
+                    onClick={() => {
+                      setQuery(t.title);
+                      executeRetrieval(t.title, effective.format ?? 'short', 'subject', { subjectId: t.subjectId });
+                    }}
+                  >
+                    {t.subjectCode} M{t.moduleNumber}: {t.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Grounded Answer Card */}
+      {response?.status === 'answered' && currentAns && (
+        <article className="card stack-md">
+          <div className="row-between">
+            <div className="row-wrap" style={{ gap: 6 }}>
+              <span className="badge badge-cobalt">{currentAns.source.subjectCode}</span>
+              <span className="badge badge-pink">
+                {ASK_FORMAT_OPTIONS.find((f) => f.id === currentAns.deliveredFormat)?.label}
+              </span>
+              <span
+                className={`badge ${
+                  currentAns.source.reliabilityBadge === 'Source-backed'
+                    ? 'badge-mint'
+                    : currentAns.source.reliabilityBadge === 'Generated practice'
+                    ? 'badge-outline'
+                    : 'badge-lavender'
+                }`}
+              >
+                {currentAns.source.reliabilityBadge}
+              </span>
+              <span style={{ fontSize: '0.76rem', color: 'var(--muted)' }}>
+                {currentAns.retrievalMs} ms local
+              </span>
+            </div>
+
+            <button
+              type="button"
+              className={`btn btn-sm ${isBookmarked ? 'btn-soft' : 'btn-secondary'}`}
+              onClick={() => toggleAskBookmark(currentAns.entryId)}
+            >
+              <Icon name="bookmark" size={14} />
+              <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
+            </button>
+          </div>
+
+          <h2 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 850, lineHeight: 1.3 }}>
+            {currentAns.canonicalTitle}
+          </h2>
+
+          {followUpNote && <div className="notice-box info">{followUpNote}</div>}
+          {currentAns.variantNotice && (
+            <div className="notice-box warning" style={{ fontSize: '0.84rem' }}>
+              {currentAns.variantNotice}
+            </div>
+          )}
+          {currentAns.source.caution && (
+            <div className="notice-box warning" style={{ fontSize: '0.84rem' }}>
+              <strong>Academic Caution:</strong> {currentAns.source.caution}
+            </div>
+          )}
+
+          {/* Answer Body */}
+          <div className="reading-prose stack-sm">
+            {currentAns.formula && <code className="code-block">{currentAns.formula}</code>}
+
+            <pre className="answer-block">{currentAns.primaryText}</pre>
+
+            {currentAns.bullets.length > 0 && (!isStress || stressExpanded) && (
+              <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
+                {currentAns.bullets.map((b, i) => (
+                  <li key={i} style={{ marginBottom: 4 }}>
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {isStress && !stressExpanded && (
+              <div>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-secondary"
+                  onClick={() => setStressExpanded(true)}
+                >
+                  Expand explanation
+                </button>
+              </div>
+            )}
+
+            {/* Comparison Table */}
+            {currentAns.comparison && (!isStress || stressExpanded) && (
+              <div className="table-wrap">
+                <table className="spyll-table">
+                  <thead>
+                    <tr>
+                      <th>Aspect</th>
+                      <th>{currentAns.comparison.leftLabel}</th>
+                      <th>{currentAns.comparison.rightLabel}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {currentAns.comparison.rows.map((row, idx) => (
+                      <tr key={idx}>
+                        <td><strong>{row.aspect}</strong></td>
+                        <td>{row.left}</td>
+                        <td>{row.right}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {currentAns.example && (!isStress || stressExpanded) && !isFocus && (
+              <div className="card card-compact card-tint-pink">
+                <strong>Supporting Example / Memory Anchor</strong>
+                <p style={{ margin: '6px 0 0' }}>{currentAns.example}</p>
+              </div>
+            )}
+
+            {currentAns.rubric && currentAns.deliveredFormat === 'exam_ready' && (
+              <div className="card card-compact">
+                <strong style={{ fontSize: '0.86rem' }}>
+                  Exam Structure Guide ({currentAns.source.marks ?? 5}M):
+                </strong>
+                <ul style={{ margin: '6px 0 0', paddingLeft: 18, fontSize: '0.86rem' }}>
+                  {currentAns.rubric.map((r, i) => (
+                    <li key={i}>
+                      {r.criterion} ({r.maxMarks}M)
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {/* Quick Transformation & Study Actions */}
+          <div className="row-wrap" style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}>
+            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setExplicitFormat('instant')}>
+              Make it shorter
+            </button>
+            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setExplicitFormat('simple')}>
+              Explain simply
+            </button>
+            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setExplicitFormat('detailed')}>
+              Explain in detail
+            </button>
+            <button type="button" className="btn btn-sm btn-secondary" onClick={() => setExplicitFormat('headers_only')}>
+              Show answer headers
+            </button>
+            {!isStress && (
+              <>
+                <button type="button" className="btn btn-sm btn-secondary" onClick={() => handleFollowUp('Give me an example')}>
+                  Show worked example
+                </button>
+                <button type="button" className="btn btn-sm btn-secondary" onClick={() => setExplicitFormat('exam_ready')}>
+                  Exam-ready answer
+                </button>
+              </>
+            )}
+            <button type="button" className="btn btn-sm btn-soft" onClick={() => handleCopyAnswer(currentAns)}>
+              {copiedId === currentAns.entryId ? 'Copied!' : 'Copy answer'}
+            </button>
+            <button type="button" className="btn btn-sm btn-mint" onClick={() => handleTurnIntoFlashcard(currentAns)}>
+              {flashcardSavedId === currentAns.entryId ? 'Saved to Flashcards' : 'Turn into a flashcard'}
+            </button>
+            {currentAns.source.moduleNumber && (
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary"
+                onClick={() => {
+                  onNavigateAway?.();
+                  navigate(
+                    `/subject/${currentAns.source.subjectId}/module/${currentAns.source.moduleNumber}${
+                      currentAns.source.topicId ? `?topic=${encodeURIComponent(currentAns.source.topicId)}` : ''
+                    }`
+                  );
+                }}
+              >
+                Open full module
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn btn-sm btn-secondary"
+              onClick={() => {
+                onNavigateAway?.();
+                navigate(`/subject/${currentAns.source.subjectId}/exam/new`);
+              }}
+            >
+              Practice this topic
+            </button>
+            <button
+              type="button"
+              className="btn btn-sm btn-danger"
+              onClick={() => handleSpillQuestion(currentAns.canonicalTitle, 'incorrect_answer', currentAns)}
+            >
+              Report an incorrect answer
+            </button>
+          </div>
+
+          {/* Contextual Follow-up Bar */}
+          {!isStress && (
+            <form
+              className="stack-sm"
+              style={{ borderTop: '1px solid var(--border)', paddingTop: 12 }}
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleFollowUp(followUpInput);
+              }}
+            >
+              <div className="row-wrap" style={{ gap: 6 }}>
+                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--muted)' }}>
+                  Follow up:
+                </span>
+                {['Give me an example', 'Can I write this for 5 marks?', 'What are its limitations?', 'Step by step'].map(
+                  (chip) => (
+                    <button
+                      key={chip}
+                      type="button"
+                      className="spill-cat-chip"
+                      onClick={() => handleFollowUp(chip)}
+                    >
+                      {chip}
+                    </button>
+                  )
+                )}
+              </div>
+              <div className="row">
+                <input
+                  className="input"
+                  placeholder="Ask a follow-up (e.g. Give me an example, Can I write this for 10 marks?)"
+                  value={followUpInput}
+                  onChange={(e) => setFollowUpInput(e.target.value)}
+                />
+                <button type="submit" className="btn btn-sm btn-primary">
+                  Ask
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Grounded Source Reference Panel (Section 11) */}
+          <div className="card card-compact" style={{ background: 'var(--surface-alt)', fontSize: '0.82rem' }}>
+            <div style={{ fontWeight: 750, marginBottom: 4 }}>Source Reference & Verification</div>
+            <div className="row-wrap" style={{ gap: 8, color: 'var(--muted)' }}>
+              <span>
+                <strong>Subject:</strong> {currentAns.source.subjectName} ({currentAns.source.subjectCode})
+              </span>
+              {currentAns.source.moduleNumber && (
+                <span>
+                  <strong>Module:</strong> M{currentAns.source.moduleNumber}
+                  {currentAns.source.moduleTitle ? ` (${currentAns.source.moduleTitle})` : ''}
+                </span>
+              )}
+              {currentAns.source.topicTitle && (
+                <span>
+                  <strong>Topic:</strong> {currentAns.source.topicTitle}
+                </span>
+              )}
+              <span>
+                <strong>Resource:</strong> {currentAns.source.resourceLabel}
+              </span>
+              <span>
+                <strong>Pack:</strong> v{currentAns.source.contentVersion}
+              </span>
+              <span>
+                <strong>Status:</strong> {currentAns.source.reliabilityBadge}
+              </span>
+            </div>
+            {currentAns.source.provenance && (
+              <div style={{ marginTop: 4, color: 'var(--muted)' }}>{currentAns.source.provenance}</div>
+            )}
+          </div>
+
+          {/* Related Verified Questions */}
+          {currentAns.relatedQuestions.length > 0 && !isFocus && (
+            <div className="stack-sm">
+              <strong style={{ fontSize: '0.88rem' }}>
+                {isStress ? 'Most useful related question' : 'Related verified questions'}
+              </strong>
+              {(isStress ? currentAns.relatedQuestions.slice(0, 1) : currentAns.relatedQuestions).map((rq) => (
+                <button
+                  key={rq.id}
+                  type="button"
+                  className="card card-compact row-between"
+                  style={{ textAlign: 'left' }}
+                  onClick={() => {
+                    setQuery(rq.question);
+                    executeRetrieval(rq.question, effective.format ?? 'short', 'subject', {
+                      subjectId: rq.subjectId,
+                    });
+                  }}
+                >
+                  <span style={{ fontSize: '0.88rem' }}>
+                    <span className="badge badge-cobalt" style={{ marginRight: 6 }}>
+                      {rq.marks}M
+                    </span>
+                    {rq.question}
+                  </span>
+                  <Icon name="arrow-right" size={15} />
+                </button>
+              ))}
+            </div>
+          )}
+        </article>
+      )}
+    </div>
+  );
+}

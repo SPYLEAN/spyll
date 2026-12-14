@@ -42,3 +42,12 @@
 - [x] Honest offline draft persistence, duplicate-safe retry queue, and unconfigured-backend handling (never simulates delivery)
 - [x] Serverless endpoints (`/api/spill/submit`, `/api/spill/status`, `/api/studio/spills`) & Supabase SPILL schema + RLS policies
 - [x] `spyll. studio` SPILL Inbox, queue triage, conversion workflow, duplicate grouping, real SPILL Insights & `"You spilled. We built."` changelog publisher (`/updates`)
+
+## Phase F: ASK — Intelligent Academic Answer Engine
+- [x] Extend shared `spyll.pack.v1` schema with optional `knowledgeEntries` (`AcademicKnowledgeEntry`) & distinct `StudyMode` + `askPreferredFormat` settings
+- [x] Build deterministic local retrieval & 8-format presentation engine (`src/engines/askEngine.ts`) with curated academic aliases, bounded typo tolerance, ambiguity detection, contextual follow-ups & `< 100 ms` local latency
+- [x] Build dedicated `/ask` workspace (`AskPage.tsx` + `AskWorkspace.tsx`) and contextual `AskDrawer.tsx` integrated into Module Reader, Subject Overview, Question Bank, Dashboard & Global Search
+- [x] Enforce closed-book timed mock exam lock on ASK while allowing untimed learning practice
+- [x] Wire `"Spill this question."` and `"Report an incorrect answer"` ASK → SPILL handoff + `"Turn into a flashcard"` offline persistence
+- [x] Add `Academic Knowledge (ASK)` authoring tab in `spyll. studio` (`KnowledgeStudioTab.tsx`)
+- [x] Pass Vitest unit tests (`tests/unit/ask.test.ts`) & Playwright E2E tests verifying retrieval, formats, follow-ups, offline search, ASK→SPILL & exam lock

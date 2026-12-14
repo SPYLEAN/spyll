@@ -28,6 +28,8 @@ const ProgressAnalyticsPage = lazy(() => import('./pages/ProgressAnalyticsPage')
 const OfflineDownloadsPage = lazy(() => import('./pages/OfflineDownloadsPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const CommunityUpdatesPage = lazy(() => import('./pages/CommunityUpdatesPage'));
+const AskPage = lazy(() => import('./pages/AskPage'));
+const AskDrawer = lazy(() => import('./components/AskDrawer').then((m) => ({ default: m.AskDrawer })));
 const StudioPage = lazy(() => import('./studio/StudioPage'));
 
 function RouteLoader() {
@@ -85,6 +87,8 @@ function AppRoutes() {
     page = <SettingsPage />;
   } else if (pathname === '/updates') {
     page = <CommunityUpdatesPage />;
+  } else if (pathname === '/ask') {
+    page = <AskPage />;
   } else if (pathname === '/studio' || pathname.startsWith('/studio/')) {
     page = <StudioPage />;
   } else {
@@ -104,6 +108,9 @@ export default function App() {
       <AppProvider>
         <AppRoutes />
         <GlobalSearchModal />
+        <Suspense fallback={null}>
+          <AskDrawer />
+        </Suspense>
         <SpillLauncher />
       </AppProvider>
     </RouterProvider>

@@ -201,4 +201,55 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.getByRole('button', { name: 'SPILL Insights', exact: true }).click();
     await expect(page.getByText('TOTAL SPILLS')).toBeVisible();
   });
+
+  test('spyll. ASK: answer preference prompt, multi-format switching, flashcard creation, ASK->SPILL fallback, contextual topic drawer & closed-book timed exam lock', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Ensure RM pack is loaded
+    await page.goto('/subject/rm-22hss203');
+    await expect(page.getByRole('heading', { name: 'Research Methodology' })).toBeVisible({ timeout: 15_000 });
+
+    // 1. Open dedicated ASK workspace -> first time prompts "How would you like your answer?"
+    await page.goto('/ask?subject=rm-22hss203');
+    await expect(page.getByRole('heading', { name: 'Ask anything from your syllabus.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'How would you like your answer?' })).toBeVisible();
+
+    // Ask about NOIR scales and select Short format
+    await page.getByRole('searchbox', { name: /Ask an academic question/i }).fill('What is NOIR measurement scales?');
+    await page.getByRole('button', { name: /^Short/i }).first().click();
+
+    await expect(page.getByText(/Source Reference & Verification/i)).toBeVisible();
+    await expect(page.locator('article').getByText('22HSS203').first()).toBeVisible();
+
+    // Switch format to Headers Only without re-entering question
+    await page.getByRole('button', { name: 'Headers Only', exact: true }).click();
+    await expect(page.getByText(/Key revision headings|Extracted key points/i)).toBeVisible();
+
+    // Turn into a flashcard -> saved locally
+    await page.getByRole('button', { name: /Turn into a flashcard/i }).click();
+    await expect(page.getByRole('button', { name: /Saved to Flashcards/i })).toBeVisible();
+
+    // Unsupported question -> honest "We haven't covered this question yet." + "Spill this question." prefill!
+    await page.getByRole('searchbox', { name: /Ask an academic question/i }).fill('Quantum entanglement bell inequality proof');
+    await page.getByRole('search').getByRole('button', { name: 'Ask', exact: true }).click();
+    await expect(page.getByRole('heading', { name: "We haven't covered this question yet." })).toBeVisible();
+    await page.getByRole('button', { name: /Spill this question\./i }).click();
+    await expect(page.getByRole('heading', { name: 'Just spill it.' })).toBeVisible();
+    await expect(page.locator('#spill-message')).toContainText('Quantum entanglement');
+    await page.getByRole('button', { name: /Close SPILL panel/i }).click();
+
+    // 2. Contextual "Ask about this topic" from Module Reader
+    await page.goto('/subject/rm-22hss203/module/1');
+    await page.getByRole('button', { name: /Ask about this topic/i }).click();
+    await expect(page.getByRole('dialog', { name: /Contextual ASK/i })).toBeVisible();
+    await page.getByRole('button', { name: /Close ASK panel/i }).click();
+
+    // 3. Closed-book timed mock exam disables ASK!
+    await page.goto('/subject/rm-22hss203/exam/new');
+    await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
+    await page.getByRole('button', { name: /Start Examination/i }).click();
+    await expect(page.locator('#exam-answer-box')).toBeVisible();
+
+    await page.goto('/ask');
+    await expect(page.getByText(/ASK is paused during timed closed-book mock examinations/i)).toBeVisible();
+  });
 });

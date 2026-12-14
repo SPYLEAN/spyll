@@ -82,10 +82,16 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                   Deduplicated bank with transparent provenance badges and structured rubrics.
                 </p>
               </div>
-              <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-primary btn-sm">
-                <Icon name="graduation" size={16} />
-                <span>Generate Mock Paper</span>
-              </Link>
+              <div className="row-wrap">
+                <Link to={`/ask?subject=${pack.subject.id}`} className="btn btn-soft btn-sm">
+                  <Icon name="search" size={15} />
+                  <span>Ask {pack.subject.shortCode}</span>
+                </Link>
+                <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-primary btn-sm">
+                  <Icon name="graduation" size={16} />
+                  <span>Generate Mock Paper</span>
+                </Link>
+              </div>
             </div>
 
             {/* Filters Card */}

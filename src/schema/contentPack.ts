@@ -142,6 +142,40 @@ export interface GlossaryItem {
   definition: string;
 }
 
+export interface ComparisonRow {
+  aspect: string;
+  left: string;
+  right: string;
+}
+
+export interface AcademicKnowledgeEntry {
+  id: string;
+  canonicalQuestion: string;
+  alternatePhrasings: string[];
+  keywords: string[];
+  synonyms: string[];
+  acronyms: string[];
+  subjectId: string;
+  moduleId: string;
+  moduleNumber: number;
+  topicId: string;
+  instantAnswer?: string;
+  shortAnswer?: string;
+  simpleExplanation?: string;
+  detailedExplanation?: string;
+  examReadyAnswer?: string;
+  headers: string[];
+  markSpecificAnswers?: Record<string, string>; // e.g. { "2": "...", "5": "...", "10": "..." }
+  workedExamples: string[];
+  comparison?: { leftLabel: string; rightLabel: string; rows: ComparisonRow[] };
+  stepByStep: string[];
+  relatedConceptIds: string[];
+  relatedQuestionIds: string[];
+  sourceRefs: string[];
+  verificationStatus: 'verified' | 'reviewed_supplementary' | 'generated_practice' | 'unverified_draft';
+  contentVersion: string;
+}
+
 export interface SubjectMeta {
   id: string;
   code: string;
@@ -175,6 +209,7 @@ export interface SubjectPack {
   formulas: FormulaItem[];
   frameworks: FrameworkItem[];
   glossary: GlossaryItem[];
+  knowledgeEntries?: AcademicKnowledgeEntry[];
   stats: {
     moduleCount: number;
     topicCount: number;
@@ -303,6 +338,23 @@ export function sanitizeSubjectPack(pack: SubjectPack): SubjectPack {
       front: sanitizeAcademicText(fc.front),
       back: sanitizeAcademicText(fc.back),
       hint: sanitizeAcademicText(fc.hint),
+    })),
+    knowledgeEntries: pack.knowledgeEntries?.map((ke) => ({
+      ...ke,
+      canonicalQuestion: sanitizeAcademicText(ke.canonicalQuestion),
+      alternatePhrasings: (ke.alternatePhrasings || []).map(sanitizeAcademicText),
+      keywords: (ke.keywords || []).map(sanitizeAcademicText),
+      synonyms: (ke.synonyms || []).map(sanitizeAcademicText),
+      acronyms: (ke.acronyms || []).map(sanitizeAcademicText),
+      instantAnswer: ke.instantAnswer ? sanitizeAcademicText(ke.instantAnswer) : undefined,
+      shortAnswer: ke.shortAnswer ? sanitizeAcademicText(ke.shortAnswer) : undefined,
+      simpleExplanation: ke.simpleExplanation ? sanitizeAcademicText(ke.simpleExplanation) : undefined,
+      detailedExplanation: ke.detailedExplanation ? sanitizeAcademicText(ke.detailedExplanation) : undefined,
+      examReadyAnswer: ke.examReadyAnswer ? sanitizeAcademicText(ke.examReadyAnswer) : undefined,
+      headers: (ke.headers || []).map(sanitizeAcademicText),
+      workedExamples: (ke.workedExamples || []).map(sanitizeAcademicText),
+      stepByStep: (ke.stepByStep || []).map(sanitizeAcademicText),
+      sourceRefs: (ke.sourceRefs || []).map(sanitizeAcademicText),
     })),
   };
 }

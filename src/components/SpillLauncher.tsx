@@ -9,6 +9,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { useRouter } from '../lib/router';
 import { getQueuedSpills, submitSpillToBackend } from '../lib/spillStore';
+import { subscribeSpillPrefill, type SpillPrefillRequest } from '../lib/askSpillBridge';
 
 const SpillPanel = lazy(() => import('./SpillPanel'));
 
@@ -39,6 +40,14 @@ export function SpillLauncher() {
   const { pathname } = useRouter();
   const [open, setOpen] = useState(false);
   const [queuedCount, setQueuedCount] = useState(0);
+  const [prefill, setPrefill] = useState<SpillPrefillRequest | null>(null);
+
+  useEffect(() => {
+    return subscribeSpillPrefill((req) => {
+      setPrefill(req);
+      setOpen(true);
+    });
+  }, []);
 
   // Hide during active timed examinations and inside admin studio
   const isActiveExamRoute =
@@ -105,8 +114,10 @@ export function SpillLauncher() {
       {open && (
         <Suspense fallback={null}>
           <SpillPanel
+            prefill={prefill}
             onClose={() => {
               setOpen(false);
+              setPrefill(null);
               refreshQueueCount();
             }}
             onQueueChanged={refreshQueueCount}

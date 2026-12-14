@@ -35,13 +35,16 @@ import {
 } from '../lib/spillStore';
 import { Icon } from './Icon';
 import { SpillBubbleIcon } from './SpillLauncher';
+import type { SpillPrefillRequest } from '../lib/askSpillBridge';
 
 const DRAFT_STORAGE_KEY = 'spyll.spill.activeDraft';
 
 export default function SpillPanel({
+  prefill,
   onClose,
   onQueueChanged,
 }: {
+  prefill?: SpillPrefillRequest | null;
   onClose: () => void;
   onQueueChanged: () => void;
 }) {
@@ -78,8 +81,22 @@ export default function SpillPanel({
   >(null);
   const [lookupError, setLookupError] = useState<string | null>(null);
 
+  // Apply ASK -> SPILL prefill cleanly (student always reviews/edits before submitting)
+  useEffect(() => {
+    if (!prefill) return;
+    setTab('compose');
+    setDeliveredRecord(null);
+    setUndeliveredNotice(null);
+    setCategory(prefill.category);
+    setMessage(prefill.message);
+    if (prefill.subjectId) setOverrideSubjectId(prefill.subjectId);
+    if (prefill.questionId) setOverrideQuestionRef(prefill.questionId);
+    setIncludeContext(true);
+  }, [prefill]);
+
   // Restore in-progress unsent draft from localStorage on open
   useEffect(() => {
+    if (prefill) return;
     try {
       const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
       if (saved) {

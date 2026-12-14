@@ -61,6 +61,10 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                   <Icon name="file" size={16} />
                   <span>Question Bank ({pack.questions.length})</span>
                 </Link>
+                <Link to={`/ask?subject=${pack.subject.id}`} className="btn btn-soft">
+                  <Icon name="search" size={16} />
+                  <span>Ask {pack.subject.shortCode}</span>
+                </Link>
                 <Link to={`/clutch?subject=${pack.subject.id}`} className="btn btn-soft">
                   <Icon name="bolt" size={16} />
                   <span>Clutch Plan</span>

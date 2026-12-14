@@ -97,6 +97,28 @@ export function GlobalSearchModal() {
           </select>
         </div>
 
+        {query.trim().length >= 2 && (
+          <div className="row-between card card-compact card-tint-blue">
+            <span style={{ fontSize: '0.86rem' }}>
+              Want a formatted answer (Instant, Simple, Exam-Ready, Compare)?
+            </span>
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={() => {
+                setSearchOpen(false);
+                navigate(
+                  `/ask?q=${encodeURIComponent(query.trim())}${
+                    subjectFilter !== 'all' ? `&subject=${encodeURIComponent(subjectFilter)}` : ''
+                  }`
+                );
+              }}
+            >
+              Ask in spyll. ASK →
+            </button>
+          </div>
+        )}
+
         {packList.length === 0 ? (
           <div className="notice-box warning">
             <div>

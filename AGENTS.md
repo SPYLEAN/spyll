@@ -69,6 +69,13 @@ Philosophy: **Build once. Publish every exam season.**
   - Offline-first draft & duplicate-safe queue: NEVER shows `"Spilled. We're listening."` until backend acknowledges receipt; when offline or unconfigured (HTTP 503), saves drafts locally and labels delivery honestly as undelivered.
   - Integrated into `spyll. studio` (`SPILL Inbox & Insights`, conversion workflows, duplicate grouping, internal notes, human responses, real demand analytics, and anonymized `"You spilled. We built."` changelog).
   - Architected for future student solutions ecosystem pillars: Projects, Hackathons, Technology, Careers, and Student Entrepreneurship (demand discovery only in V1; no fake incomplete services).
+- **ASK ("Ask anything from your syllabus." — Your questions. Your answers. Your way.)**:
+  - Deterministic, zero-AI, offline-first academic retrieval and multi-format answer presentation engine grounded strictly in published SPYLL packs (`< 100 ms` local retrieval target).
+  - Supports 8 answer formats (`instant`, `short`, `simple`, `detailed`, `exam_ready`, `headers_only`, `step_by_step`, `compare`) with preference precedence (`Explicit format > Active Study/Display Mode > Saved Preference > "How would you like your answer?" prompt`).
+  - Distinct Study Modes (`standard`, `focus`, `simple`, `exam_prep`) alongside Visual Display Modes (`light`, `dark`, `reading`, `stress`).
+  - Curated academic aliases/acronyms + bounded typo tolerance + cross-subject ambiguity clarification + contextual follow-ups + full source reference panel + honest `"We haven't covered this question yet."` fallback with `"Spill this question."` prefill to SPILL.
+  - Disabled automatically during active timed closed-book mock examinations; enabled during untimed learning practice.
+  - Extended in `spyll. studio` (`Academic Knowledge (ASK)` tab) to author canonical multi-format entries and publish via versioned packs without redeployment.
 
 ## 6. Verification Checklist
 - `npm run typecheck`

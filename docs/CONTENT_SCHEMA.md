@@ -19,6 +19,7 @@
   - `id`, `aliases[]`, `moduleId`, `moduleNumber`, `topicId`, `marks`, `type` (`mcq | descriptive | numerical | code | case_study`), `question`, `modelAnswer`, `conciseAnswer`, `alternateAnswers[]`, `headers[]`, `rubric[]`, `options?`, `correctOptionIndex?`, `numeric`, `difficulty`, `priority`, `origin` (`past_paper | ia_paper | question_bank | senior_bank | generated_practice`), `sourceLabel`, `provenance`, `frequency`, `caution`, `verificationStatus`
 - `flashcards[]`: `{ id, moduleId, moduleNumber, topicId, kind, front, back, hint, sourceQuestionId? }`
 - `formulas[]`, `frameworks[]`, `glossary[]`
+- `knowledgeEntries[]` *(optional ASK structured entries)*: `{ id, canonicalQuestion, alternatePhrasings[], keywords[], synonyms[], acronyms[], subjectId, moduleId, moduleNumber, topicId, instantAnswer?, shortAnswer?, simpleExplanation?, detailedExplanation?, examReadyAnswer?, headers[], markSpecificAnswers?, workedExamples[], comparison?, stepByStep[], relatedConceptIds[], relatedQuestionIds[], sourceRefs[], verificationStatus, contentVersion }`
 
 ## 3. Importing New Academic Content (Zero Code Changes)
 1. Prepare structured JSON matching `spyll.pack.v1` (or edit an existing exported draft).

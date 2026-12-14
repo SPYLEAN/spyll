@@ -4,14 +4,26 @@
  * mistake vault, SM-2 flashcard states, personal notes, Clutch schedules, and Studio drafts.
  * Includes full JSON Backup Export & Validated Import + safe storage error reporting.
  */
-import type { ContentManifest, ElectiveChoice, SubjectPack } from '../schema/contentPack';
+import type { ContentManifest, ElectiveChoice, FlashcardItem, SubjectPack } from '../schema/contentPack';
 
 export type ProductMode = 'light' | 'dark' | 'reading' | 'stress';
+export type StudyMode = 'standard' | 'focus' | 'simple' | 'exam_prep';
+export type AskAnswerFormat =
+  | 'instant'
+  | 'short'
+  | 'simple'
+  | 'detailed'
+  | 'exam_ready'
+  | 'headers_only'
+  | 'step_by_step'
+  | 'compare';
 export type ReadingFontSize = 'sm' | 'md' | 'lg' | 'xl';
 export type ConfidenceLevel = 'low' | 'medium' | 'high';
 
 export interface StudentSettings {
   mode: ProductMode;
+  studyMode: StudyMode;
+  askPreferredFormat: AskAnswerFormat | null;
   electiveChoice: ElectiveChoice;
   readingFontSize: ReadingFontSize;
   readingLineSpacing: 'normal' | 'relaxed' | 'spacious';
@@ -21,6 +33,8 @@ export interface StudentSettings {
 
 export const DEFAULT_SETTINGS: StudentSettings = {
   mode: 'light',
+  studyMode: 'standard',
+  askPreferredFormat: null,
   electiveChoice: 'elective-bp',
   readingFontSize: 'md',
   readingLineSpacing: 'relaxed',
@@ -157,6 +171,8 @@ export interface StudentProgressState {
   topicNotes: Record<string, string>;
   activePackVersions: Record<string, string>; // subjectId -> active packVersion
   deferredPackUpdates: Record<string, string>; // subjectId -> staged packVersion waiting for exam completion
+  customFlashcards?: Record<string, FlashcardItem[]>; // subjectId -> user-created flashcards from ASK
+  bookmarkedAskIds?: Record<string, string>; // ask item id -> saved timestamp
 }
 
 export const EMPTY_PROGRESS: StudentProgressState = {
@@ -167,6 +183,8 @@ export const EMPTY_PROGRESS: StudentProgressState = {
   topicNotes: {},
   activePackVersions: {},
   deferredPackUpdates: {},
+  customFlashcards: {},
+  bookmarkedAskIds: {},
 };
 
 export interface StudioVersionRecord {
@@ -359,6 +377,8 @@ export async function loadProgress(): Promise<StudentProgressState> {
     topicNotes: saved?.topicNotes ?? {},
     activePackVersions: saved?.activePackVersions ?? {},
     deferredPackUpdates: saved?.deferredPackUpdates ?? {},
+    customFlashcards: saved?.customFlashcards ?? {},
+    bookmarkedAskIds: saved?.bookmarkedAskIds ?? {},
   };
 }
 

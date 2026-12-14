@@ -12,6 +12,7 @@ import { STUDY_CALCULATORS } from '../engines/calculators';
 import type { ReadingFontSize } from '../lib/db';
 import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
+import { triggerAskDrawer } from '../lib/askSpillBridge';
 
 type StudyDepth = 'zero' | 'full' | 'quick' | 'headers' | 'formulas' | 'important';
 
@@ -434,6 +435,22 @@ export default function ModuleReaderPage({
                       </span>
                     </div>
                     <div className="row" style={{ gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-soft"
+                        onClick={() =>
+                          triggerAskDrawer({
+                            initialQuery: activeTopic.title,
+                            subjectId: pack.subject.id,
+                            moduleNumber: mod.number,
+                            topicId: activeTopic.id,
+                            topicTitle: activeTopic.title,
+                          })
+                        }
+                      >
+                        <Icon name="search" size={14} />
+                        <span>Ask about this topic</span>
+                      </button>
                       <button
                         type="button"
                         className={`btn btn-sm ${isBookmarked ? 'btn-soft' : 'btn-secondary'}`}

@@ -28,6 +28,7 @@ import { Icon } from '../components/Icon';
 import { Wordmark } from '../components/Wordmark';
 import { Link } from '../lib/router';
 import SpillStudioTab from './SpillStudioTab';
+import KnowledgeStudioTab from './KnowledgeStudioTab';
 
 const SUPABASE_URL =
   (import.meta.env.VITE_SUPABASE_URL as string | undefined)?.trim() || '';
@@ -56,7 +57,7 @@ export default function StudioPage() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [authLoading, setAuthLoading] = useState(false);
 
-  const [tab, setTab] = useState<'subjects' | 'editor' | 'import' | 'versions' | 'timetable' | 'spill'>('subjects');
+  const [tab, setTab] = useState<'subjects' | 'editor' | 'knowledge' | 'import' | 'versions' | 'timetable' | 'spill'>('subjects');
   const [selectedSubjectId, setSelectedSubjectId] = useState<string>('rm-22hss203');
   const [draftPack, setDraftPack] = useState<SubjectPack | null>(null);
   const [editingQId, setEditingQId] = useState<string>('');
@@ -380,6 +381,7 @@ export default function StudioPage() {
           [
             ['subjects', 'Subjects & Coverage'],
             ['editor', 'Question & Answer Editor'],
+            ['knowledge', 'Academic Knowledge (ASK)'],
             ['import', 'JSON Pack Importer'],
             ['timetable', 'Timetable & Metadata'],
             ['versions', `Versions & Rollback (${versions.length})`],
@@ -585,6 +587,11 @@ export default function StudioPage() {
             </div>
           )}
         </div>
+      )}
+
+      {/* Tab 2b: Academic Knowledge (ASK) */}
+      {tab === 'knowledge' && draftPack && (
+        <KnowledgeStudioTab draftPack={draftPack} onUpdateDraft={setDraftPack} />
       )}
 
       {/* Tab 3: Structured JSON Importer + Preview */}
