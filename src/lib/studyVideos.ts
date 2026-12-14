@@ -9,6 +9,19 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "rm-22hss203-m5-t2-central-tendency-and-dispersion":{"id":"SzZ6GpcfoQY","title":"Calculating the Mean, Variance and Standard Deviation, Clearly Explained!!!","channel":"StatQuest with Josh Starmer","focus":"Mean, variance and standard deviation; consult course notes for other measures"},
+ "bcst-22hss101-m3-t4-r-sum-components":{"id":"NcD3nufvA7Y","title":"How to Write a Resume That Stands Out","channel":"Harvard Business Review","focus":"Resume headlines, achievements and content"},
+ "bcst-22hss101-m3-t3-r-sum-types":{"id":"NcD3nufvA7Y","title":"How to Write a Resume That Stands Out","channel":"Harvard Business Review","focus":"Supplementary resume preparation; prescribed resume types are in the notes"},
+ "bp-23csede11-m4-t6-list-and-conditional-rendering":{"id":"6Ied4aZxUzc","title":"React Fundamentals - Full Course for Beginners","channel":"freeCodeCamp.org","focus":"Conditional rendering and lists","start":2403},
+ "bp-23csede11-m4-t5-controlled-input-and-forms":{"id":"x4rFhThSX04","title":"Learn React JS - Full Beginner’s Tutorial & Practice Projects","channel":"freeCodeCamp.org","focus":"React forms and input handling; follow the course form chapter"},
+ "bp-23csede11-m5-t2-data-modeling":{"id":"NQ1li804gWk","title":"11 Guidelines for Embedding or Referencing in MongoDB","channel":"MongoDB","focus":"Data relationship modelling and schema choices"},
+ "dmnd-23csede21-m3-t5-embedding-vs-referencing":{"id":"NQ1li804gWk","title":"11 Guidelines for Embedding or Referencing in MongoDB","channel":"MongoDB","focus":"Choosing embedded documents or references"},
+ "dmnd-23csede21-m1-t1-relational-databases-and-their-value":{"id":"Q5aTUc7c4jg","title":"SQL vs. NoSQL: What's the difference?","channel":"IBM Technology","focus":"Relational and non-relational data models"},
+ "dmnd-23csede21-m1-t3-nosql-emergence-and-trade-offs":{"id":"Q5aTUc7c4jg","title":"SQL vs. NoSQL: What's the difference?","channel":"IBM Technology","focus":"Database selection trade-offs"},
+ "dmnd-23csede21-m3-t2-document-vs-key-value-rdbms":{"id":"Q5aTUc7c4jg","title":"SQL vs. NoSQL: What's the difference?","channel":"IBM Technology","focus":"SQL versus NoSQL background; document/key-value differences remain in notes"},
+ "dmnd-23csede21-m5-t3-neo4j-and-cypher":{"id":"K3nSwMheWng","title":"GraphAcademy Live: Cypher Fundamentals","channel":"Neo4j","focus":"Cypher query foundations"},
+ "dmnd-23csede21-m5-t4-relationship-queries-and-indexing":{"id":"K3nSwMheWng","title":"GraphAcademy Live: Cypher Fundamentals","channel":"Neo4j","focus":"Querying graph relationships; indexing specifics remain in notes"},
+
  "bp-23csede11-m1-t7-basic-http-server":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"HTTP module and basic server setup","start":5758},
  "bp-23csede11-m2-t1-node-js-runtime":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Node.js runtime and server-side JavaScript","start":101},
  "bp-23csede11-m2-t3-repl":{"id":"Oe421EPjeBE","title":"Node.js and Express.js - Full Course","channel":"freeCodeCamp.org","focus":"Node REPL demonstration","start":668},
