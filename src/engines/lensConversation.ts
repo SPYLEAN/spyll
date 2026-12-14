@@ -29,5 +29,5 @@ export function addLensTurn(history:LensTurn[],query:string,answer:AskFormattedA
 /** Deliberately narrow: explicit new subject/topic questions go through normal retrieval. */
 export function isLensFollowUp(input:string):boolean{
  const q=input.trim().toLowerCase().replace(/[?!.,]+$/,'').replace(/\s+/g,' ');
- return /^(make it shorter|shorter|brief|tldr|one line|explain simply|simpler|simple|easy words|in detail|more detail|detailed|expand|elaborate|headers|headings|key points|step by step|steps|procedure|give me an example|example|show an example|what are its limitations|what are its advantages|what are its disadvantages|what is its purpose|can i write this for (2|5|10|two|five|ten) marks?|for (2|5|10|two|five|ten) marks?)$/.test(q);
+ return /^(make it shorter|shorter|brief|tldr|one line|explain simply|simpler|simple|easy words|in detail|more detail|detailed|expand|elaborate|headers|headings|key points|step by step|steps|procedure|give me an example|example|show an example|what are its limitations|what are its advantages|what are its disadvantages|can i write this for (2|5|10|two|five|ten) marks?|for (2|5|10|two|five|ten) marks?)$/.test(q);
 }
