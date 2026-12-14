@@ -294,6 +294,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </div>
 
             <div className="stack-sm">
+              <button type="button" className="sidebar-link" onClick={()=>{setMobileMenuOpen(false);window.setTimeout(()=>window.dispatchEvent(new Event('spyll:review')),100)}}><Icon name="sparkle" size={18}/> Rate or share spyll.</button>
               {[...primaryNav, ...utilityNav].map((item) => (
                 <Link
                   key={item.to}

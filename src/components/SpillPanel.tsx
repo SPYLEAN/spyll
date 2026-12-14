@@ -36,6 +36,7 @@ import {
 import { Icon } from './Icon';
 import { SpillBubbleIcon } from './SpillLauncher';
 import { AskWorkspace } from './AskWorkspace';
+import {TopicRequest} from './TopicRequest';
 import type { SpillPrefillRequest } from '../lib/askSpillBridge';
 
 const DRAFT_STORAGE_KEY = 'spyll.spill.activeDraft';
@@ -431,7 +432,7 @@ export default function SpillPanel({
 
         {/* Body */}
         <div className="spill-body">
-          {tab==='study'&&<AskWorkspace compact quickAssistant initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/>}
+          {tab==='study'&&<><TopicRequest key={autoContext.subjectId??'all'} compact subjectId={autoContext.subjectId} moduleNumber={autoContext.moduleNumber}/><AskWorkspace compact quickAssistant initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/></>}
           {tab === 'compose' && (
             <>
               {deliveredRecord ? (

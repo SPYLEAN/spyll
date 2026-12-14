@@ -9,6 +9,7 @@ import { computeExamStatus } from '../lib/timetable';
 import { computeSubjectScore } from '../engines/scoreEngine';
 import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
+import {TopicRequest} from '../components/TopicRequest';
 
 export default function SubjectOverviewPage({ subjectId }: { subjectId: string }) {
   const { progress, attempts, mistakes, flashcardProgress } = useApp();
@@ -52,6 +53,8 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                 <Link to={`/subject/${pack.subject.id}/module/1`} className="btn btn-primary">
                   <Icon name="book" size={16} />
                   <span>Study modules</span>
+                </Link>
+                <Link to={`/subject/${pack.subject.id}/module/1?depth=zero`} className="btn btn-secondary"><Icon name="brain" size={16}/><span>Learn from zero</span>
                 </Link>
                 <Link to={`/subject/${pack.subject.id}/quiz`} className="btn btn-primary">
                   <Icon name="bolt" size={16} />
@@ -104,6 +107,7 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
               </div>
             </div>
 
+            <TopicRequest key={pack.subject.id} subjectId={pack.subject.id}/>
             {/* Content Provenance & Source Errata Warnings */}
             <div className="notice-box info">
               <Icon name="file" size={18} />

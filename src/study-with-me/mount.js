@@ -1,0 +1,178 @@
+import {TIMER_KEY,MIX_KEY,AUDIO_OWNER_KEY,MAX_MINUTES,freshTimer,normalizeTimer,remainingMs,startTimer,pauseTimer,finishTimer,phaseFor,formatCountdown,formatDuration} from './timer.js';
+import {AmbienceMixer} from './audio.js';
+const ICONS={
+ play:'<path d="M9 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
+ pause:'<path d="M8 5v14M16 5v14"/>',
+ sound:'<path d="M3 9v6h4l5 4V5L7 9zM15 9q4 3 0 6M18 6q7 6 0 12"/>',
+ mute:'<path d="M3 9v6h4l5 4V5L7 9zM16 9l5 6m0-6-5 6"/>',
+ expand:'<path d="M5 15l7-7 7 7"/>',
+ close:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const icon=(name)=>'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[name]+'</svg>';
+const LABELS={flow:'DEEP FOCUS FLOW',stretch:'FINAL STRETCH',crunch:'WRAPPING UP · REVIEW MISTAKES',complete:'SESSION COMPLETE'};
+const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)||'null')??fallback}catch{return fallback}};
+const safeWrite=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val));return true}catch{return false}};
+const safeOwner=()=>{try{return localStorage.getItem(AUDIO_OWNER_KEY)}catch{return null}};
+const clamp=(v,def)=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):def;
+function readMix(){const m=safeRead(MIX_KEY,{});return {lofi:clamp(m.lofi,.65),rain:clamp(m.rain,.35),wind:clamp(m.wind,.20),track:[0,1,2].includes(m.track)?m.track:0,chime:m.chime!==false};}
+const template=`
+<div class="swm-bar" role="group" aria-label="Study With Me timer">
+  <button type="button" class="swm-expand swm-clock-button" data-action="expand" aria-label="Open Study With Me" aria-expanded="false"><i class="swm-dot" aria-hidden="true"></i><span class="swm-mini-text"><span class="swm-mini-title">Study with me</span><span class="swm-mini-clock">01:00:00</span></span></button>
+  <button type="button" class="swm-icon" data-action="toggle" aria-label="Start study timer">${icon('play')}</button>
+  <button type="button" class="swm-icon" data-action="sound" aria-label="Enable ambience" aria-pressed="false">${icon('mute')}</button>
+  <button type="button" class="swm-icon" data-action="expand" aria-label="Expand Study With Me" aria-expanded="false">${icon('expand')}</button>
+</div>
+<div class="swm-toast" role="status" hidden><span>Final stretch! Lock in your key headings &amp; formulas.</span><button class="swm-icon" data-action="dismiss" aria-label="Dismiss final stretch">${icon('close')}</button></div>
+<dialog class="swm-dialog" aria-labelledby="swm-title">
+  <div class="swm-sheet">
+    <header class="swm-header"><div><span class="swm-kicker">SPYLL. / FOCUS ROOM</span><h2 id="swm-title">Study with me.</h2><p>One thing at a time.</p></div><button class="swm-icon" data-action="close" aria-label="Close Study With Me">${icon('close')}</button></header>
+    <section class="swm-completion" hidden><span class="swm-kicker">SESSION COMPLETE</span><h3>Session Complete!</h3><p class="swm-summary"></p><button class="swm-button swm-primary" data-action="retry">Retry Mistakes →</button><button class="swm-button" data-action="reset">New session</button></section>
+    <section class="swm-timer">
+      <div class="swm-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="62" class="swm-track"/><circle cx="70" cy="70" r="62" class="swm-progress" pathLength="100"/></svg><div class="swm-ring-content"><span class="swm-phase">DEEP FOCUS FLOW</span><strong class="swm-clock" role="timer" aria-live="off">01:00:00</strong><span class="swm-subtitle">Ready when you are.</span></div></div>
+      <div class="swm-presets" role="group" aria-label="Study duration presets"><button class="swm-button" data-preset="60">1 Hour</button><button class="swm-button" data-preset="120">2 Hours</button><button class="swm-button" data-preset="180">3 Hours</button></div>
+      <form class="swm-custom"><label for="swm-minutes">Custom minutes</label><div><input id="swm-minutes" type="number" min="1" max="${MAX_MINUTES}" value="60" required inputmode="numeric"/><button class="swm-button" type="submit">Set</button></div></form>
+      <div class="swm-controls"><button class="swm-button swm-primary" data-action="toggle">Start</button><button class="swm-button" data-action="reset">Reset</button></div>
+      <p class="swm-note">Your countdown stays saved on this browser. Pause whenever you need a break.</p>
+    </section>
+    <section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Ambience mixer</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
+      <label class="swm-track-label" for="swm-track">Lo-fi track</label><select id="swm-track"><option value="0">Chill Beats 1</option><option value="1">Midnight Study</option><option value="2">Rainy Keys</option></select>
+      ${[['lofi','Lo-fi beats'],['rain','Soft rain'],['wind','Soft wind']].map(([k,l])=>'<div class="swm-channel"><label for="swm-'+k+'">'+l+'</label><output id="swm-'+k+'-value" for="swm-'+k+'"></output><input id="swm-'+k+'" data-channel="'+k+'" type="range" min="0" max="100" step="1"/></div>').join('')}
+      <label class="swm-check"><input type="checkbox" id="swm-chime"/> Gentle completion chime (when sound is enabled)</label>
+      <p class="swm-note swm-audio-status" role="status">Sound is off. Tap Enable sound to start.</p>
+      <p class="swm-note">Local tracks if available; generated soft music and nature sounds otherwise. Mobile browsers may suspend audio when backgrounded or locked.</p>
+    </section>
+    <p class="swm-note swm-storage-warning" role="status" hidden>Browser storage is unavailable. This session works now but may not survive refresh.</p>
+  </div>
+</dialog>`;
+export function mountStudyWithMe(host,options={}){
+  host.classList.add('swm-root');host.innerHTML=template;
+  const $=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s));
+  const dialog=$('.swm-dialog'),toast=$('.swm-toast'),minutes=$('#swm-minutes');
+  let state=normalizeTimer(safeRead(TIMER_KEY,null)),mix=readMix(),sound=false,destroyed=false,route='/',isExam=false,visible=false,seenCompletion=state.completedAt,pendingSummary=false,toastSession=null,interval=null,soundBusy=false,previousOverflow=null;
+  const owner=globalThis.crypto?.randomUUID?.()||String(Date.now())+Math.random();
+  let audioRequest=0;
+  const mixer=new AmbienceMixer(msg=>{if(!destroyed)$('.swm-audio-status').textContent=msg;});
+  mixer.configure(mix,mix.track);
+  function save(){if(!safeWrite(TIMER_KEY,state))$('.swm-storage-warning').hidden=false;}
+  function saveMix(){if(!safeWrite(MIX_KEY,mix))$('.swm-storage-warning').hidden=false;}
+  function syncControls(){
+    minutes.value=String(state.duration/60000);
+    all('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===state.selectedPreset)));
+    $('#swm-track').value=String(mix.track);
+    for(const k of ['lofi','rain','wind']){$('#swm-'+k).value=String(Math.round(mix[k]*100));$('#swm-'+k+'-value').textContent=Math.round(mix[k]*100)+'%';}
+    $('#swm-chime').checked=mix.chime;
+  }
+  function draw(){
+    const ms=remainingMs(state),phase=phaseFor(state),complete=Boolean(state.completedAt);
+    const clock=formatCountdown(ms);
+    host.dataset.phase=phase;host.dataset.running=String(state.isRunning);host.dataset.tick=String(state.isRunning&&ms>0&&ms<=60000);
+    dialog.dataset.phase=phase;dialog.dataset.running=String(state.isRunning);dialog.dataset.tick=host.dataset.tick;
+    $('.swm-clock').textContent=clock;$('.swm-mini-clock').textContent=clock;
+    $('.swm-phase').textContent=LABELS[phase];$('.swm-mini-title').textContent=complete?'Session complete':'Study with me';
+    $('.swm-progress').style.strokeDashoffset=String(100-100*ms/state.duration);
+    $('.swm-subtitle').textContent=complete?'Time for a break.':state.isRunning?'Focus on the next concept.':state.sessionId?'Paused · resume when ready.':'Ready when you are.';
+    all('[data-action="toggle"]').forEach(b=>{
+      const label=state.isRunning?'Pause':state.sessionId&&!complete?'Resume':'Start';
+      const nextLabel=label+' study timer';if(b.getAttribute('aria-label')!==nextLabel||!b.textContent&& !b.querySelector('svg')){b.setAttribute('aria-label',nextLabel);b.innerHTML=b.classList.contains('swm-icon')?icon(state.isRunning?'pause':'play'):label;}
+    });
+    all('[data-action="sound"]').forEach(b=>{const label=sound?'Master mute':'Enable ambience';if(b.getAttribute('aria-label')!==label||b.getAttribute('aria-pressed')!==String(sound)){b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',label);b.innerHTML=b.classList.contains('swm-icon')?icon(sound?'sound':'mute'):sound?'Master mute':'Enable sound';}b.disabled=soundBusy;});
+    all('[data-action="expand"]').forEach(b=>b.setAttribute('aria-expanded',String(dialog.open)));
+    // No accidental duration change while an active/paused session is underway.
+    const active=Boolean(state.sessionId&&!complete&&state.remaining>0);
+    all('[data-preset],.swm-custom input,.swm-custom button').forEach(b=>b.disabled=active);
+    $('.swm-completion').hidden=!complete;
+    $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
+    $('[data-action="retry"]').hidden=isExam;
+  }
+  function open(){if(!visible||dialog.open||document.querySelector('[aria-modal="true"],dialog[open]'))return;try{dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
+  function close(){if(dialog.open)dialog.close();draw();}
+  function notifyFinish(){
+    if(seenCompletion===state.completedAt)return;
+    seenCompletion=state.completedAt;
+    toast.hidden=true;pendingSummary=true;
+    if(sound&&mix.chime&&!isExam&&(safeOwner()===owner||safeOwner()===null))mixer.chime();
+  }
+  function tick(){
+    if(destroyed)return;
+    if(state.isRunning&&remainingMs(state)<=0){
+      const latest=normalizeTimer(safeRead(TIMER_KEY,state));
+      // Do not overwrite a concurrent pause, reset or new session in another tab.
+      if(latest.sessionId!==state.sessionId||!latest.isRunning||latest.endTime!==state.endTime){state=latest;if(state.completedAt)notifyFinish();}
+      else{state=finishTimer(state);save();notifyFinish();}
+    }
+    const phase=phaseFor(state);
+    if(state.isRunning&&phase==='stretch'&&!state.finalNotice&&visible&&!isExam&&document.visibilityState==='visible'){ 
+      state={...state,finalNotice:true};save();toastSession=state.sessionId;if(visible&&!isExam)toast.hidden=false;
+    }
+    if(phase!=='stretch'||!visible||isExam||toastSession!==state.sessionId)toast.hidden=true;
+    if(pendingSummary&&state.completedAt&&visible&&!isExam&&document.visibilityState==='visible'&&(dialog.open||!document.querySelector('[aria-modal="true"],dialog[open]'))){open();pendingSummary=false;}
+    draw();
+  }
+  function selectDuration(n,preset){
+    if(state.sessionId&&!state.completedAt&&state.remaining>0)return;
+    state=freshTimer(n,preset);seenCompletion=null;pendingSummary=false;toast.hidden=true;save();syncControls();draw();
+  }
+  function reset(){
+    state=freshTimer(state.duration/60000,state.selectedPreset);seenCompletion=null;pendingSummary=false;toast.hidden=true;save();syncControls();draw();
+  }
+  async function toggleSound(){
+    if(soundBusy)return;
+    const request=++audioRequest;
+    if(sound){sound=false;mixer.disable();draw();return;}
+    soundBusy=true;draw();
+    // Claim sound output only on explicit interaction; another tab releases its audio.
+    try{localStorage.setItem(AUDIO_OWNER_KEY,owner)}catch{}
+    mixer.configure(mix,mix.track);
+    const ok=await mixer.enable();
+    soundBusy=false;
+    if(destroyed||request!==audioRequest||(safeOwner()&&safeOwner()!==owner)){if(!destroyed){mixer.disable();draw();}return;}
+    sound=ok;draw();
+  }
+  function onClick(e){
+    const button=e.target.closest('button');if(!button||button.disabled)return;
+    if(button.dataset.preset){selectDuration(Number(button.dataset.preset),button.dataset.preset);return;}
+    switch(button.dataset.action){
+      case 'expand':open();break;
+      case 'close':close();break;
+      case 'dismiss':toast.hidden=true;toastSession=null;break;
+      case 'toggle':
+        if(state.isRunning){state=pauseTimer(state);}
+        else{void mixer.unlock();state=startTimer(state,Date.now(),globalThis.crypto?.randomUUID?.()||String(Date.now()));}
+        save();draw();break;
+      case 'reset':reset();break;
+      case 'sound':void toggleSound();break;
+      case 'retry':if(!isExam){close();options.navigate?.('/loop');}break;
+    }
+  }
+  function onInput(e){
+    const key=e.target.dataset.channel;
+    if(!['lofi','rain','wind'].includes(key))return;
+    mix[key]=Math.max(0,Math.min(1,Number(e.target.value)/100));
+    $('#swm-'+key+'-value').textContent=Math.round(mix[key]*100)+'%';
+    void mixer.unlock();mixer.configure(mix,mix.track);saveMix();
+  }
+  function onChange(e){
+    if(e.target.id==='swm-track'){mix.track=Number(e.target.value);void mixer.unlock();mixer.configure(mix,mix.track);saveMix();}
+    if(e.target.id==='swm-chime'){mix.chime=e.target.checked;saveMix();}
+  }
+  function onStorage(e){
+    if(e.key===TIMER_KEY){const previous=state.sessionId;state=normalizeTimer(safeRead(TIMER_KEY,null));if(state.completedAt&&state.sessionId===previous)notifyFinish();else{seenCompletion=state.completedAt;pendingSummary=false;}syncControls();tick();}
+    if(e.key===MIX_KEY){mix=readMix();mixer.configure(mix,mix.track);syncControls();draw();}
+    if(e.key===AUDIO_OWNER_KEY&&e.newValue!==owner){audioRequest++;sound=false;soundBusy=false;mixer.disable();draw();}
+  }
+  function onSubmit(e){e.preventDefault();if(minutes.checkValidity())selectDuration(Number(minutes.value),'custom');}
+  function onDialogClose(){if(previousOverflow!==null){document.body.style.overflow=previousOverflow;previousOverflow=null;}draw();}
+  function onVisibility(){tick();}
+  host.addEventListener('click',onClick);host.addEventListener('input',onInput);host.addEventListener('change',onChange);
+  $('.swm-custom').addEventListener('submit',onSubmit);dialog.addEventListener('close',onDialogClose);
+  window.addEventListener('storage',onStorage);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('focus',onVisibility);
+  syncControls();tick();interval=setInterval(tick,250);
+  return {
+    setRoute(path){
+      const changed=route!==path;route=path;isExam=path.startsWith('/exam/')&&!path.endsWith('/results');
+      visible=path!=='/'&&path!=='/index.html'&&path!=='/studio'&&!path.startsWith('/studio/');
+      host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;draw();
+    },
+    destroy(){close();onDialogClose();destroyed=true;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+  };
+}

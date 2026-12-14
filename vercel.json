@@ -72,7 +72,7 @@
       "destination": "/api/$1"
     },
     {
-      "source": "/((?!assets/|content/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
+      "source": "/((?!assets/|audio/|content/|sw\\.js|manifest\\.webmanifest|favicon\\.ico).*)",
       "destination": "/index.html"
     }
   ]

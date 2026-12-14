@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T18:45:00+05:30",
+  "generatedAt": "2026-12-14T20:00:00+05:30",
   "schemaVersion": "spyll.pack.v1",
-  "packVersion": "1.1.0",
+  "packVersion": "1.2.0",
   "cohort": {
     "university": "JAIN (Deemed-to-be University), Bengaluru",
     "programme": "B.Tech Computer Science and Engineering",
@@ -56,34 +56,34 @@
       "examDate": "2026-12-15",
       "stream": "core",
       "verificationStatus": "verified_with_notes",
-      "rawQuestionCount": 310,
-      "canonicalQuestionCount": 241,
+      "rawQuestionCount": 346,
+      "canonicalQuestionCount": 277,
       "mergedDuplicateGroups": 69,
       "answerConflictsPreserved": 69,
       "moduleCount": 5,
       "topicCount": 56,
       "flashcardCount": 202,
       "marksBreakdown": {
-        "1": 25,
+        "1": 61,
         "2": 45,
         "5": 94,
         "10": 77
       },
       "moduleQuestionCounts": {
-        "1": 50,
-        "2": 44,
-        "3": 42,
-        "4": 45,
-        "5": 60
+        "1": 56,
+        "2": 50,
+        "3": 48,
+        "4": 52,
+        "5": 71
       },
       "originBreakdown": {
         "question_bank": 101,
         "ia_paper": 27,
         "past_paper": 78,
-        "generated_practice": 35
+        "generated_practice": 71
       },
-      "packBytes": 931490,
-      "sha256": "ee9efa0532978013af55fe8802ddc74c1a1515b0635abb758c8040da94af31f7",
+      "packBytes": 978979,
+      "sha256": "01a66812e2f82a6a2f91e05eb08f2b66bd9ae166700b751dd4402bcce5bbdf03",
       "sourceWarnings": [
         "IA2 Q1 lists 20 responses although the prompt states 30 — state the discrepancy clearly before tabulating.",
         "IA2 Q4 lists 20 marks (not 30); class width 15 conflicts with starting class 20–29 and several marks fall below 20. State your grouping assumption explicitly without inventing data (width 10 gives 4/6/6/4, mean 29.5; width 15 with 5–19, 20–34, 35–49 gives 4/9/7, mean 29.25).",
@@ -214,7 +214,7 @@
           "hadDifferingAnswers": true
         }
       ],
-      "mcqPracticeCount": 25
+      "mcqPracticeCount": 61
     },
     "bcst-22hss101": {
       "code": "22HSS101",
@@ -222,34 +222,34 @@
       "examDate": "2026-12-17",
       "stream": "core",
       "verificationStatus": "verified_partial_practice",
-      "rawQuestionCount": 146,
-      "canonicalQuestionCount": 144,
+      "rawQuestionCount": 163,
+      "canonicalQuestionCount": 161,
       "mergedDuplicateGroups": 2,
       "answerConflictsPreserved": 2,
       "moduleCount": 5,
       "topicCount": 37,
       "flashcardCount": 100,
       "marksBreakdown": {
-        "1": 25,
+        "1": 42,
         "2": 39,
         "5": 58,
         "10": 22
       },
       "moduleQuestionCounts": {
-        "1": 47,
-        "2": 26,
-        "3": 28,
-        "4": 24,
-        "5": 19
+        "1": 51,
+        "2": 29,
+        "3": 31,
+        "4": 28,
+        "5": 22
       },
       "originBreakdown": {
         "question_bank": 24,
         "past_paper": 13,
         "ia_paper": 26,
-        "generated_practice": 81
+        "generated_practice": 98
       },
-      "packBytes": 380630,
-      "sha256": "ff3d78af36738d1fbf29d8b122c0cea14f3271a8e35281f35c012324d0b920b4",
+      "packBytes": 403273,
+      "sha256": "27262e83e130fb5bbb4c32a6613fef5dc94acde23984e77f5d18ce025e618d76",
       "sourceWarnings": [
         "Official End-Semester scanned PDFs had non-extractable image text; 100-mark full-syllabus papers are labelled as Practice Examinations while 50-mark IA papers follow the verified 2026 IA pattern.",
         "56 questions are clearly tagged as 'Practice' (spyll. generated practice) and are never presented as past university questions."
@@ -272,7 +272,7 @@
           "hadDifferingAnswers": true
         }
       ],
-      "mcqPracticeCount": 25
+      "mcqPracticeCount": 42
     },
     "bp-23csede11": {
       "code": "23CSEDE11",
@@ -280,33 +280,33 @@
       "examDate": "2026-12-18",
       "stream": "elective-bp",
       "verificationStatus": "verified_partial_practice",
-      "rawQuestionCount": 182,
-      "canonicalQuestionCount": 176,
+      "rawQuestionCount": 199,
+      "canonicalQuestionCount": 193,
       "mergedDuplicateGroups": 6,
       "answerConflictsPreserved": 6,
       "moduleCount": 5,
       "topicCount": 37,
       "flashcardCount": 98,
       "marksBreakdown": {
-        "1": 25,
+        "1": 42,
         "2": 45,
         "5": 70,
         "10": 36
       },
       "moduleQuestionCounts": {
-        "1": 35,
-        "2": 35,
-        "3": 36,
-        "4": 36,
-        "5": 34
+        "1": 39,
+        "2": 38,
+        "3": 39,
+        "4": 40,
+        "5": 37
       },
       "originBreakdown": {
         "question_bank": 69,
         "ia_paper": 26,
-        "generated_practice": 81
+        "generated_practice": 98
       },
-      "packBytes": 439841,
-      "sha256": "8c65e188debc82298eb335e678e62185bf6183067c193324aa331685f41d2865",
+      "packBytes": 461940,
+      "sha256": "ee18d83660854b0be371e31df4e615d5cf1b7d1ac05757aa620f8dedfdcf3056",
       "sourceWarnings": [
         "End-Semester source PDFs (2023–2025) were scanned images without selectable text; 100-mark full-syllabus exams are explicitly labelled as Practice Examinations.",
         "Write clean syntax and error handling in Express/React/Mongoose code answers; verify route order and middleware placement."
@@ -361,7 +361,7 @@
           "hadDifferingAnswers": true
         }
       ],
-      "mcqPracticeCount": 25
+      "mcqPracticeCount": 42
     },
     "dmnd-23csede21": {
       "code": "23CSEDE21",
@@ -369,33 +369,33 @@
       "examDate": "2026-12-18",
       "stream": "elective-dmnd",
       "verificationStatus": "verified_with_caution",
-      "rawQuestionCount": 178,
-      "canonicalQuestionCount": 177,
+      "rawQuestionCount": 194,
+      "canonicalQuestionCount": 193,
       "mergedDuplicateGroups": 1,
       "answerConflictsPreserved": 1,
       "moduleCount": 5,
       "topicCount": 36,
       "flashcardCount": 109,
       "marksBreakdown": {
-        "1": 25,
+        "1": 41,
         "2": 57,
         "5": 70,
         "10": 25
       },
       "moduleQuestionCounts": {
-        "1": 49,
-        "2": 31,
-        "3": 31,
-        "4": 33,
-        "5": 33
+        "1": 52,
+        "2": 34,
+        "3": 34,
+        "4": 37,
+        "5": 36
       },
       "originBreakdown": {
         "senior_bank": 72,
-        "generated_practice": 79,
+        "generated_practice": 95,
         "ia_paper": 26
       },
-      "packBytes": 518118,
-      "sha256": "c7e67f1aa77865db7cb6bd737e132bce5b8ee6d4024c1bceadae15fe6dfcfdf7",
+      "packBytes": 539590,
+      "sha256": "cb104fe30139a78568ced8c94fa23d75e287462f4e21703a61f53379ab5f82f3",
       "sourceWarnings": [
         "72 questions originate from 2025 student revision material ('Senior revision bank'). Database product behavior varies by version — rely on 2026 module notes for terminology rather than treating historical claims about transactions, quorum, or clustering as universal.",
         "End-Semester source PDFs (2023–2025) were scanned images without selectable text; 100-mark papers are explicitly labelled as Practice Examinations."
@@ -410,17 +410,17 @@
           "hadDifferingAnswers": true
         }
       ],
-      "mcqPracticeCount": 25
+      "mcqPracticeCount": 41
     }
   },
   "totals": {
-    "rawQuestions": 816,
-    "canonicalQuestions": 738,
+    "rawQuestions": 902,
+    "canonicalQuestions": 824,
     "mergedDuplicates": 78,
     "answerConflictsPreserved": 78,
     "modules": 20,
     "topics": 166,
     "flashcards": 509,
-    "mcqPracticeQuestions": 100
+    "mcqPracticeQuestions": 186
   }
 }

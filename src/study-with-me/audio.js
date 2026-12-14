@@ -1,0 +1,130 @@
+// Local tracks first when available; lightweight generated audio works without any assets or network.
+export const TRACKS = ['/audio/lofi-1.mp3','/audio/lofi-2.mp3','/audio/lofi-3.mp3'];
+const PATHS={rain:'/audio/rain.mp3',wind:'/audio/wind.mp3'};
+const DEFAULTS={lofi:.65,rain:.35,wind:.20};
+const CHORDS=[
+  [[48,55,59,64],[45,52,55,60],[50,57,60,65],[43,50,53,59]],
+  [[45,52,55,59],[41,48,52,57],[48,55,59,64],[43,50,53,57]],
+  [[50,57,60,65],[46,53,57,62],[48,55,58,62],[45,52,55,60]]
+];
+function synth(ctx,channel,track=0){
+  const rate=22050,seconds=channel==='lofi'?16:12;
+  const buffer=ctx.createBuffer(1,rate*seconds,rate),a=buffer.getChannelData(0);
+  if(channel==='lofi'){
+    const chords=CHORDS[track]||CHORDS[0];
+    const twoPi=2*Math.PI;
+    for(let c=0;c<4;c++){
+      const notes=chords[c].map(m=>440*Math.pow(2,(m-69)/12));
+      const offset=c*4*rate;
+      for(let i=0;i<4*rate;i++){
+        const t=i/rate;
+        const envelope=Math.min(1,t/.24)*Math.min(1,(4-t)/.7);
+        let y=0;
+        for(let k=0;k<notes.length;k++){const p=twoPi*notes[k]*t;y+=Math.sin(p)*.075+Math.sin(2*p)*.012*Math.exp(-t*.6);}
+        const beat=t%1, kick=Math.sin(twoPi*(48*beat+2*(1-Math.exp(-beat*25))))*Math.exp(-beat*22)*.035;
+        a[offset+i]=(y*(.65+.35*Math.exp(-t*.8))+kick)*envelope;
+      }
+    }
+  }else{
+    let pink=0,slow=0;
+    for(let i=0;i<a.length;i++){
+      const t=i/rate,white=Math.random()*2-1;
+      pink=.94*pink+.06*white;slow=.998*slow+.002*white;
+      if(channel==='rain'){
+        const drops=Math.pow(Math.max(0,Math.sin(t*2.3)+.4*Math.sin(t*11.7)),4)*.04;
+        a[i]=(white*.21+pink*.42)*( .78+.12*Math.sin(t*2*Math.PI/6)+drops);
+      }else a[i]=(pink*.34+slow*2.4)*(.66+.30*Math.sin(t*2*Math.PI/12));
+    }
+    // Crossfade loop boundary to avoid a click.
+    const n=rate/10;for(let i=0;i<n;i++){const mix=i/n;a[a.length-n+i]=a[a.length-n+i]*(1-mix)+a[i]*mix;}
+  }
+  return buffer;
+}
+export class AmbienceMixer {
+  constructor(onStatus=()=>{}){
+    this.onStatus=onStatus;this.ctx=null;this.master=null;this.voices={};this.cache=new Map();this.files=new Map();this.pending=new Map();this.generation=0;this.enabled=false;this.levels={...DEFAULTS};this.track=0;
+  }
+  async unlock(){
+    try{
+      const C=window.AudioContext||window.webkitAudioContext;
+      if(!C){this.onStatus('Audio is unavailable in this browser.');return false;}
+      if(!this.ctx||this.ctx.state==='closed'){
+        this.ctx=new C();
+        this.master=this.ctx.createGain();this.master.gain.value=.38;this.master.connect(this.ctx.destination);
+      }
+      if(this.ctx.state!=='running')await this.ctx.resume();
+      return this.ctx.state==='running';
+    }catch{this.onStatus('Tap sound again to enable audio.');return false;}
+  }
+  configure(levels,track){
+    this.levels={...levels};const old=this.track;this.track=track;
+    if(this.enabled&&old!==track){this.stopVoice('lofi');this.ensureVoice('lofi');}
+    for(const key of ['lofi','rain','wind']){
+      const voice=this.voices[key];if(voice&&this.ctx)voice.gain.gain.setTargetAtTime(this.levels[key]||0,this.ctx.currentTime,.08);
+      if(this.enabled&&this.levels[key]>0&&!voice)this.ensureVoice(key);
+    }
+  }
+  async enable(){
+    const ok=await this.unlock();if(!ok)return false;
+    this.enabled=true;this.master.gain.setTargetAtTime(.38,this.ctx.currentTime,.06);
+    for(const key of ['lofi','rain','wind'])if(this.levels[key]>0)this.ensureVoice(key);
+    this.onStatus('Sound on · built-in ambience works offline.');return true;
+  }
+  stopVoice(key){
+    const v=this.voices[key];if(!v)return;
+    try{v.source.stop();v.source.disconnect();v.filter?.disconnect();v.gain.disconnect();}catch{}
+    delete this.voices[key];
+  }
+  disable(){
+    this.enabled=false;this.generation++;
+    for(const key of Object.keys(this.voices))this.stopVoice(key);
+    for(const controller of this.pending.values())controller.abort();
+    this.pending.clear();
+    this.onStatus('Sound off. Your timer continues.');
+  }
+  attach(key,buffer,procedural){
+    if(!this.enabled||!this.ctx||!this.master)return;
+    this.stopVoice(key);
+    const source=this.ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+    const gain=this.ctx.createGain();gain.gain.value=0;
+    let filter=null;
+    if(procedural&&key!=='lofi'){
+      filter=this.ctx.createBiquadFilter();filter.type=key==='rain'?'bandpass':'lowpass';filter.frequency.value=key==='rain'?3200:420;filter.Q.value=key==='rain'?.6:.45;source.connect(filter);filter.connect(gain);
+    }else source.connect(gain);
+    gain.connect(this.master);source.start();
+    gain.gain.setTargetAtTime(this.levels[key]||0,this.ctx.currentTime,.1);
+    this.voices[key]={source,gain,filter};
+  }
+  ensureVoice(key){
+    if(!this.enabled||!this.ctx||this.voices[key])return;
+    const track=this.track,path=key==='lofi'?TRACKS[track]:PATHS[key],cacheKey=key==='lofi'?key+track:key;
+    if(this.files.has(path)){this.attach(key,this.files.get(path),false);return;}
+    if(!this.cache.has(cacheKey))this.cache.set(cacheKey,synth(this.ctx,key,track));
+    this.attach(key,this.cache.get(cacheKey),true);
+    if(!navigator.onLine||this.pending.has(path))return;
+    const gen=this.generation,controller=new AbortController();
+    this.pending.set(path,controller);
+    const timeout=setTimeout(()=>controller.abort(),6000);
+    fetch(path,{signal:controller.signal}).then(async response=>{
+      if(!response.ok||!/^(audio\/|application\/octet-stream)/i.test(response.headers.get('content-type')||''))return;
+      const length=Number(response.headers.get('content-length')||0);if(length>25*1024*1024)return;
+      const buf=await response.arrayBuffer();
+      if(buf.byteLength>25*1024*1024||!this.ctx)return;
+      const decoded=await this.ctx.decodeAudioData(buf);
+      this.files.set(path,decoded);
+      if(this.enabled&&gen===this.generation&&(key!=='lofi'||track===this.track))this.attach(key,decoded,false);
+    }).catch(()=>{}).finally(()=>{clearTimeout(timeout);if(this.pending.get(path)===controller)this.pending.delete(path);});
+  }
+  chime(){
+    if(!this.ctx||this.ctx.state!=='running'||!this.master)return false;
+    const t=this.ctx.currentTime;
+    for(const [i,f] of [523.25,659.25,783.99].entries()){
+      const osc=this.ctx.createOscillator(),gain=this.ctx.createGain();
+      osc.type='sine';osc.frequency.value=f;gain.gain.setValueAtTime(0,t+i*.13);
+      gain.gain.linearRampToValueAtTime(.11,t+i*.13+.08);gain.gain.exponentialRampToValueAtTime(.001,t+i*.13+2.4);
+      osc.connect(gain);gain.connect(this.master);osc.start(t+i*.13);osc.stop(t+i*.13+2.45);
+      osc.onended=()=>{osc.disconnect();gain.disconnect();};
+    }return true;
+  }
+  destroy(){this.disable();const ctx=this.ctx;this.ctx=null;this.master=null;if(ctx)ctx.close().catch(()=>{});}
+}
