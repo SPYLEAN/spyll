@@ -9,6 +9,8 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'rm-22hss203-m4-t6-sample-size':{id:'dRYKi6pIUaU',title:"Cochran's Formula for Sample Size",channel:'Stephanie Glen',focus:'Cochran formula and confidence-level assumptions; use course notes for finite-population adjustment'},
+
  "rm-22hss203-m1-t6-good-research-and-thinking-barriers":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Justifying research choices; thinking barriers remain in course notes","start":3339},
  "rm-22hss203-m2-t6-evaluate-and-redesign":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Aligning the question, approach and practical constraints","start":3339},
  "rm-22hss203-m4-t9-depth-interviews-and-projective-methods-c-085-c-":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Interview and focus-group methods; projective techniques remain in the notes","start":1873},
