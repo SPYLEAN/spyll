@@ -13,6 +13,8 @@ import { STUDY_CALCULATORS } from '../engines/calculators';
 import type { ReadingFontSize } from '../lib/db';
 import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
+import {VisualLesson,LessonCheck} from '../components/VisualLesson';
+import {TopicRequest} from '../components/TopicRequest';
 import { triggerAskDrawer } from '../lib/askSpillBridge';
 
 type StudyDepth = 'zero' | 'full' | 'quick' | 'headers' | 'formulas' | 'important';
@@ -502,7 +504,7 @@ export default function ModuleReaderPage({
                     {depth === 'zero' && (
                       <>
                         <div className="card card-compact card-tint-blue">
-                          <strong>What this concept means (Simple)</strong>
+                          <span className="badge badge-blue">START FROM ZERO</span><h2 style={{margin:'8px 0 0',fontSize:'1.08rem'}}>What does this mean?</h2>
                           <p style={{ margin: '6px 0 0' }}>{activeTopic.simpleExplanation}</p>
                         </div>
                         <div className="card card-compact">
@@ -514,6 +516,7 @@ export default function ModuleReaderPage({
                       </>
                     )}
 
+                    {depth==='zero'&&<VisualLesson pack={pack} topic={activeTopic}/>}
                     {depth !== 'quick' && (
                       <div>
                         <h2 style={{ fontSize: '1.08rem', margin: '0 0 8px' }}>Detailed Explanation</h2>
@@ -535,6 +538,7 @@ export default function ModuleReaderPage({
                       </div>
                     )}
 
+                    {depth==='zero'&&<LessonCheck key={pack.packVersion+activeTopic.id} pack={pack} topic={activeTopic}/>}
                     {activeTopic.headers.length > 0 && (
                       <div>
                         <h2 style={{ fontSize: '1.04rem', margin: '0 0 8px' }}>
@@ -559,6 +563,7 @@ export default function ModuleReaderPage({
                     )}
                   </div>
 
+                  <TopicRequest key={activeTopic.id} subjectId={pack.subject.id} moduleNumber={mod.number} topicTitle={activeTopic.title}/>
                   {/* Personal Offline Study Note */}
                   <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
                     <label className="label" htmlFor="topic-note">
@@ -578,9 +583,9 @@ export default function ModuleReaderPage({
                   {activeTopic.questionIds.length > 0 && (
                     <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
                       <h2 style={{ margin: 0, fontSize: '1.06rem', fontWeight: 800 }}>
-                        Associated Exam Questions ({activeTopic.questionIds.length})
+                        Associated Questions ({activeTopic.questionIds.length})
                       </h2>
-                      {activeTopic.questionIds.slice(0, 8).map((qid) => {
+                      {activeTopic.questionIds.filter(id=>qById.get(id)?.type!=='mcq').slice(0, 8).map((qid) => {
                         const q = qById.get(qid);
                         if (!q) return null;
                         const open = Boolean(expandedQIds[q.id]);

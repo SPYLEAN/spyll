@@ -1391,3 +1391,26 @@ table.spyll-table th {
 .student-review-body .review-privacy{font-size:.75rem;overflow-wrap:anywhere}
 .student-review-body .textarea{min-height:75px;font-size:16px}
 @media(max-width:600px){.student-review-dialog{margin:auto 0 0;inset:auto 0 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;max-height:92dvh}.student-review-body{padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}}
+
+/* Beginner-first lessons: actual concept relationships, not decorative imagery. */
+.lesson-visual{margin:0;background:var(--surface-alt);min-width:0}
+.lesson-visual h2,.lesson-check h2{font-size:1.13rem;line-height:1.3;margin:6px 0}
+.lesson-visual small,.lesson-check small,.lesson-check p{color:var(--muted);font-size:.86rem;line-height:1.5;margin:0}
+.lesson-diagram{display:grid;gap:8px}
+.lesson-diagram.compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lesson-diagram-item{min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.lesson-node{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px;padding:12px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.lesson-diagram-item:nth-child(2n) .lesson-node{background:var(--soft-pink)}
+.lesson-diagram-item:nth-child(3n) .lesson-node{background:var(--soft-mint)}
+.lesson-node-number{font-size:.72rem;font-weight:800;color:var(--accent-strong)}
+.lesson-node strong{font-size:.95rem;line-height:1.3}
+.lesson-node>span:last-child{font-size:.88rem;line-height:1.5;overflow-wrap:anywhere}
+.lesson-connector{text-align:center;color:var(--accent-strong);font-weight:800;font-size:1.1rem;line-height:1.3}
+.lesson-option{display:flex;align-items:center;gap:10px;text-align:left;padding:10px;min-height:48px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;font:inherit;font-size:.9rem;cursor:pointer;overflow-wrap:anywhere}
+.lesson-option-letter{flex:0 0 28px;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--surface-alt);font-weight:800}
+.lesson-option.correct{background:var(--soft-mint);border-color:var(--success)}
+.lesson-option.incorrect{background:var(--soft-peach);border-color:var(--danger)}
+.lesson-option:disabled{cursor:default;opacity:1}
+.topic-request .row-between>div{flex:1;min-width:0}
+.topic-request-compact{margin-bottom:12px}
+@media(max-width:420px){.lesson-diagram.compare{grid-template-columns:minmax(0,1fr)}.lesson-node{padding:10px}.lesson-check>.btn{width:100%}}
