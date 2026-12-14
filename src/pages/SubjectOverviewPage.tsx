@@ -9,6 +9,7 @@ import { computeExamStatus } from '../lib/timetable';
 import { computeSubjectScore } from '../engines/scoreEngine';
 import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
+import {TopicRequest} from '../components/TopicRequest';
 
 export default function SubjectOverviewPage({ subjectId }: { subjectId: string }) {
   const { progress, attempts, mistakes, flashcardProgress } = useApp();
@@ -104,6 +105,7 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
               </div>
             </div>
 
+            <TopicRequest key={pack.subject.id} subjectId={pack.subject.id}/>
             {/* Content Provenance & Source Errata Warnings */}
             <div className="notice-box info">
               <Icon name="file" size={18} />

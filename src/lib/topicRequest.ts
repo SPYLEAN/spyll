@@ -1,0 +1,4 @@
+export const TOPIC_REQUEST_PREFIX='Topic request: ';
+export const TOPIC_REQUEST_KINDS=['Beginner explanation','Visual explanation / diagram','More MCQs','Worked examples','Exam-ready notes','Missing topic'] as const;
+export function topicRequestMessage(topic:string,subject:string,module:string,kind:string,details:string){return TOPIC_REQUEST_PREFIX+topic.trim().slice(0,180)+'\nSubject: '+subject+'\nScope: '+module+'\nRequested: '+kind+'\nDetails: '+(details.trim().slice(0,1000)||'No additional details.');}
+export function parseTopicRequest(message:string){if(!message.startsWith(TOPIC_REQUEST_PREFIX))return null;const [first,subject,scope,kind,...details]=message.split('\n');if(!subject?.startsWith('Subject: ')||!scope?.startsWith('Scope: ')||!kind?.startsWith('Requested: '))return null;return {topic:first.slice(TOPIC_REQUEST_PREFIX.length),subject:subject.slice(9),scope:scope.slice(7),kind:kind.slice(11),details:details.join('\n').replace(/^Details: /,'')};}
