@@ -41,6 +41,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const mobileMenuRef=useModalFocus(mobileMenuOpen,()=>setMobileMenuOpen(false));
   const isStress = settings.mode === 'stress';
   const isReading = settings.mode === 'reading';
+  useEffect(()=>{if(!isReading)setSidebarCollapsed(false)},[isReading]);
 
   const primaryNav: NavItem[] = [
     { to: '/dashboard', label: 'Dashboard', icon: 'home', essential: true },
@@ -88,6 +89,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </div>
 
+        {!isClosedBookExamActive&&<Link to={headersTo} className={`sidebar-revision-entry${isActive('/headers')?' active':''}`} ariaCurrent={isActive('/headers')?'page':undefined} aria-label="Headers Only"><span className="sidebar-revision-icon"><Icon name="file" size={20}/></span><span className="sidebar-revision-copy"><strong>Headers Only</strong><small>Last-minute revision</small></span><Icon name="arrow-right" size={15}/></Link>}
+
         {activeExam && (
           <Link
             to={`/exam/${activeExam.id}`}
@@ -104,7 +107,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <nav className="sidebar-nav">
           <div className="sidebar-section-label">{isStress ? 'Focus Path' : 'Study OS'}</div>
-          {visiblePrimary.map((item) => (
+          {visiblePrimary.filter(item=>item.label!=='Headers Only').map((item) => (
             <Link
               key={item.to}
               to={item.to}
@@ -214,6 +217,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   Show menu
                 </button>
               )}
+              {sidebarCollapsed&&!isClosedBookExamActive&&<Link to={headersTo} className="btn btn-sm btn-secondary desktop-headers-shortcut"><Icon name="file" size={16}/>Headers Only</Link>}
               {isClosedBookExamActive ? (
                 <div className="badge badge-yellow" style={{ padding: '7px 14px', fontSize: '0.82rem' }}>
                   <Icon name="bolt" size={14} />

@@ -1772,3 +1772,19 @@ table.spyll-table th {
 [data-reduced-motion="true"] .launch-tool,[data-reduced-motion="true"] .move-art img{transition:none!important;transform:none!important}
 
 .route-loading{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:650}.route-loading img{object-fit:contain}.swm-celebration-art{object-fit:contain;display:block;margin:auto}.swm-celebration-copy{font-weight:750;text-align:center;margin:0}[data-mode="stress"] .swm-celebration-art,[data-mode="stress"] .swm-celebration-copy,[data-mode="reading"] .swm-celebration-art,[data-mode="reading"] .swm-celebration-copy,[data-mode="stress"] .route-loading img,[data-mode="reading"] .route-loading img{display:none}.study-moment-retry{color:var(--muted)}
+
+/* Dedicated desktop revision entry stays above the scrollable navigation. */
+@media(min-width:1024px){
+ .app-shell .app-sidebar{overflow:hidden;gap:12px}
+ .app-sidebar>.row-between,.app-sidebar>.sidebar-revision-entry,.app-sidebar>.card,.app-sidebar>.stack-sm{flex-shrink:0;min-width:0}
+ .app-sidebar>.sidebar-nav{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px 3px;scrollbar-width:thin}
+ .sidebar-revision-entry{display:flex;align-items:center;gap:9px;padding:10px 9px;min-height:56px;background:var(--surface-alt);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:9px;color:var(--text);text-decoration:none}
+ .sidebar-revision-entry:hover,.sidebar-revision-entry.active{background:var(--soft);border-color:var(--accent)}
+ .sidebar-revision-icon{display:grid;place-items:center;width:34px;height:34px;flex-shrink:0;border-radius:7px;background:var(--soft);color:var(--accent-strong)}
+ .sidebar-revision-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;line-height:1.2}
+ .sidebar-revision-copy strong{font-size:.88rem;font-weight:800}
+ .sidebar-revision-copy small{font-size:.69rem;color:var(--muted)}
+ .sidebar-revision-entry>svg{flex-shrink:0;color:var(--accent-strong)}
+ .desktop-headers-shortcut{margin-left:6px;white-space:nowrap}
+}
+@media(max-width:1023px){.sidebar-revision-entry{display:none}}
