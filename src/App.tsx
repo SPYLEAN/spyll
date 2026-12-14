@@ -39,7 +39,7 @@ const StudioPage = lazy(() => import('./studio/StudioPage'));
 function RouteLoader() {
   return (
     <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--muted)' }}>
-      Loading spyll...
+      <span role="status" className="route-loading"><img src="/assets/mascots/spyll-mascot-blue.svg" alt="" width={72} height={46}/><span>Loading your study space…</span></span>
     </div>
   );
 }

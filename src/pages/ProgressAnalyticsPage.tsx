@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 14: Study Progress & Mastery Analytics (SCORE Engine)
  * Computes honest real local metrics only — separates auto-graded objective accuracy
@@ -28,7 +29,7 @@ export default function ProgressAnalyticsPage() {
     <div className="stack-lg">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Score & Mastery Analytics</h1>
+          <h1 className="page-title">Score & Mastery Analytics</h1><StudyMoment kind="focus" text="Progress is personal. Every concept counts."/>
           <p className="page-subtitle">
             Real on-device metrics computed strictly from your study sessions, self-assessed mocks, flashcards, and mistakes.
           </p>

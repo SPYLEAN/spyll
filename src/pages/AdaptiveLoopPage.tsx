@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 11: Adaptive Revision Loop (Signature SPYLL LOOP Engine)
  * - Takes unresolved mistakes & due retention rechecks
@@ -66,7 +67,7 @@ export default function AdaptiveLoopPage() {
     <div className="stack-lg" style={{ maxWidth: 880 }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Adaptive Mistake Loop</h1>
+          <h1 className="page-title">Adaptive Mistake Loop</h1><StudyMoment kind={sessionDoneCount>0?'win':'retry'} text={sessionDoneCount>0?'Small wins add up.':'Miss it. Learn it. Try again.'}/>
           <p className="page-subtitle">
             Turn weak spots into solid recall using concept explanations, alternate topic variants, and 2-pass retention verification.
           </p>

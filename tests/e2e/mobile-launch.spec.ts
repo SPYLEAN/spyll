@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 for(const width of [320,390,430]){
  test('three-chapter mobile landing at '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:844});await page.goto('/');
-  await expect(page.getByRole('heading',{name:'Study smart. Spyll it.'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Your syllabus. Less serious.'})).toBeVisible();
   await expect(page.locator('.launch-tools')).toBeVisible();
   await expect(page.locator('.launch-mobile-finale')).toBeVisible();
   await expect(page.locator('#timetable')).toBeHidden();
@@ -24,4 +24,42 @@ test('mobile stress mode hides nonessential navigation and restores it on exit',
  await menu.getByRole('button',{name:'Close menu'}).click();
  const nav=page.getByRole('navigation',{name:'Mobile navigation'});await expect(nav.locator('.mobile-nav-item')).toHaveCount(4);await expect(nav.getByRole('link',{name:'Headers',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Open menu and mode switcher'}).click();await menu.getByRole('button',{name:'Light',exact:true}).click();await expect(menu.getByRole('link',{name:'Flashcards',exact:true})).toBeVisible();await menu.getByRole('button',{name:'Close menu'}).click();await expect(nav.locator('.mobile-nav-item')).toHaveCount(5);
+});
+
+for(const width of [768,1280,1920]){
+ test('campus edition and illustrated learning moves at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Your syllabus. Less serious.'})).toBeVisible();
+  await expect(page.locator('.move-art')).toHaveCount(4);
+  await expect(page.getByRole('heading',{name:'Your campus. Your comeback.'})).toBeVisible();
+  await expect(page.locator('.campus-subject-list a')).toHaveCount(4,{timeout:30000});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.locator('.move-art img').last().scrollIntoViewIfNeeded();
+  await expect.poll(()=>page.locator('.move-art img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBe(true);
+ });
+}
+test('learning personality is visible in light mode but not Reading or Stress mode',async({page})=>{
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/subject/rm-22hss203/module/1?depth=full');
+ await expect(page.locator('.study-moment')).toBeVisible({timeout:30000});
+ const modes=page.getByRole('group',{name:'Product display mode'});
+ await modes.getByRole('button',{name:'Reading Mode',exact:true}).click();
+ await expect(page.locator('.study-moment')).toHaveCount(0);
+ await modes.getByRole('button',{name:'Stress Mode',exact:true}).click();
+ await expect(page.locator('.study-moment')).toHaveCount(0);
+ await modes.getByRole('button',{name:'Light',exact:true}).click();
+ await expect(page.locator('.study-moment')).toBeVisible();
+});
+
+test('touch-enabled phone context can enter the study workspace and select Headers',async({browser,baseURL})=>{
+ const context=await browser.newContext({viewport:{width:390,height:844},deviceScaleFactor:3,hasTouch:true,isMobile:true,baseURL});
+ try{
+  const page=await context.newPage();await page.goto('/');
+  await expect(page.locator('.launch-mobile-finale')).toBeVisible();
+  await page.getByRole('link',{name:'Enter study desk'}).tap();
+  await page.getByRole('button',{name:'Open menu and mode switcher'}).tap();
+  await page.getByRole('dialog',{name:'Navigation and mode menu'}).getByRole('link',{name:'Headers Only',exact:true}).tap();
+  await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
+ }finally{await context.close();}
 });

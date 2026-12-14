@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 5: Module & Topic Reader — DECODE Engine
  * Supports 6 preparation depths:
@@ -253,7 +254,7 @@ export default function ModuleReaderPage({
             {depth === 'rapid' ? (
               <section className="card stack-md" aria-labelledby="rapid-sheet-heading">
                 <div className="row-between"><span className="badge badge-cobalt">LAST MINUTE EDITION</span><span className="badge badge-outline">{pack.subject.shortCode} · M{mod.number}</span></div>
-                <h2 id="rapid-sheet-heading" style={{margin:0}}>One-page notes: {mod.title}</h2>
+                <h2 id="rapid-sheet-heading" style={{margin:0}}>One-page notes: {mod.title}</h2><StudyMoment kind="focus" text="The short version. Make every minute count."/>
                 <p style={{margin:0,color:'var(--muted)',fontSize:'.84rem'}}>Supplementary revision from the supplied Semester V Last Minute Edition; use full notes for context and official course material for verification.</p>
                 {rapidSheet ? <>
                   <div className="card card-compact stack-sm" style={{background:'var(--surface-alt)'}}><strong>In one sentence</strong><p style={{margin:0}}>{rapidSheet.idea}</p></div>
@@ -538,7 +539,7 @@ export default function ModuleReaderPage({
                     </div>
                   </div>
 
-                  <h1 className="page-title">{activeTopic.title}</h1>
+                  <h1 className="page-title">{activeTopic.title}</h1><StudyMoment kind={isStudied?'win':'learn'} text={mod.topics.every(t=>progress.studiedTopicIds[t.id])?'Module complete. Nice work.':isStudied?'One concept down. Keep going.':'One concept at a time.'}/>
 
                   <div className="reading-prose stack-md">
                     {depth === 'zero' && (

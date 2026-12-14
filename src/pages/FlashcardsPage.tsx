@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 12: Flashcards — RECALL Engine
  * Fast mobile & keyboard-friendly flip cards (Space to flip, 1/2/3/4 for Again/Hard/Good/Easy)
@@ -71,7 +72,7 @@ export default function FlashcardsPage() {
     <div className="stack-lg" style={{ maxWidth: 820 }}>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Recall Flashcards</h1>
+          <h1 className="page-title">Recall Flashcards</h1><StudyMoment kind="learn" text="Give your memory a little workout."/>
           <p className="page-subtitle">
             Definitions, formulas, concepts, and 2-mark rapid recall with offline spaced repetition.
           </p>

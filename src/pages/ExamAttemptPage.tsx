@@ -1,3 +1,4 @@
+import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 8: Examination Attempt Interface
  * - Preserves exact pinned packVersion
@@ -290,7 +291,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
                     </label>
                   );
                 })}
-                {locked && <div className="card card-compact stack-sm" role="status"><strong>{currentAns.selectedOptionIndex === currentQ.correctOptionIndex ? 'Correct!' : 'Not quite. Here is why:'}</strong><span>{currentQ.modelAnswer}</span><span style={{fontSize:'0.8rem',color:'var(--muted)'}}>First answer recorded. Continue when ready.</span></div>}
+                {locked && <div className="card card-compact stack-sm" role="status"><strong>{currentAns.selectedOptionIndex === currentQ.correctOptionIndex ? 'Correct!' : 'Not quite. Here is why:'}</strong><StudyMoment kind={currentAns.selectedOptionIndex===currentQ.correctOptionIndex?'win':'retry'} text={currentAns.selectedOptionIndex===currentQ.correctOptionIndex?'That one clicked.':'Good catch. Learn from this one.'}/><span>{currentQ.modelAnswer}</span><span style={{fontSize:'0.8rem',color:'var(--muted)'}}>First answer recorded. Continue when ready.</span></div>}
               </div>
             ) : (
               <div className="stack-sm">
