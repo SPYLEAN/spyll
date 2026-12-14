@@ -56,6 +56,8 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                 </Link>
                 <Link to={`/subject/${pack.subject.id}/module/1?depth=zero`} className="btn btn-secondary"><Icon name="brain" size={16}/><span>Learn from zero</span>
                 </Link>
+                <Link to={`/subject/${pack.subject.id}/module/1?depth=headers`} className="btn btn-secondary"><Icon name="library" size={16}/><span>Headers &amp; key points</span></Link>
+                <Link to={`/subject/${pack.subject.id}/module/1?depth=rapid`} className="btn btn-secondary"><Icon name="file" size={16}/><span>One-page notes</span></Link>
                 <Link to={`/subject/${pack.subject.id}/quiz`} className="btn btn-primary">
                   <Icon name="bolt" size={16} />
                   <span>MCQ Practice ({pack.questions.filter(q => q.type === 'mcq').length})</span>
