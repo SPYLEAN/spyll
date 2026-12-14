@@ -9,6 +9,23 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'rm-22hss203-m4-t6-sample-size':{id:'dRYKi6pIUaU',title:"Cochran's Formula for Sample Size",channel:'Stephanie Glen',focus:'Cochran formula and confidence-level assumptions; use course notes for finite-population adjustment'},
+
+ "rm-22hss203-m1-t6-good-research-and-thinking-barriers":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Justifying research choices; thinking barriers remain in course notes","start":3339},
+ "rm-22hss203-m2-t6-evaluate-and-redesign":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Aligning the question, approach and practical constraints","start":3339},
+ "rm-22hss203-m4-t9-depth-interviews-and-projective-methods-c-085-c-":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Interview and focus-group methods; projective techniques remain in the notes","start":1873},
+ "rm-22hss203-m5-t3-skewness":{"id":"U0NZu6f5TMI","title":"Skewness - Right, Left & Symmetric Distribution","channel":"The Organic Chemistry Tutor","focus":"Skewness, mean, median, mode and boxplots"},
+ "rm-22hss203-m5-t6-choose-the-analysis":{"id":"TEqYnV6KWfY","title":"Research Methodology 101","channel":"Grad Coach","focus":"Choosing qualitative and quantitative analysis methods","start":2408},
+ "bp-23csede11-m4-t2-vite-and-jsx":{"id":"x4rFhThSX04","title":"Learn React JS - Full Beginner’s Tutorial & Practice Projects","channel":"freeCodeCamp.org","focus":"Section 1 covers Vite setup and JSX"},
+ "bp-23csede11-m4-t7-styling-rendering-and-debugging":{"id":"x4rFhThSX04","title":"Learn React JS - Full Beginner’s Tutorial & Practice Projects","channel":"freeCodeCamp.org","focus":"React component styling and rendering in Section 1"},
+ "bp-23csede11-m4-t8-10-mark-app-blueprint":{"id":"x4rFhThSX04","title":"Learn React JS - Full Beginner’s Tutorial & Practice Projects","channel":"freeCodeCamp.org","focus":"Travel Journal project; use course notes for the 10-mark answer structure","start":8279},
+ "bp-23csede11-m5-t1-nosql-and-mongodb-hierarchy":{"id":"ayNI9Q84v8g","title":"Quick Start: How to Perform the CRUD Operations Using MongoDB & Node.js","channel":"MongoDB","focus":"Documents and collections; historical driver examples may differ from current versions","start":531},
+ "bp-23csede11-m5-t4-crud-and-operators":{"id":"ayNI9Q84v8g","title":"Quick Start: How to Perform the CRUD Operations Using MongoDB & Node.js","channel":"MongoDB","focus":"Create/read/update/delete and query operators; check current driver syntax","start":661},
+ "dmnd-23csede21-m3-t1-document-model":{"id":"ayNI9Q84v8g","title":"Quick Start: How to Perform the CRUD Operations Using MongoDB & Node.js","channel":"MongoDB","focus":"Document and collection storage model","start":531},
+ "dmnd-23csede21-m3-t3-mongodb-features":{"id":"ayNI9Q84v8g","title":"Quick Start: How to Perform the CRUD Operations Using MongoDB & Node.js","channel":"MongoDB","focus":"Document operations and query features; not a complete feature survey","start":531},
+ "dmnd-23csede21-m2-t1-distribution-models":{"id":"bI8Ry6GhMSE","title":"Database Replication Explained (in 5 Minutes)","channel":"Exponent","focus":"Replication as one distribution model; sharding is covered separately in notes"},
+ "dmnd-23csede21-m2-t3-primary-secondary-replication":{"id":"bI8Ry6GhMSE","title":"Database Replication Explained (in 5 Minutes)","channel":"Exponent","focus":"Replication basics and leader-based examples"},
+
  "bcst-22hss101-m3-t5-cover-letter-and-video-r-sum":{"id":"3etzKSdtvxE","title":"How to Write a Cover Letter That Sounds Like YOU (and Gets Noticed)","channel":"Harvard Business Review","focus":"Cover letter preparation; video résumé requirements remain in the syllabus"},
  "bcst-22hss101-m4-t4-rapport-and-interpersonal-skills":{"id":"eIho2S0ZahI","title":"How to Speak So That People Want to Listen","channel":"TED","focus":"Speaking with empathy and building listener engagement"},
  "bcst-22hss101-m1-t5-verbal-and-nonverbal-communication":{"id":"eIho2S0ZahI","title":"How to Speak So That People Want to Listen","channel":"TED","focus":"Voice, delivery and verbal expression; nonverbal communication is covered in the notes"},

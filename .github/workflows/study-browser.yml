@@ -33,3 +33,27 @@ jobs:
       - run: npx playwright test tests/e2e/floating-radio.spec.ts tests/e2e/quick-headers-ask.spec.ts tests/e2e/signature-experience.spec.ts tests/e2e/modal-focus.spec.ts tests/e2e/mobile-launch.spec.ts --workers=2
       - if: always()
         run: npm run check:security
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Audit mobile and desktop with 90+ thresholds
+        run: |
+          npm run preview > /tmp/spyll-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          for i in $(seq 1 40); do
+            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ > /dev/null
+          node scripts/quality-lighthouse.mjs

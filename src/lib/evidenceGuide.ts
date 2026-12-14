@@ -39,3 +39,16 @@ export async function generateEvidenceGuide(query:string,evidence:Evidence[],sig
   return validateGuide(raw,evidence);
  }finally{session.destroy();}
 }
+
+/** Stable source-only guide for any device. Keep the first passage as context;
+ * rank the remaining distinct passages by question overlap and original order.
+ * This is deterministic retrieval, not a generative language model. */
+export function extractGuide(query:string,evidence:Evidence[]):GuideStep[]{
+ const first=evidence[0];if(!first)return [];
+ const stop=new Set(['what','when','where','which','with','from','that','this','explain','define','describe','about','does','into','give','your','the','and','for','are','how','why']);
+ const tokenize=(s:string)=>new Set(s.toLowerCase().match(/[a-z0-9]{3,}/g)?.filter(t=>!stop.has(t))??[]);
+ const queryTerms=tokenize(query);
+ const score=(item:Evidence)=>[...tokenize(item.text)].filter(t=>queryTerms.has(t)).length;
+ const rest=evidence.slice(1).map((item,index)=>({item,index,score:score(item)})).sort((a,b)=>b.score-a.score||a.index-b.index);
+ return [first,...rest.slice(0,4).map(x=>x.item)].map(item=>({label:'Key point',evidenceId:item.id}));
+}

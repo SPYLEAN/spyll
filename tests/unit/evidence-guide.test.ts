@@ -1,5 +1,5 @@
 import {describe,expect,it,vi,afterEach} from 'vitest';
-import {generateEvidenceGuide,validateGuide,localModelAvailability} from '../../src/lib/evidenceGuide';
+import {extractGuide,generateEvidenceGuide,validateGuide,localModelAvailability} from '../../src/lib/evidenceGuide';
 const evidence=[{id:1,text:'A primary key identifies a record.'},{id:2,text:'A foreign key references another table.'}];
 afterEach(()=>vi.unstubAllGlobals());
 describe('source-constrained generative guide',()=>{
@@ -18,5 +18,14 @@ describe('source-constrained generative guide',()=>{
   vi.stubGlobal('LanguageModel',{availability:async()=>'available',create:async()=>({prompt,destroy})});
   expect(await generateEvidenceGuide('Explain keys',evidence,new AbortController().signal)).toEqual([{label:'Definition',evidenceId:1}]);
   expect(destroy).toHaveBeenCalledOnce();
+ });
+});
+
+describe('cross-device source-only fallback',()=>{
+ it('keeps context and prioritizes question-relevant original passages',()=>{
+  const passages=[{id:1,text:'Database overview'},{id:2,text:'Indexing and query plans'},{id:3,text:'Replication and availability'},{id:4,text:'Replication between nodes'},{id:5,text:'Document models'},{id:6,text:'Other data types'}];
+  expect(extractGuide('Explain database replication',passages).map(x=>x.evidenceId)).toEqual([1,3,4,2,5]);
+  expect(extractGuide('anything',[])).toEqual([]);
+  expect(extractGuide('anything',passages)).toHaveLength(5);
  });
 });
