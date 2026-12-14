@@ -1,8 +1,8 @@
 // Local tracks first when available; lightweight generated audio works without any assets or network.
 import {LIBRARY} from './audio-library.generated.js';
 const pathFor=name=>LIBRARY[name]?.path||'/audio/'+name;
-export const TRACKS = ['lofi-1.mp3','lofi-2.mp3','lofi-3.mp3'].map(pathFor);
-export const TRACK_TITLES = ['Chapter By Lamplight','2 AM Debug Loop','Terminal Rain'];
+export const TRACKS = Array.from({length:9},(_,i)=>pathFor(`lofi-${i+1}.mp3`));
+export const TRACK_TITLES = ["Chapter By Lamplight","2 AM Debug Loop","Terminal Rain","Coffee Ring Notebook","Almost Floating","Midnight Window Glow","Stacks of Quiet Books","Window Seat Daydream","Moon Through Bamboo"];
 const PATHS={rain:pathFor('rain.mp3'),wind:pathFor('wind.mp3')};
 const DEFAULTS={lofi:.65,rain:.35,wind:.20};
 const CHORDS=[
@@ -14,7 +14,7 @@ function synth(ctx,channel,track=0){
   const rate=22050,seconds=channel==='lofi'?16:12;
   const buffer=ctx.createBuffer(1,rate*seconds,rate),a=buffer.getChannelData(0);
   if(channel==='lofi'){
-    const chords=CHORDS[track]||CHORDS[0];
+    const chords=CHORDS[track%CHORDS.length];
     const twoPi=2*Math.PI;
     for(let c=0;c<4;c++){
       const notes=chords[c].map(m=>440*Math.pow(2,(m-69)/12));
@@ -45,7 +45,7 @@ function synth(ctx,channel,track=0){
 }
 export class AmbienceMixer {
   constructor(onStatus=()=>{}){
-    this.onStatus=onStatus;this.ctx=null;this.master=null;this.voices={};this.cache=new Map();this.files=new Map();this.pending=new Map();this.generation=0;this.enabled=false;this.levels={...DEFAULTS};this.track=0;
+    this.onStatus=onStatus;this.ctx=null;this.master=null;this.voices={};this.cache=new Map();this.files=new Map();this.pending=new Map();this.generation=0;this.enabled=false;this.levels={...DEFAULTS};this.track=0;this.musicPaused=false;this.offset=0;this.masterLevel=1;this.repeat=false;this.onTrackEnd=()=>{};
   }
   async unlock(){
     try{
@@ -53,15 +53,15 @@ export class AmbienceMixer {
       if(!C){this.onStatus('Audio is unavailable in this browser.');return false;}
       if(!this.ctx||this.ctx.state==='closed'){
         try{this.ctx=new C({sampleRate:24000});}catch{this.ctx=new C();}
-        this.master=this.ctx.createGain();this.master.gain.value=.38;this.master.connect(this.ctx.destination);
+        this.master=this.ctx.createGain();this.master.gain.value=.38*this.masterLevel;this.master.connect(this.ctx.destination);
       }
       if(this.ctx.state!=='running')await this.ctx.resume();
       return this.ctx.state==='running';
     }catch{this.onStatus('Tap sound again to enable audio.');return false;}
   }
   configure(levels,track){
-    this.levels={...levels};const old=this.track;this.track=track;
-    if(old!==track){this.files.delete(TRACKS[old]);this.pending.get(TRACKS[old])?.abort();if(this.enabled){this.stopVoice('lofi');this.ensureVoice('lofi');}}
+    this.levels={...levels};this.masterLevel=Number.isFinite(levels.master)?Math.max(0,Math.min(1,levels.master)):1;this.repeat=Boolean(levels.repeat);if(this.master&&this.ctx)this.master.gain.setTargetAtTime(.38*this.masterLevel,this.ctx.currentTime,.08);const old=this.track;this.track=track;
+    if(old!==track){this.offset=0;this.files.delete(TRACKS[old]);const pending=this.pending.get(TRACKS[old]);pending?.abort();this.pending.delete(TRACKS[old]);if(this.enabled){this.stopVoice('lofi');this.ensureVoice('lofi');}}
     for(const key of ['lofi','rain','wind']){
       const voice=this.voices[key];if(voice&&this.ctx)voice.gain.gain.setTargetAtTime(this.levels[key]||0,this.ctx.currentTime,.08);
       if(this.enabled&&this.levels[key]>0&&!voice)this.ensureVoice(key);
@@ -69,37 +69,38 @@ export class AmbienceMixer {
   }
   async enable(){
     const ok=await this.unlock();if(!ok)return false;
-    this.enabled=true;this.master.gain.setTargetAtTime(.38,this.ctx.currentTime,.06);
+    this.enabled=true;this.master.gain.setTargetAtTime(.38*this.masterLevel,this.ctx.currentTime,.06);
     for(const key of ['lofi','rain','wind'])if(this.levels[key]>0)this.ensureVoice(key);
     this.onStatus('Sound on · built-in ambience works offline.');return true;
   }
   stopVoice(key){
     const v=this.voices[key];if(!v)return;
-    try{v.source.stop();v.source.disconnect();v.filter?.disconnect();v.gain.disconnect();}catch{}
+    try{v.source.onended=null;v.source.stop();v.source.disconnect();v.filter?.disconnect();v.gain.disconnect();}catch{}
     delete this.voices[key];
   }
   disable(){
-    this.enabled=false;this.generation++;
+    this.offset=this.position().elapsed;this.enabled=false;this.generation++;
     for(const key of Object.keys(this.voices))this.stopVoice(key);
     for(const controller of this.pending.values())controller.abort();
     this.pending.clear();
     this.onStatus('Sound off. Your timer continues.');
   }
   attach(key,buffer,procedural){
-    if(!this.enabled||!this.ctx||!this.master)return;
+    if(!this.enabled||!this.ctx||!this.master||(key==='lofi'&&this.musicPaused))return;
     this.stopVoice(key);
-    const source=this.ctx.createBufferSource();source.buffer=buffer;source.loop=true;
+    const source=this.ctx.createBufferSource();source.buffer=buffer;source.loop=key!=='lofi'||procedural;
     const gain=this.ctx.createGain();gain.gain.value=0;
     let filter=null;
     if(procedural&&key!=='lofi'){
       filter=this.ctx.createBiquadFilter();filter.type=key==='rain'?'bandpass':'lowpass';filter.frequency.value=key==='rain'?3200:420;filter.Q.value=key==='rain'?.6:.45;source.connect(filter);filter.connect(gain);
     }else source.connect(gain);
-    gain.connect(this.master);source.start();
+    gain.connect(this.master);const offset=key==='lofi'?Math.min(this.offset,Math.max(0,buffer.duration-.05)):0;source.start(0,offset);
     gain.gain.setTargetAtTime(this.levels[key]||0,this.ctx.currentTime,.1);
-    this.voices[key]={source,gain,filter};
+    this.voices[key]={source,gain,filter,started:this.ctx.currentTime,offset,duration:buffer.duration,procedural};
+    if(key==='lofi'&&!procedural)source.onended=()=>{if(this.voices.lofi?.source!==source||!this.enabled||this.musicPaused)return;this.stopVoice('lofi');this.offset=0;this.onTrackEnd();};
   }
   ensureVoice(key){
-    if(!this.enabled||!this.ctx||this.voices[key])return;
+    if(!this.enabled||!this.ctx||this.voices[key]||(key==='lofi'&&this.musicPaused))return;
     const track=this.track,path=key==='lofi'?TRACKS[track]:PATHS[key],cacheKey=key==='lofi'?key+track:key;
     if(this.files.has(path)){this.attach(key,this.files.get(path),false);return;}
     if(!this.cache.has(cacheKey))this.cache.set(cacheKey,synth(this.ctx,key,track));
@@ -114,11 +115,25 @@ export class AmbienceMixer {
       const buf=await response.arrayBuffer();
       if(buf.byteLength>25*1024*1024||!this.ctx)return;
       const decoded=await this.ctx.decodeAudioData(buf);
-      if(key==='lofi'&&track!==this.track)return;
+      if(controller.signal.aborted||gen!==this.generation||(key==='lofi'&&track!==this.track))return;
       this.files.set(path,decoded);
       if(this.enabled&&gen===this.generation){this.attach(key,decoded,false);this.onStatus('Sound on · self-hosted audio ready.');}
     }).catch(()=>{}).finally(()=>{clearTimeout(timeout);if(this.pending.get(path)===controller)this.pending.delete(path);});
   }
+  position(){
+    const v=this.voices.lofi;
+    const duration=v?.duration||this.files.get(TRACKS[this.track])?.duration||0;
+    const raw=v&&this.ctx?v.offset+Math.max(0,this.ctx.currentTime-v.started):this.offset;
+    return {elapsed:duration?(v?.procedural?raw%duration:Math.min(raw,duration)):0,duration,fallback:Boolean(v?.procedural)};
+  }
+  pauseMusic(){this.offset=this.position().elapsed;this.musicPaused=true;this.stopVoice('lofi');}
+  resumeMusic(){this.musicPaused=false;if(this.enabled)this.ensureVoice('lofi');}
+  seek(seconds){
+    const {duration}=this.position();if(!duration||!Number.isFinite(seconds))return;
+    this.offset=Math.max(0,Math.min(seconds,Math.max(0,duration-.05)));
+    this.stopVoice('lofi');if(this.enabled&&!this.musicPaused)this.ensureVoice('lofi');
+  }
+  restart(){this.offset=0;this.stopVoice('lofi');if(this.enabled&&!this.musicPaused)this.ensureVoice('lofi');}
   chime(){
     if(!this.ctx||this.ctx.state!=='running'||!this.master)return false;
     const t=this.ctx.currentTime;

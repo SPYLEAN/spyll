@@ -14,7 +14,7 @@ const safeRead=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key)|
 const safeWrite=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val));return true}catch{return false}};
 const safeOwner=()=>{try{return localStorage.getItem(AUDIO_OWNER_KEY)}catch{return null}};
 const clamp=(v,def)=>Number.isFinite(v)?Math.max(0,Math.min(1,v)):def;
-function readMix(){const m=safeRead(MIX_KEY,{});return {lofi:clamp(m.lofi,.65),rain:clamp(m.rain,.35),wind:clamp(m.wind,.20),track:[0,1,2].includes(m.track)?m.track:0,chime:m.chime!==false};}
+function readMix(){const m=safeRead(MIX_KEY,{});return {lofi:clamp(m.lofi,.65),rain:clamp(m.rain,.35),wind:clamp(m.wind,.20),track:Number.isInteger(m.track)&&m.track>=0&&m.track<TRACK_TITLES.length?m.track:0,master:clamp(m.master,1),shuffle:m.shuffle===true,repeat:m.repeat===true,chime:m.chime!==false};}
 const template=`
 <div class="swm-bar" role="group" aria-label="Study With Me timer">
   <button type="button" class="swm-expand swm-clock-button" data-action="expand" aria-label="Open Study With Me" aria-expanded="false"><i class="swm-dot" aria-hidden="true"></i><span class="swm-mini-text"><span class="swm-mini-title">Study with me</span><span class="swm-mini-clock">01:00:00</span></span></button>
@@ -35,7 +35,21 @@ const template=`
       <p class="swm-note">Your countdown stays saved on this browser. Pause whenever you need a break.</p>
     </section>
     <section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Ambience mixer</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
-      <label class="swm-track-label" for="swm-track">Lo-fi track</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select>
+      <div class="swm-player" role="group" aria-label="Music player">
+      <span class="swm-kicker">NOW PLAYING · SPYLL. RADIO</span>
+      <strong class="swm-song-title"></strong><span class="swm-song-count"></span>
+      <div class="swm-time-row"><span class="swm-elapsed">0:00</span><span class="swm-duration">0:00</span></div>
+      <input type="range" id="swm-seek" aria-label="Music playback position" min="0" max="1" value="0" step="0.1" disabled/>
+      <div class="swm-transport">
+        <button type="button" class="swm-button" data-action="shuffle" aria-label="Shuffle tracks" aria-pressed="false">Shuffle</button>
+        <button type="button" class="swm-icon" data-action="previous" aria-label="Previous track">|◀</button>
+        <button type="button" class="swm-button swm-primary" data-action="music" aria-label="Play music">${icon('play')}</button>
+        <button type="button" class="swm-icon" data-action="next" aria-label="Next track">▶|</button>
+        <button type="button" class="swm-button" data-action="repeat" aria-label="Repeat track" aria-pressed="false">Repeat</button>
+      </div>
+      <div class="swm-channel"><label for="swm-master">Master volume</label><output id="swm-master-value" for="swm-master"></output><input id="swm-master" data-channel="master" type="range" min="0" max="100" step="1"/></div>
+      </div>
+      <label class="swm-track-label" for="swm-track">Choose a track · 9 songs</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select>
       ${[['lofi','Lo-fi beats'],['rain','Soft rain'],['wind','Soft wind']].map(([k,l])=>'<div class="swm-channel"><label for="swm-'+k+'">'+l+'</label><output id="swm-'+k+'-value" for="swm-'+k+'"></output><input id="swm-'+k+'" data-channel="'+k+'" type="range" min="0" max="100" step="1"/></div>').join('')}
       <label class="swm-check"><input type="checkbox" id="swm-chime"/> Gentle completion chime (when sound is enabled)</label>
       <p class="swm-note swm-audio-status" role="status">Sound is off. Tap Enable sound to start.</p>
@@ -59,10 +73,28 @@ export function mountStudyWithMe(host,options={}){
     minutes.value=String(state.duration/60000);
     all('[data-preset]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.preset===state.selectedPreset)));
     $('#swm-track').value=String(mix.track);
-    for(const k of ['lofi','rain','wind']){$('#swm-'+k).value=String(Math.round(mix[k]*100));$('#swm-'+k+'-value').textContent=Math.round(mix[k]*100)+'%';}
+    for(const k of ['lofi','rain','wind','master']){$('#swm-'+k).value=String(Math.round(mix[k]*100));$('#swm-'+k+'-value').textContent=Math.round(mix[k]*100)+'%';}
     $('#swm-chime').checked=mix.chime;
+    $('[data-action="shuffle"]').setAttribute('aria-pressed',String(mix.shuffle));$('[data-action="repeat"]').setAttribute('aria-pressed',String(mix.repeat));
+  }
+  const timeLabel=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+  let seeking=false;
+  function chooseTrack(index){mix.track=(index+TRACK_TITLES.length)%TRACK_TITLES.length;mixer.configure(mix,mix.track);saveMix();syncControls();draw();}
+  function nextTrack(){if(mix.shuffle){const offset=1+Math.floor(Math.random()*(TRACK_TITLES.length-1));chooseTrack(mix.track+offset);}else chooseTrack(mix.track+1);}
+  mixer.onTrackEnd=()=>{if(mix.repeat)mixer.restart();else nextTrack();};
+  function drawPlayer(){
+    const pos=mixer.position(),playing=sound&&!mixer.musicPaused;
+    $('.swm-song-title').textContent=TRACK_TITLES[mix.track];
+    $('.swm-song-count').textContent=(mix.track+1)+' of '+TRACK_TITLES.length+' · '+(pos.fallback?'Offline / loading preview':'Open Lo-Fi');
+    const button=$('[data-action="music"]'),label=playing?'Pause music':'Play music';
+    if(button.getAttribute('aria-label')!==label){button.setAttribute('aria-label',label);button.innerHTML=icon(playing?'pause':'play');}
+    button.disabled=soundBusy;
+    const seek=$('#swm-seek');seek.disabled=!pos.duration||pos.fallback;
+    if(!seeking){seek.max=String(pos.duration||1);seek.value=String(pos.elapsed);}
+    $('.swm-elapsed').textContent=timeLabel(pos.elapsed);$('.swm-duration').textContent=timeLabel(pos.duration);
   }
   function draw(){
+    drawPlayer();
     const ms=remainingMs(state),phase=phaseFor(state),complete=Boolean(state.completedAt);
     const clock=formatCountdown(ms);
     host.dataset.phase=phase;host.dataset.running=String(state.isRunning);host.dataset.tick=String(state.isRunning&&ms>0&&ms<=60000);
@@ -144,18 +176,25 @@ export function mountStudyWithMe(host,options={}){
         save();draw();break;
       case 'reset':reset();break;
       case 'sound':void toggleSound();break;
+      case 'music':if(sound){if(mixer.musicPaused)mixer.resumeMusic();else mixer.pauseMusic();draw();}else{mixer.resumeMusic();void toggleSound();}break;
+      case 'previous':if(mixer.position().elapsed>3)mixer.restart();else chooseTrack(mix.track-1);draw();break;
+      case 'next':nextTrack();break;
+      case 'shuffle':mix.shuffle=!mix.shuffle;saveMix();syncControls();draw();break;
+      case 'repeat':mix.repeat=!mix.repeat;saveMix();syncControls();draw();break;
       case 'retry':if(!isExam){close();options.navigate?.('/loop');}break;
     }
   }
   function onInput(e){
     const key=e.target.dataset.channel;
-    if(!['lofi','rain','wind'].includes(key))return;
+    if(e.target.id==='swm-seek'){seeking=true;return;}
+    if(!['lofi','rain','wind','master'].includes(key))return;
     mix[key]=Math.max(0,Math.min(1,Number(e.target.value)/100));
     $('#swm-'+key+'-value').textContent=Math.round(mix[key]*100)+'%';
     void mixer.unlock();mixer.configure(mix,mix.track);saveMix();
   }
   function onChange(e){
-    if(e.target.id==='swm-track'){mix.track=Number(e.target.value);void mixer.unlock();mixer.configure(mix,mix.track);saveMix();}
+    if(e.target.id==='swm-seek'){seeking=false;mixer.seek(Number(e.target.value));draw();}
+    if(e.target.id==='swm-track'){chooseTrack(Number(e.target.value));}
     if(e.target.id==='swm-chime'){mix.chime=e.target.checked;saveMix();}
   }
   function onStorage(e){
