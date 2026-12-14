@@ -35,8 +35,14 @@ for(const width of [768,1280,1920]){
   await expect(page.getByRole('heading',{name:'Your campus. Your comeback.'})).toBeVisible();
   await expect(page.locator('.campus-subject-list a')).toHaveCount(4,{timeout:30000});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  await page.locator('.move-art img').last().scrollIntoViewIfNeeded();
-  await expect.poll(()=>page.locator('.move-art img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBe(true);
+  const images=page.locator('.move-art img');
+  for(let i=0;i<4;i++){
+    await images.nth(i).scrollIntoViewIfNeeded();
+    await expect.poll(()=>images.nth(i).evaluate(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0)).toBe(true);
+  }
+  const sources=await images.evaluateAll(imgs=>imgs.map(i=>i.getAttribute('src')));
+  expect(new Set(sources).size).toBe(4);
+  await expect(page.locator('.campus-ticket-art img')).toHaveAttribute('src',/spyll-campus-v2/);
  });
 }
 test('learning personality is visible in light mode but not Reading or Stress mode',async({page})=>{
@@ -62,4 +68,14 @@ test('touch-enabled phone context can enter the study workspace and select Heade
   await page.getByRole('dialog',{name:'Navigation and mode menu'}).getByRole('link',{name:'Headers Only',exact:true}).tap();
   await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
  }finally{await context.close();}
+});
+
+test('cloud motion is decorative, optional and does not intercept navigation',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/');
+ await expect(page.locator('.cloud-scroll-companion')).toHaveAttribute('aria-hidden','true');
+ expect(await page.locator('.cloud-scroll-companion').evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await expect(page.locator('.cloud-scroll-companion')).toBeHidden();
+ await page.getByRole('link',{name:'Enter study desk'}).click();
+ await expect(page).toHaveURL(/\/dashboard$/);
 });
