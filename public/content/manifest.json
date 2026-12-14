@@ -1,0 +1,167 @@
+{
+  "schemaVersion": "spyll.manifest.v1",
+  "manifestVersion": "2026.12.14.1",
+  "updatedAt": "2026-12-14T15:30:00+05:30",
+  "cohort": {
+    "university": "JAIN (Deemed-to-be University), Bengaluru",
+    "programme": "B.Tech Computer Science and Engineering",
+    "admissionBatch": "2024",
+    "academicYear": "Third Year",
+    "semester": "Fifth Semester",
+    "cohort": "CSE / CSETWO",
+    "campaign": "December 2026 Regular End-Semester Examinations",
+    "timezone": "Asia/Kolkata"
+  },
+  "announcements": [
+    {
+      "id": "ann-rm-dec15",
+      "title": "Research Methodology (22HSS203) is ready offline",
+      "body": "All 5 modules, 216 deduplicated questions, 22 formulas, 8 interactive calculators, and verified IA2 errata warnings are packaged.",
+      "severity": "info",
+      "publishedAt": "2026-12-14T15:30:00+05:30"
+    }
+  ],
+  "subjects": [
+    {
+      "id": "rm-22hss203",
+      "code": "22HSS203",
+      "shortCode": "RM",
+      "name": "Research Methodology",
+      "stream": "core",
+      "streamLabel": "Core (All CSE / CSETWO)",
+      "examDate": "2026-12-15",
+      "examStartIso": "2026-12-15T09:00:00+05:30",
+      "examEndIso": "2026-12-15T12:00:00+05:30",
+      "durationMinutes": 180,
+      "accentToken": "cobalt",
+      "tagline": "Methods, experimental design, NOIR scaling, sampling & statistical analysis.",
+      "verificationStatus": "verified_with_notes",
+      "packVersion": "1.0.0",
+      "publishedAt": "2026-12-14T15:30:00+05:30",
+      "url": "/content/packs/rm-22hss203/1.0.0/pack.json",
+      "bytes": 776375,
+      "sha256": "52fa47996089b585e6695ecdb8fd836e62613fe2131c89634e60234d0d35e341",
+      "counts": {
+        "modules": 5,
+        "topics": 56,
+        "questions": 216,
+        "flashcards": 202
+      }
+    },
+    {
+      "id": "bcst-22hss101",
+      "code": "22HSS101",
+      "shortCode": "BCST",
+      "name": "Business Communication and Story Telling",
+      "stream": "core",
+      "streamLabel": "Core (All CSE / CSETWO)",
+      "examDate": "2026-12-17",
+      "examStartIso": "2026-12-17T09:00:00+05:30",
+      "examEndIso": "2026-12-17T12:00:00+05:30",
+      "durationMinutes": 180,
+      "accentToken": "pink",
+      "tagline": "Narrative persuasion, business writing, reports, résumés, negotiation & presentations.",
+      "verificationStatus": "verified_partial_practice",
+      "packVersion": "1.0.0",
+      "publishedAt": "2026-12-14T15:30:00+05:30",
+      "url": "/content/packs/bcst-22hss101/1.0.0/pack.json",
+      "bytes": 280473,
+      "sha256": "bda8e8f6593735458e4c736b4cd716b6cc92282d7e0835aa6ba3684d929f5070",
+      "counts": {
+        "modules": 5,
+        "topics": 37,
+        "questions": 119,
+        "flashcards": 100
+      }
+    },
+    {
+      "id": "bp-23csede11",
+      "code": "23CSEDE11",
+      "shortCode": "BP",
+      "name": "Back End Programming",
+      "stream": "elective-bp",
+      "streamLabel": "Elective Stream A (23CSEDE11)",
+      "examDate": "2026-12-18",
+      "examStartIso": "2026-12-18T09:00:00+05:30",
+      "examEndIso": "2026-12-18T12:00:00+05:30",
+      "durationMinutes": 180,
+      "accentToken": "mint",
+      "tagline": "HTTP servers, Node.js runtime, Express REST APIs, React UI & MongoDB/Mongoose.",
+      "verificationStatus": "verified_partial_practice",
+      "packVersion": "1.0.0",
+      "publishedAt": "2026-12-14T15:30:00+05:30",
+      "url": "/content/packs/bp-23csede11/1.0.0/pack.json",
+      "bytes": 330005,
+      "sha256": "e113c3e03f38e6d7e9830d4120ab10b4f66b9a117319e02c22023491e304991f",
+      "counts": {
+        "modules": 5,
+        "topics": 37,
+        "questions": 151,
+        "flashcards": 98
+      }
+    },
+    {
+      "id": "dmnd-23csede21",
+      "code": "23CSEDE21",
+      "shortCode": "DMND",
+      "name": "Data Modelling with NoSQL Databases",
+      "stream": "elective-dmnd",
+      "streamLabel": "Elective Stream B (23CSEDE21)",
+      "examDate": "2026-12-18",
+      "examStartIso": "2026-12-18T09:00:00+05:30",
+      "examEndIso": "2026-12-18T12:00:00+05:30",
+      "durationMinutes": 180,
+      "accentToken": "lavender",
+      "tagline": "Aggregate models, CAP & distribution, Key-Value, Document, Column-Family & Graph DBs.",
+      "verificationStatus": "verified_with_caution",
+      "packVersion": "1.0.0",
+      "publishedAt": "2026-12-14T15:30:00+05:30",
+      "url": "/content/packs/dmnd-23csede21/1.0.0/pack.json",
+      "bytes": 406662,
+      "sha256": "7963b3ebacc2526e7ce9c55132bc77d31ad25db03cd8d93463e09215e8e8be76",
+      "counts": {
+        "modules": 5,
+        "topics": 36,
+        "questions": 152,
+        "flashcards": 109
+      }
+    }
+  ],
+  "completedArchive": [
+    {
+      "code": "26SWGAI04",
+      "name": "AI in Leadership and Governance",
+      "examDate": "2026-12-04",
+      "examStartIso": "2026-12-04T09:00:00+05:30",
+      "examEndIso": "2026-12-04T12:00:00+05:30"
+    },
+    {
+      "code": "23CSE506",
+      "name": "Essentials of Machine Learning",
+      "examDate": "2026-12-05",
+      "examStartIso": "2026-12-05T09:00:00+05:30",
+      "examEndIso": "2026-12-05T12:00:00+05:30"
+    },
+    {
+      "code": "23CSE503",
+      "name": "Advanced Computer Networks",
+      "examDate": "2026-12-08",
+      "examStartIso": "2026-12-08T09:00:00+05:30",
+      "examEndIso": "2026-12-08T12:00:00+05:30"
+    },
+    {
+      "code": "23CSE530",
+      "name": "Software Testing",
+      "examDate": "2026-12-10",
+      "examStartIso": "2026-12-10T09:00:00+05:30",
+      "examEndIso": "2026-12-10T12:00:00+05:30"
+    },
+    {
+      "code": "24CSE505",
+      "name": "Essentials of Artificial Intelligence",
+      "examDate": "2026-12-12",
+      "examStartIso": "2026-12-12T09:00:00+05:30",
+      "examEndIso": "2026-12-12T12:00:00+05:30"
+    }
+  ]
+}

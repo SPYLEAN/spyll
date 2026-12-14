@@ -1,0 +1,417 @@
+{
+  "generatedAt": "2026-12-14T15:30:00+05:30",
+  "schemaVersion": "spyll.pack.v1",
+  "packVersion": "1.0.0",
+  "cohort": {
+    "university": "JAIN (Deemed-to-be University), Bengaluru",
+    "programme": "B.Tech Computer Science and Engineering",
+    "admissionBatch": "2024",
+    "academicYear": "Third Year",
+    "semester": "Fifth Semester",
+    "cohort": "CSE / CSETWO",
+    "campaign": "December 2026 Regular End-Semester Examinations",
+    "timezone": "Asia/Kolkata"
+  },
+  "completedArchive": [
+    {
+      "code": "26SWGAI04",
+      "name": "AI in Leadership and Governance",
+      "examDate": "2026-12-04",
+      "examStartIso": "2026-12-04T09:00:00+05:30",
+      "examEndIso": "2026-12-04T12:00:00+05:30"
+    },
+    {
+      "code": "23CSE506",
+      "name": "Essentials of Machine Learning",
+      "examDate": "2026-12-05",
+      "examStartIso": "2026-12-05T09:00:00+05:30",
+      "examEndIso": "2026-12-05T12:00:00+05:30"
+    },
+    {
+      "code": "23CSE503",
+      "name": "Advanced Computer Networks",
+      "examDate": "2026-12-08",
+      "examStartIso": "2026-12-08T09:00:00+05:30",
+      "examEndIso": "2026-12-08T12:00:00+05:30"
+    },
+    {
+      "code": "23CSE530",
+      "name": "Software Testing",
+      "examDate": "2026-12-10",
+      "examStartIso": "2026-12-10T09:00:00+05:30",
+      "examEndIso": "2026-12-10T12:00:00+05:30"
+    },
+    {
+      "code": "24CSE505",
+      "name": "Essentials of Artificial Intelligence",
+      "examDate": "2026-12-12",
+      "examStartIso": "2026-12-12T09:00:00+05:30",
+      "examEndIso": "2026-12-12T12:00:00+05:30"
+    }
+  ],
+  "subjects": {
+    "rm-22hss203": {
+      "code": "22HSS203",
+      "name": "Research Methodology",
+      "examDate": "2026-12-15",
+      "stream": "core",
+      "verificationStatus": "verified_with_notes",
+      "rawQuestionCount": 285,
+      "canonicalQuestionCount": 216,
+      "mergedDuplicateGroups": 69,
+      "answerConflictsPreserved": 69,
+      "moduleCount": 5,
+      "topicCount": 56,
+      "flashcardCount": 202,
+      "marksBreakdown": {
+        "2": 45,
+        "5": 94,
+        "10": 77
+      },
+      "moduleQuestionCounts": {
+        "1": 45,
+        "2": 39,
+        "3": 37,
+        "4": 40,
+        "5": 55
+      },
+      "originBreakdown": {
+        "question_bank": 101,
+        "ia_paper": 27,
+        "past_paper": 78,
+        "generated_practice": 10
+      },
+      "packBytes": 776375,
+      "sha256": "52fa47996089b585e6695ecdb8fd836e62613fe2131c89634e60234d0d35e341",
+      "sourceWarnings": [
+        "IA2 Q1 lists 20 responses although the prompt states 30 — state the discrepancy clearly before tabulating.",
+        "IA2 Q4 lists 20 marks (not 30); class width 15 conflicts with starting class 20–29 and several marks fall below 20. State your grouping assumption explicitly without inventing data (width 10 gives 4/6/6/4, mean 29.5; width 15 with 5–19, 20–34, 35–49 gives 4/9/7, mean 29.25).",
+        "IA2 Q5 labels null as H1 and alternative as H2 — use conventional H0/H1 and explain your notation.",
+        "IA2 Q11 frequencies total 50, not 100.",
+        "IA2 Q12 provides 7 x-values and 8 y-values while stating 5 students — note no unique solution without clarification.",
+        "IA2 Q13(a) omits the premise that Dhanya is a diploma student — the intended syllogism is invalid as written."
+      ],
+      "sampleDuplicates": [
+        {
+          "canonicalId": "RM-M1-A1",
+          "mergedIds": [
+            "RM-C-006"
+          ],
+          "question": "Define research.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-A3",
+          "mergedIds": [
+            "RM-C-007"
+          ],
+          "question": "Differentiate between research methods and research methodology.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-A4",
+          "mergedIds": [
+            "RM-C-008"
+          ],
+          "question": "Name the two basic approaches to research.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-A5",
+          "mergedIds": [
+            "RM-C-009"
+          ],
+          "question": "What is abduction? State in one line how it differs from deduction.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-B1",
+          "mergedIds": [
+            "RM-C-042"
+          ],
+          "question": "Explain the different types of research with a suitable example for each.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-B2",
+          "mergedIds": [
+            "RM-C-052"
+          ],
+          "question": "Differentiate between deductive and inductive reasoning, and contrast both with abduction.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-B3",
+          "mergedIds": [
+            "RM-C-053"
+          ],
+          "question": "A college wants to find out why attendance falls in the third semester. Apply the steps of the research process to this ",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-B4",
+          "mergedIds": [
+            "RM-C-041"
+          ],
+          "question": "Illustrate the criteria of good research with a suitable example.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-B5",
+          "mergedIds": [
+            "RM-C-054"
+          ],
+          "question": "Apply an AI literature-discovery tool (e.g., Elicit, Consensus, Semantic Scholar, Connected Papers) to the literature-su",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-C2",
+          "mergedIds": [
+            "RM-C-124"
+          ],
+          "question": "Analyse the psychological barriers to logical and critical thinking and suggest how each can be overcome by following th",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-C3",
+          "mergedIds": [
+            "RM-C-125"
+          ],
+          "question": "Analyse the arguments below, classify each as deductive, inductive or abductive, and justify. (a) Every engineering stud",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-C4",
+          "mergedIds": [
+            "RM-C-126"
+          ],
+          "question": "A mobile company surveys 50 of its loyal customers at its flagship store and announces: 'Brand X is the best-selling and",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M1-C5",
+          "mergedIds": [
+            "RM-C-127"
+          ],
+          "question": "Design a research plan, supported by AI tools, to study the 'Impact of generative-AI tools on the learning outcomes of f",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M2-A1",
+          "mergedIds": [
+            "RM-C-012"
+          ],
+          "question": "Define research design.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "RM-M2-A2",
+          "mergedIds": [
+            "RM-C-015"
+          ],
+          "question": "List any four sources of a research problem.",
+          "hadDifferingAnswers": true
+        }
+      ]
+    },
+    "bcst-22hss101": {
+      "code": "22HSS101",
+      "name": "Business Communication and Story Telling",
+      "examDate": "2026-12-17",
+      "stream": "core",
+      "verificationStatus": "verified_partial_practice",
+      "rawQuestionCount": 121,
+      "canonicalQuestionCount": 119,
+      "mergedDuplicateGroups": 2,
+      "answerConflictsPreserved": 2,
+      "moduleCount": 5,
+      "topicCount": 37,
+      "flashcardCount": 100,
+      "marksBreakdown": {
+        "2": 39,
+        "5": 58,
+        "10": 22
+      },
+      "moduleQuestionCounts": {
+        "1": 42,
+        "2": 21,
+        "3": 23,
+        "4": 19,
+        "5": 14
+      },
+      "originBreakdown": {
+        "question_bank": 24,
+        "past_paper": 13,
+        "ia_paper": 26,
+        "generated_practice": 56
+      },
+      "packBytes": 280473,
+      "sha256": "bda8e8f6593735458e4c736b4cd716b6cc92282d7e0835aa6ba3684d929f5070",
+      "sourceWarnings": [
+        "Official End-Semester scanned PDFs had non-extractable image text; 100-mark full-syllabus papers are labelled as Practice Examinations while 50-mark IA papers follow the verified 2026 IA pattern.",
+        "56 questions are clearly tagged as 'Practice' (spyll. generated practice) and are never presented as past university questions."
+      ],
+      "sampleDuplicates": [
+        {
+          "canonicalId": "BCST-0438",
+          "mergedIds": [
+            "BCST-0459"
+          ],
+          "question": "Define Storytelling in Business Communication.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "BCST-0439",
+          "mergedIds": [
+            "BCST-IA1-2"
+          ],
+          "question": "List any two personal traits of a persuasive speaker.",
+          "hadDifferingAnswers": true
+        }
+      ]
+    },
+    "bp-23csede11": {
+      "code": "23CSEDE11",
+      "name": "Back End Programming",
+      "examDate": "2026-12-18",
+      "stream": "elective-bp",
+      "verificationStatus": "verified_partial_practice",
+      "rawQuestionCount": 157,
+      "canonicalQuestionCount": 151,
+      "mergedDuplicateGroups": 6,
+      "answerConflictsPreserved": 6,
+      "moduleCount": 5,
+      "topicCount": 37,
+      "flashcardCount": 98,
+      "marksBreakdown": {
+        "2": 45,
+        "5": 70,
+        "10": 36
+      },
+      "moduleQuestionCounts": {
+        "1": 30,
+        "2": 30,
+        "3": 31,
+        "4": 31,
+        "5": 29
+      },
+      "originBreakdown": {
+        "question_bank": 69,
+        "ia_paper": 26,
+        "generated_practice": 56
+      },
+      "packBytes": 330005,
+      "sha256": "e113c3e03f38e6d7e9830d4120ab10b4f66b9a117319e02c22023491e304991f",
+      "sourceWarnings": [
+        "End-Semester source PDFs (2023–2025) were scanned images without selectable text; 100-mark full-syllabus exams are explicitly labelled as Practice Examinations.",
+        "Write clean syntax and error handling in Express/React/Mongoose code answers; verify route order and middleware placement."
+      ],
+      "sampleDuplicates": [
+        {
+          "canonicalId": "BP-0287",
+          "mergedIds": [
+            "BP-IA1-1"
+          ],
+          "question": "Differentiate between Front-End and Back-End based\non where they run.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "BP-0289",
+          "mergedIds": [
+            "BP-IA1-2"
+          ],
+          "question": "What is Node.js? Mention one important feature of\nNode.js.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "BP-0291",
+          "mergedIds": [
+            "BP-IA1-6"
+          ],
+          "question": "Explain the Request–Response Cycle of a web\napplication with its four major steps.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "BP-0303",
+          "mergedIds": [
+            "BP-IA1-3"
+          ],
+          "question": "What does REPL stand for? State one purpose of the Node.js REPL.",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "BP-0319",
+          "mergedIds": [
+            "BP-IA2-2"
+          ],
+          "question": "Why is app.use(express.json()) used in an Express application?",
+          "hadDifferingAnswers": true
+        },
+        {
+          "canonicalId": "BP-0348",
+          "mergedIds": [
+            "BP-IA2-4"
+          ],
+          "question": "Differentiate between a MongoDB collection and a document.",
+          "hadDifferingAnswers": true
+        }
+      ]
+    },
+    "dmnd-23csede21": {
+      "code": "23CSEDE21",
+      "name": "Data Modelling with NoSQL Databases",
+      "examDate": "2026-12-18",
+      "stream": "elective-dmnd",
+      "verificationStatus": "verified_with_caution",
+      "rawQuestionCount": 153,
+      "canonicalQuestionCount": 152,
+      "mergedDuplicateGroups": 1,
+      "answerConflictsPreserved": 1,
+      "moduleCount": 5,
+      "topicCount": 36,
+      "flashcardCount": 109,
+      "marksBreakdown": {
+        "2": 57,
+        "5": 70,
+        "10": 25
+      },
+      "moduleQuestionCounts": {
+        "1": 44,
+        "2": 26,
+        "3": 26,
+        "4": 28,
+        "5": 28
+      },
+      "originBreakdown": {
+        "senior_bank": 72,
+        "generated_practice": 54,
+        "ia_paper": 26
+      },
+      "packBytes": 406662,
+      "sha256": "7963b3ebacc2526e7ce9c55132bc77d31ad25db03cd8d93463e09215e8e8be76",
+      "sourceWarnings": [
+        "72 questions originate from 2025 student revision material ('Senior revision bank'). Database product behavior varies by version — rely on 2026 module notes for terminology rather than treating historical claims about transactions, quorum, or clustering as universal.",
+        "End-Semester source PDFs (2023–2025) were scanned images without selectable text; 100-mark papers are explicitly labelled as Practice Examinations."
+      ],
+      "sampleDuplicates": [
+        {
+          "canonicalId": "DMND-0604",
+          "mergedIds": [
+            "DMND-0618"
+          ],
+          "question": "Explain Use cases and limitations with a suitable example.",
+          "hadDifferingAnswers": true
+        }
+      ]
+    }
+  },
+  "totals": {
+    "rawQuestions": 716,
+    "canonicalQuestions": 638,
+    "mergedDuplicates": 78,
+    "answerConflictsPreserved": 78,
+    "modules": 20,
+    "topics": 166,
+    "flashcards": 509
+  }
+}

@@ -1,0 +1,26 @@
+# Dependencies & build output
+node_modules/
+dist/
+.vite/
+coverage/
+test-results/
+playwright-report/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# Original private academic sources & design archives (preserved locally, never shipped publicly)
+*.zip
+*.pdf
+_source_kits/
+rm/
+spyll_Semester_5_Study_System.html
+ChatGPT Image *.png
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+*.log
+.vercel/
