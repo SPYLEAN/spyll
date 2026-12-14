@@ -15,6 +15,7 @@ import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
 import {VisualLesson,LessonCheck} from '../components/VisualLesson';
 import {TopicRequest} from '../components/TopicRequest';
+import {TopicWatch} from '../components/TopicWatch';
 import {getRapidSheet} from '../lib/rapidSheets';
 import { triggerAskDrawer } from '../lib/askSpillBridge';
 
@@ -45,6 +46,7 @@ export default function ModuleReaderPage({
 }) {
   const {
     settings,
+    isOnline,
     updateSettings,
     progress,
     toggleTopicStudied,
@@ -601,6 +603,7 @@ export default function ModuleReaderPage({
                     )}
                   </div>
 
+                  {(depth==='zero'||depth==='full')&&settings.mode!=='stress'&&<TopicWatch key={activeTopic.id} subject={pack.subject.name} topicId={activeTopic.id} title={activeTopic.title} online={isOnline}/>}
                   <TopicRequest key={activeTopic.id} subjectId={pack.subject.id} moduleNumber={mod.number} topicTitle={activeTopic.title}/>
                   {/* Personal Offline Study Note */}
                   <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
