@@ -19,7 +19,7 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
   const { attempts, progress, upsertAttempt } = useApp();
   const { navigate, params } = useRouter();
 
-  const [selectedTemplateId, setSelectedTemplateId] = useState<string>('first');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string>(()=>params.get('template')??'first');
   const [custom2M, setCustom2M] = useState(5);
   const [custom5M, setCustom5M] = useState(4);
   const [custom10M, setCustom10M] = useState(2);
@@ -29,7 +29,7 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
   const [excludeMastered, setExcludeMastered] = useState(false);
   const [timed, setTimed] = useState(true);
   const [customDuration, setCustomDuration] = useState(90);
-  const [seed, setSeed] = useState(() => Math.floor(Date.now() % 100000));
+  const [seed, setSeed] = useState(() => {const requested=Number(params.get('seed'));return Number.isSafeInteger(requested)&&requested>0?requested:Math.floor(Date.now()%100000);});
 
   useEffect(() => { const n = Number(params.get('mod')); setSelectedModules(n >= 1 && n <= 5 ? [n] : [1,2,3,4,5]); }, [subjectId, params]);
 

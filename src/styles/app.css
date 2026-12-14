@@ -1847,3 +1847,30 @@ table.spyll-table th {
 .cloud-scroll-companion{pointer-events:none}
 @supports not (animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){.cloud-scroll-companion{display:block;position:fixed;right:8px;top:22vh;width:54px;pointer-events:none;z-index:3;opacity:.8}.cloud-scroll-companion img{width:100%;height:auto}}}
 [data-mode="stress"] .cloud-scroll-companion,[data-mode="reading"] .cloud-scroll-companion,[data-reduced-motion="true"] .cloud-scroll-companion{display:none}
+
+/* Continuous compact recall sheet: no ellipses, collapsible sections or per-topic buttons. */
+.recall-sheet{max-width:1180px}
+.recall-sheet-title{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin:8px 0 12px}
+.recall-sheet-title span{font-size:.78rem;color:var(--muted)}
+.recall-module-jumps{display:flex;gap:6px;flex-wrap:wrap;padding:5px 0 12px}
+.recall-module-jumps a{padding:8px 14px;border:1px solid var(--border);border-radius:6px;font-weight:750;min-height:40px}
+.recall-sheet .header-library-module{scroll-margin-top:76px;padding:10px 0 14px}
+.recall-module-title{display:flex;align-items:center;gap:9px;font-size:1.05rem!important;margin:0 0 8px!important;border-bottom:2px solid var(--accent);padding:5px 0 9px}
+.recall-topic-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.recall-sheet .header-library-topic{min-width:0;padding:9px 0 8px;border-top:0;border-bottom:1px solid var(--border)}
+.recall-sheet .header-library-topic h3{font-size:.91rem;margin:0 0 4px;line-height:1.35}
+.recall-sheet .header-library-topic ul,.revision-topic ul{font-size:.82rem;line-height:1.5;margin:0;padding-left:17px}
+.recall-sheet .header-library-topic li,.revision-topic li{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;display:list-item}
+.recall-end{display:flex;align-items:center;gap:15px;padding-top:16px}
+.recall-drawer-module-title{font-size:1rem;margin:8px 0;padding:8px;border-bottom:1px solid var(--accent)}
+.mock-library{max-width:1050px;margin:auto;min-width:0}
+.mock-paper-list{border-top:1px solid var(--border)}
+.mock-paper-row{display:flex;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid var(--border)}
+.mock-paper-number{font:800 1.6rem var(--font-mono);color:var(--accent-strong)}
+.mock-paper-copy{flex:1;min-width:0;display:grid;gap:4px}
+.mock-paper-copy h3{margin:0;font-size:1.03rem}
+.mock-paper-copy span,.mock-paper-copy small{font-size:.8rem;color:var(--muted)}
+.mock-history-row{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid var(--border)}
+.mock-history-row small{color:var(--accent-strong)}
+@media(min-width:1024px){.sidebar-mock-entry{margin-top:-7px;min-height:48px}.sidebar-mock-entry .sidebar-revision-icon{height:30px;width:30px}}
+@media(max-width:767px){.recall-topic-grid{grid-template-columns:1fr}.recall-sheet .header-library-topic{padding:8px 0}.recall-sheet .header-library-topic li{font-size:.85rem}.mock-paper-row{gap:8px}.mock-paper-number{font-size:1.2rem}.mock-paper-row .btn{font-size:.78rem;padding:8px;min-width:0}.mock-paper-copy h3{font-size:.93rem}}
