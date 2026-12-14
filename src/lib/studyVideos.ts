@@ -9,6 +9,17 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "rm-22hss203-m2-t4-experimental-principles-rrl":{"id":"QoynMR5Pgbs","title":"Replication, Randomization & Blocking","channel":"Marcel Butschle","focus":"Experimental design principles and bias reduction"},
+ "rm-22hss203-m2-t5-crd-rbd-lsd-factorial":{"id":"iaNGfnZuNvs","title":"Latin Square Design of Experiments DOE Explained with Examples Using Minitab","channel":"The Open Educator","focus":"Latin square worked example; consult notes for other designs"},
+ "rm-22hss203-m5-t10-index-numbers-c-099":{"id":"iUihqv2R9YM","title":"Introduction to Index Numbers","channel":"Somprabh Dubey","focus":"Faculty lecture listed by Shobhit University","start":67},
+ "rm-22hss203-m5-t12-weighted-mean-and-coefficient-of-variation-c-110":{"id":"PsJ_NgDUayI","title":"Standard Deviation and Coefficient of Variation","channel":"The Organic Chemistry Tutor","focus":"Coefficient of variation calculation; weighted mean is in the notes"},
+ "bcst-22hss101-m3-t2-minutes-of-meeting-mom":{"id":"cST_Q5VpLRw","title":"How to write meeting minutes LIKE A PRO [With meeting minutes example!]","channel":"Emelie Lindström - Productivity & Work Skills","focus":"Formal minutes example","start":93},
+ "dmnd-23csede21-m1-t5-aggregate-data-model":{"id":"qI_g07C_Q5I","title":"Introduction to NoSQL • Martin Fowler • GOTO 2012","channel":"GOTO Conferences","focus":"Aggregate-oriented data models","start":576},
+ "dmnd-23csede21-m1-t7-polyglot-persistence-and-data-access":{"id":"qI_g07C_Q5I","title":"Introduction to NoSQL • Martin Fowler • GOTO 2012","channel":"GOTO Conferences","focus":"Choosing databases according to access needs","start":2680},
+ "dmnd-23csede21-m2-t5-key-value-store-and-riak":{"id":"qI_g07C_Q5I","title":"Introduction to NoSQL • Martin Fowler • GOTO 2012","channel":"GOTO Conferences","focus":"Key-value model; Riak-specific operations in course notes","start":604},
+ "dmnd-23csede21-m2-t7-scaling-and-use-cases":{"id":"qI_g07C_Q5I","title":"Introduction to NoSQL • Martin Fowler • GOTO 2012","channel":"GOTO Conferences","focus":"Database selection and use cases; scaling details in notes","start":2680},
+ "dmnd-23csede21-m5-t7-use-cases-and-limitations":{"id":"qI_g07C_Q5I","title":"Introduction to NoSQL • Martin Fowler • GOTO 2012","channel":"GOTO Conferences","focus":"Graph data model and appropriate uses; limitations in notes","start":1220},
+
  "rm-22hss203-m1-t8-scientific-method-c-114":{"id":"N6IAzlugWw0","title":"The scientific method","channel":"Khan Academy","focus":"Observation, hypotheses, experiments and refinement"},
  "bcst-22hss101-m1-t7-swot-and-goals":{"id":"PBOtnyt7BP4","title":"How to Carry Out a Personal SWOT Analysis","channel":"Mindtools Kineo","focus":"Personal SWOT and career opportunities"},
  "bcst-22hss101-m2-t2-letter-format":{"id":"7xUTguLaaXI","title":"Writing a Formal Business Letter","channel":"LearnFree","focus":"Business letter structure and format"},
