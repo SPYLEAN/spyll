@@ -26,15 +26,16 @@ function parseNumberList(raw: string): number[] {
     .map((s) => s.trim())
     .filter(Boolean)
     .map(Number);
-  if (nums.length === 0 || nums.some((n) => Number.isNaN(n))) {
+  if (nums.length === 0 || nums.some((n) => !Number.isFinite(n))) {
     throw new Error('Enter valid numbers separated by commas.');
   }
   return nums;
 }
 
 function num(values: Record<string, string>, key: string): number {
-  const v = Number(values[key]);
-  if (Number.isNaN(v)) throw new Error(`Invalid numeric input for ${key}.`);
+  const raw = values[key]?.trim();
+  const v = Number(raw);
+  if (!raw || !Number.isFinite(v)) throw new Error(`Enter a finite number for ${key}.`);
   return v;
 }
 
@@ -53,9 +54,10 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
       const k = num(v, 'k');
       const iv = num(v, 'iv');
       const tv = num(v, 'tv');
-      if (k <= 1 || tv <= 0 || iv < 0) throw new Error('Requires k > 1, total variance > 0, sum of item variances >= 0.');
+      if (!Number.isSafeInteger(k) || k <= 1 || tv <= 0 || iv < 0) throw new Error('Requires k > 1, total variance > 0, sum of item variances >= 0.');
       const alpha = (k / (k - 1)) * (1 - iv / tv);
-      const band = alpha >= 0.9 ? 'Excellent' : alpha >= 0.8 ? 'Good' : alpha >= 0.7 ? 'Acceptable' : 'Questionable / Low';
+      if (!Number.isFinite(alpha) || alpha > 1 + 1e-9) throw new Error('Inconsistent variance inputs: alpha cannot exceed 1. Check the supplied item and total variances.');
+      const band = alpha < 0 ? 'Negative: check reverse coding and item covariance' : alpha >= 0.9 ? 'Excellent' : alpha >= 0.8 ? 'Good' : alpha >= 0.7 ? 'Acceptable' : 'Questionable / Low';
       return `Cronbach's α = ${alpha.toFixed(4)}\nInterpretation: ${band} internal consistency (validity must be assessed separately).`;
     },
   },
@@ -71,7 +73,7 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
     compute: (v) => {
       const N = num(v, 'N');
       const e = num(v, 'e');
-      if (N <= 0 || e < 0 || e > N) throw new Error('Requires N > 0 and 0 <= nₑ <= N.');
+      if (!Number.isSafeInteger(N) || !Number.isSafeInteger(e) || N <= 0 || e < 0 || e > N) throw new Error('Requires N > 0 and 0 <= nₑ <= N.');
       const cvr = (e - N / 2) / (N / 2);
       return `CVR = ${cvr.toFixed(4)}\nCompare against Lawshe's critical value for N = ${N}.`;
     },
@@ -106,16 +108,17 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
       const p = num(v, 'p');
       const e = num(v, 'e');
       const rr = num(v, 'rr');
-      if (N <= 0 || z <= 0 || p <= 0 || p >= 1 || e <= 0 || rr <= 0 || rr > 1) {
+      if (!Number.isSafeInteger(N) || N <= 0 || z <= 0 || p <= 0 || p >= 1 || e <= 0 || e >= 1 || rr <= 0 || rr > 1) {
         throw new Error('Check ranges: N>0, z>0, 0<p<1, e>0, 0<rr<=1.');
       }
       const n0 = (z * z * p * (1 - p)) / (e * e);
-      const n = Math.ceil(n0 / (1 + (n0 - 1) / N));
+      if (!Number.isFinite(n0) || n0 <= 0) throw new Error('Sample size exceeds the supported numerical range.');
+      const n = Math.min(N, Math.max(1, Math.ceil(n0 / (1 + (n0 - 1) / N))));
       return [
         `Initial Cochran n₀ = ${n0.toFixed(3)}`,
         `Finite-population corrected n = ${n}`,
         `Systematic interval (N / n) = ${(N / n).toFixed(3)}`,
-        `Forms to issue for ${(rr * 100).toFixed(0)}% response = ${Math.ceil(n / rr)}`,
+        `Forms to issue for ${(rr * 100).toFixed(0)}% response = ${Math.ceil(n / rr)}${Math.ceil(n / rr) > N ? ' (exceeds population: target response count may be infeasible without improving response rate)' : ''}`,
       ].join('\n');
     },
   },
@@ -231,8 +234,10 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
       if (mids.length !== freqs.length || mids.length < 2 || h <= 0) {
         throw new Error('Provide matching midpoints & frequencies and width h > 0.');
       }
+      if(freqs.some(f=>!Number.isSafeInteger(f)||f<0)) throw new Error('Frequencies must be non-negative whole numbers.');
+      if(mids.some((x,i)=>i>0 && Math.abs((x-mids[i-1]!)-h)>1e-7*Math.max(1,h))) throw new Error('Midpoints must be increasing and separated by the stated class width.');
       const N = freqs.reduce((s, f) => s + f, 0);
-      if (N <= 0) throw new Error('Total frequency N must be > 0.');
+      if (!Number.isSafeInteger(N) || N <= 0) throw new Error('Total frequency N must be > 0.');
       const mean = mids.reduce((s, x, i) => s + x * freqs[i]!, 0) / N;
       const variance = mids.reduce((s, x, i) => s + freqs[i]! * (x - mean) ** 2, 0) / N;
       const sd = Math.sqrt(variance);
@@ -242,7 +247,7 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
       for (let i = 0; i < mids.length; i++) {
         const prevCf = cf;
         cf += freqs[i]!;
-        if (cf >= N / 2) {
+        if (freqs[i]! > 0 && cf >= N / 2) {
           const L = mids[i]! - h / 2;
           med = L + ((N / 2 - prevCf) / freqs[i]!) * h;
           break;
@@ -250,6 +255,7 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
       }
       // Modal class
       const maxF = Math.max(...freqs);
+      const modalClasses=freqs.map((f,i)=>f===maxF?i:-1).filter(i=>i>=0);
       const mi = freqs.indexOf(maxF);
       const f0 = mi > 0 ? freqs[mi - 1]! : 0;
       const f2 = mi < freqs.length - 1 ? freqs[mi + 1]! : 0;
@@ -259,7 +265,7 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
         `Total N = ${N}`,
         `Grouped Mean = ${mean.toFixed(4)}`,
         `Grouped Median = ${med.toFixed(4)}`,
-        `Grouped Mode = ${mode.toFixed(4)}`,
+        `Grouped Mode = ${modalClasses.length===1?mode.toFixed(4):'No unique modal class (tied maximum frequencies)'}`,
         `Grouped SD = ${sd.toFixed(4)}`,
       ].join('\n');
     },
@@ -268,24 +274,26 @@ export const STUDY_CALCULATORS: StudyCalculator[] = [
     id: 'quorum',
     subjectShortCode: 'DMND',
     title: 'NoSQL Quorum Consistency Checker (N, R, W)',
-    formula: 'Strong consistency requires R + W > N (and W > N/2 for write-write conflict safety)',
+    formula: 'Read/write quorum overlap: R + W > N; write/write overlap: 2W > N',
     fields: [
       { key: 'N', label: 'Replication factor (N)', defaultValue: '3' },
       { key: 'R', label: 'Read quorum (R)', defaultValue: '2' },
       { key: 'W', label: 'Write quorum (W)', defaultValue: '2' },
     ],
     compute: (v) => {
-      const N = Math.round(num(v, 'N'));
-      const R = Math.round(num(v, 'R'));
-      const W = Math.round(num(v, 'W'));
+      const N = num(v, 'N');
+      const R = num(v, 'R');
+      const W = num(v, 'W');
+      if (![N,R,W].every(Number.isSafeInteger)) throw new Error('N, R and W must be whole numbers.');
       if (N < 1 || R < 1 || W < 1 || R > N || W > N) {
         throw new Error('Requires 1 <= R <= N and 1 <= W <= N.');
       }
       const strong = R + W > N;
       const writeSafe = W > N / 2;
       return [
-        `R + W = ${R + W} vs N = ${N} → ${strong ? 'STRONG READ/WRITE OVERLAP (R + W > N)' : 'EVENTUAL CONSISTENCY (R + W <= N)'}`,
-        `Write conflict quorum (W > N/2): ${writeSafe ? 'Satisfied' : 'Not satisfied — concurrent writes can diverge'}`,
+        `R + W = ${R + W} vs N = ${N} → ${strong ? 'READ/WRITE OVERLAP (R + W > N)' : 'NO GUARANTEED READ/WRITE OVERLAP (R + W <= N)'}`,
+        `Write/write quorum overlap (2W > N): ${writeSafe ? 'Guaranteed intersection' : 'No guaranteed intersection'}`,
+        'Overlap alone does not guarantee linearizability; protocol, replica set, conflict resolution and failure assumptions matter.',
         `Tolerated node failures for reads: ${N - R} | for writes: ${N - W}`,
       ].join('\n');
     },

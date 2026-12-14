@@ -5,6 +5,7 @@
  * - Stress Mode: Simplified navigation showing only essential study destinations
  */
 import React, { useEffect, useState } from 'react';
+import {useModalFocus} from '../lib/useModalFocus';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { Icon, type IconName } from './Icon';
@@ -36,7 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isExamRoute = pathname.startsWith('/exam/') && !pathname.endsWith('/results');
   const subjectMatch=pathname.match(/^\/subject\/([^/]+)\/.+/);
   useEffect(()=>setMobileMenuOpen(false),[pathname]);
-  useEffect(()=>{if(!mobileMenuOpen)return;const prev=document.body.style.overflow;document.body.style.overflow='hidden';const onKey=(e:KeyboardEvent)=>{if(e.key==='Escape')setMobileMenuOpen(false)};window.addEventListener('keydown',onKey);return()=>{document.body.style.overflow=prev;window.removeEventListener('keydown',onKey)}},[mobileMenuOpen]);
+  const mobileMenuRef=useModalFocus(mobileMenuOpen,()=>setMobileMenuOpen(false));
   const isStress = settings.mode === 'stress';
   const isReading = settings.mode === 'reading';
 
@@ -271,6 +272,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       {mobileMenuOpen && (
         <div
           className="modal-backdrop mobile-menu-backdrop"
+          ref={mobileMenuRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-label="Navigation and mode menu"

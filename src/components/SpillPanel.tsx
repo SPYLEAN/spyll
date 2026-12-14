@@ -6,6 +6,7 @@
  * channel connecting students with the SPYLL team (SPYLEAN).
  */
 import { useEffect, useMemo, useState } from 'react';
+import {useModalFocus} from '../lib/useModalFocus';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { searchDownloadedPacks } from '../lib/search';
@@ -146,15 +147,7 @@ export default function SpillPanel({
     }
   }, [clientSubmissionId, category, message, isAnonymous, contactInfo, projectBrief, deliveredRecord]);
 
-  useEffect(()=>{const prev=document.body.style.overflow;document.body.style.overflow='hidden';return()=>{document.body.style.overflow=prev}},[]);
-  // Escape key closes panel cleanly
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const modalRef=useModalFocus(true,onClose);
 
   const refreshLocalLists = async () => {
     const [q, h, ch] = await Promise.all([
@@ -370,6 +363,8 @@ export default function SpillPanel({
   return (
     <div
       className="spill-backdrop"
+      ref={modalRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label="spyll. study help and feedback panel"

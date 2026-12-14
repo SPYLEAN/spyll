@@ -904,6 +904,22 @@ export function runAskQuery(args: {
     return true;
   });
 
+  // Route explicit BCST report-format questions to the actual sourced report-writing topic.
+  // The source does not cover an executive summary as a separate section; disclose that gap.
+  if (/\breport\b/.test(norm) && /\b(structure|format|writing|summary)\b/.test(norm) && !/\bproposal\b/.test(norm)) {
+    for (const pack of targetPacks) {
+      if (pack.subject.shortCode !== 'BCST') continue;
+      const { docs } = getPackIndex(pack);
+      const doc = docs.find(d => d.kind === 'topic' && d.titleNorm === 'report writing' &&
+        (!args.context.moduleNumber || args.scope !== 'module' || d.moduleNumber === args.context.moduleNumber) &&
+        (!args.context.topicId || args.scope !== 'topic' || d.topicId === args.context.topicId));
+      if (!doc) continue;
+      const ms = Math.round(((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) * 100) / 100;
+      const answer = formatDocToAnswer(doc, pack, args.format, 100, ms);
+      if (/\bexecutive summary\b/.test(norm)) answer.variantNotice = 'The published report-writing notes cover the report structure, but do not separately explain an executive summary. That part needs a reviewed source.';
+      return {status:'answered',sanitizedQuery,answer,alternateMatches:[],suggestedTopics:[],suggestedQuestions:[],retrievalMs:ms};
+    }
+  }
   const scored: Array<{ doc: IndexedDoc; pack: SubjectPack; score: number }> = [];
   const lensBySubject=new Map<string,LensHit>();
 

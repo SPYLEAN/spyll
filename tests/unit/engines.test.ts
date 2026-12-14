@@ -238,7 +238,7 @@ describe('CLUTCH Planner, RECALL SM-2, Calculators & IST Timetable', () => {
     expect(alpha.compute({ k: '5', iv: '5.4', tv: '12' })).toContain('0.6875');
 
     const quorum = STUDY_CALCULATORS.find((c) => c.id === 'quorum')!;
-    expect(quorum.compute({ N: '3', R: '2', W: '2' })).toContain('STRONG');
-    expect(quorum.compute({ N: '3', R: '1', W: '1' })).toContain('EVENTUAL');
+    expect(quorum.compute({ N: '3', R: '2', W: '2' })).toContain('READ/WRITE OVERLAP');
+    expect(quorum.compute({ N: '3', R: '1', W: '1' })).toContain('NO GUARANTEED READ/WRITE OVERLAP');
   });
 });
