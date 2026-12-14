@@ -1695,3 +1695,33 @@ table.spyll-table th {
  .landing-page .landing-modes-section{padding:20px 12px}
 }
 @media(max-width:360px){.launch-copy{padding:17px 12px}.launch-stats span{font-size:.61rem}.launch-primary,.launch-secondary{font-size:.76rem}}
+
+/* Mobile campaign: exactly three content chapters. No scroll trap or rigid height;
+   small phones and enlarged text can grow naturally. App screens are unaffected. */
+.launch-mobile-finale{display:none}
+@media(max-width:767px){
+ .landing-page .launch-desktop-only{display:none!important}
+ .landing-page #landing-main{padding-bottom:0}
+ .launch-hero{min-height:calc(100svh - 85px);grid-template-rows:auto minmax(175px,1fr);margin-top:8px}
+ .launch-copy{justify-content:center}
+ .launch-art{max-height:none;min-height:175px}
+ .launch-tools{min-height:calc(100svh - 24px);display:flex;flex-direction:column;justify-content:center;padding:32px 0}
+ .launch-tools-grid{gap:9px}
+ .launch-tool{min-height:clamp(130px,24svh,190px);padding:16px 12px}
+ .launch-mobile-finale{display:flex;position:relative;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;min-height:calc(100svh - 85px);margin:0 12px 12px;padding:28px 17px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+ .launch-mobile-finale .launch-kicker{color:var(--accent-strong)}
+ .launch-finale-mascot{width:112px;height:112px;object-fit:contain}
+ .launch-mobile-finale h2{margin:0;font-size:clamp(2.65rem,10.5vw,4rem);line-height:.96;letter-spacing:-.075em}
+ .launch-mobile-finale p{margin:0;max-width:32ch;font-size:.94rem;color:var(--muted)}
+ .launch-mobile-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;padding:14px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+ .launch-mobile-stats>div{display:grid;gap:4px;border-right:1px solid var(--border)}
+ .launch-mobile-stats>div:last-child{border-right:0}
+ .launch-mobile-stats strong{font-size:1.55rem;line-height:1;letter-spacing:-.045em}
+ .launch-mobile-stats small{font-size:.72rem;color:var(--muted)}
+ .launch-mobile-finale .launch-primary{width:100%;max-width:340px}
+ .launch-finale-link{display:flex;align-items:center;min-height:44px;color:var(--accent-strong);font-weight:700;font-size:.86rem}
+ .launch-finale-disclaimer{font-size:.69rem;color:var(--muted);line-height:1.4;max-width:38ch}
+ .landing-page .landing-footer{padding:10px 14px 16px}
+ .landing-page .pocket-footer-disclaimer{display:none}
+}
+@media(max-width:360px){.launch-tools-grid .launch-tool{padding:13px 10px}.launch-mobile-finale{padding:22px 12px}}
