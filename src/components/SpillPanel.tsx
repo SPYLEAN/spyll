@@ -372,7 +372,7 @@ export default function SpillPanel({
       className="spill-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="SPILL student support and feedback panel"
+      aria-label="spyll. student feedback and support panel"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -384,20 +384,20 @@ export default function SpillPanel({
             <img src={mascotSrc} alt="" aria-hidden="true" width={42} height={42} />
             <div>
               <div className="row" style={{ gap: 6 }}>
-                <span className="badge badge-pink">
-                  <SpillBubbleIcon size={13} /> SPILL
+                <span className="badge badge-pink" style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
+                  <SpillBubbleIcon size={13} /> spyll.
                 </span>
                 <span style={{ fontSize: '0.76rem', color: 'var(--muted)', fontWeight: 650 }}>
                   Real people. Real problems. Real solutions.
                 </span>
               </div>
               <h2 style={{ margin: '4px 0 0', fontSize: '1.3rem', fontWeight: 850, letterSpacing: '-0.02em' }}>
-                Just spill it.
+                What&rsquo;s on your mind?
               </h2>
             </div>
           </div>
 
-          <button type="button" className="btn-icon" aria-label="Close SPILL panel" onClick={onClose}>
+          <button type="button" className="btn-icon" aria-label="Close spyll. panel" onClick={onClose}>
             <Icon name="close" size={18} />
           </button>
         </div>
@@ -473,7 +473,18 @@ export default function SpillPanel({
               ) : (
                 <form className="stack-md" onSubmit={handleSubmit}>
                   <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
-                    A doubt? An idea? Something that&rsquo;s bothering you? We&rsquo;re listening.
+                    Big ideas, small doubts and everything in between.{' '}
+                    <span style={{ fontSize: '0.82rem' }}>
+                      (Need an instant syllabus answer? Use{' '}
+                      <Link
+                        to="/ask"
+                        onClick={onClose}
+                        style={{ color: 'var(--accent)', fontWeight: 700, textDecoration: 'underline' }}
+                      >
+                        ASK
+                      </Link>
+                      . Messages here go directly to real people on the spyll. team.)
+                    </span>
                   </p>
 
                   {!isOnline && (

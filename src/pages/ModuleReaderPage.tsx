@@ -40,6 +40,7 @@ export default function ModuleReaderPage({
     toggleTopicStudied,
     toggleTopicBookmark,
     saveTopicNote,
+    addCustomFlashcard,
   } = useApp();
   const { params, navigate } = useRouter();
 
@@ -53,6 +54,7 @@ export default function ModuleReaderPage({
     typeof window !== 'undefined' ? window.innerWidth >= 1080 : true
   );
   const [expandedQIds, setExpandedQIds] = useState<Record<string, boolean>>({});
+  const [savedCardTopicIds, setSavedCardTopicIds] = useState<Record<string, boolean>>({});
   const [activeCalcId, setActiveCalcId] = useState<string>('alpha');
   const [calcInputs, setCalcInputs] = useState<Record<string, string>>({});
   const [calcOutput, setCalcOutput] = useState<string>('');
@@ -596,6 +598,62 @@ export default function ModuleReaderPage({
                       })}
                     </div>
                   )}
+
+                  {/* Connected Learning Journey Actions (DECODE -> ASK / RECALL / EXAM) */}
+                  <div
+                    className="card card-compact row-wrap"
+                    style={{ background: 'var(--surface-alt)', justifyContent: 'space-between', gap: 8 }}
+                  >
+                    <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--muted)' }}>
+                      Keep building mastery on this concept:
+                    </span>
+                    <div className="row-wrap" style={{ gap: 6 }}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-soft"
+                        onClick={() =>
+                          triggerAskDrawer({
+                            initialQuery: `Explain ${activeTopic.title} simply`,
+                            subjectId: pack.subject.id,
+                            moduleNumber: mod.number,
+                            topicId: activeTopic.id,
+                            topicTitle: activeTopic.title,
+                          })
+                        }
+                      >
+                        Explain simply
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-secondary"
+                        disabled={Boolean(savedCardTopicIds[activeTopic.id])}
+                        onClick={() => {
+                          addCustomFlashcard(pack.subject.id, {
+                            id: `fc-topic-${activeTopic.id}`,
+                            moduleId: mod.id,
+                            moduleNumber: mod.number,
+                            topicId: activeTopic.id,
+                            kind: 'concept',
+                            front: activeTopic.title,
+                            back:
+                              activeTopic.headers.length > 0
+                                ? `${activeTopic.simpleExplanation}\n\nKey headers: ${activeTopic.headers.join(' · ')}`
+                                : activeTopic.simpleExplanation,
+                            hint: activeTopic.headers[0] ?? `Module ${mod.number} core concept`,
+                          });
+                          setSavedCardTopicIds((prev) => ({ ...prev, [activeTopic.id]: true }));
+                        }}
+                      >
+                        {savedCardTopicIds[activeTopic.id] ? 'Saved to Flashcards ✓' : 'Add to flashcards'}
+                      </button>
+                      <Link
+                        to={`/subject/${pack.subject.id}/exam/new`}
+                        className="btn btn-sm btn-secondary"
+                      >
+                        Practice Module {mod.number}
+                      </Link>
+                    </div>
+                  </div>
 
                   {/* Previous / Next Topic Footer */}
                   <div className="row-between" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>

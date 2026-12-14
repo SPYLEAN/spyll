@@ -165,10 +165,51 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
         <div className="notice-box success row-between">
           <div>{syncedMessage}</div>
           <Link to="/loop" className="btn btn-sm btn-primary">
-            Start Mistake Loop →
+            Practice what you missed →
           </Link>
         </div>
       )}
+
+      {/* Deterministic Post-Exam Guidance (computed from weakest/skipped modules in this paper) */}
+      {(() => {
+        const modMisses = new Map<number, number>();
+        for (const qId of attempt.questionIds) {
+          const q = qById.get(qId);
+          if (!q) continue;
+          const ans = attempt.answers[qId];
+          const obj = attempt.objectiveGrades[qId];
+          const self = attempt.descriptiveAssessments[qId];
+          const weak =
+            (q.type === 'mcq' && (!obj || !obj.isCorrect)) ||
+            (q.type !== 'mcq' &&
+              (!ans?.textAnswer?.trim() || (self && self.awardedMarks / q.marks < 0.65)));
+          if (weak) modMisses.set(q.moduleNumber, (modMisses.get(q.moduleNumber) ?? 0) + 1);
+        }
+        const weakest = [...modMisses.entries()].sort((a, b) => b[1] - a[1])[0];
+        if (!weakest) return null;
+        const weakMod = pack.modules.find((m) => m.number === weakest[0]);
+        return (
+          <div className="card card-tint-lavender row-between">
+            <div className="stack-sm" style={{ gap: 4 }}>
+              <strong style={{ fontSize: '0.94rem' }}>
+                Recommended next focus: Module {weakest[0]}
+                {weakMod ? ` — ${weakMod.title}` : ''}
+              </strong>
+              <span style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                {weakest[1]} question{weakest[1] === 1 ? '' : 's'} in this module were skipped or need strengthening. Revise the core notes, then re-test in LOOP.
+              </span>
+            </div>
+            <div className="row-wrap" style={{ gap: 8 }}>
+              <Link to={`/subject/${pack.subject.id}/module/${weakest[0]}`} className="btn btn-sm btn-primary">
+                Revise Module {weakest[0]} →
+              </Link>
+              <Link to={`/ask?subject=${pack.subject.id}`} className="btn btn-sm btn-secondary">
+                Ask a doubt
+              </Link>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Question-by-Question Review & Rubric Grading */}
       <div className="stack-md">

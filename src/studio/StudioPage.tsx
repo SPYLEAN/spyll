@@ -385,7 +385,7 @@ export default function StudioPage() {
             ['import', 'JSON Pack Importer'],
             ['timetable', 'Timetable & Metadata'],
             ['versions', `Versions & Rollback (${versions.length})`],
-            ['spill', 'SPILL Inbox & Insights'],
+            ['spill', 'spyll. Inbox & Insights'],
           ] as const
         ).map(([id, label]) => (
           <button

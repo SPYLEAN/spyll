@@ -84,6 +84,9 @@ button {
   transition: transform var(--motion-duration) ease, background var(--motion-duration) ease, border-color var(--motion-duration) ease;
   white-space: nowrap;
 }
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
 .btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -991,6 +994,11 @@ button {
   background: var(--surface);
   box-shadow: var(--shadow-card);
   cursor: pointer;
+  transition: transform var(--motion-duration) ease, border-color var(--motion-duration) ease, box-shadow var(--motion-duration) ease;
+}
+.flashcard-stage:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
 }
 
 /* ==========================================================================

@@ -62,12 +62,12 @@ Philosophy: **Build once. Publish every exam season.**
 - Never expose `SUPABASE_SERVICE_ROLE_KEY` in client code.
 - Treat all imported HTML/JSON/text as untrusted; sanitize strictly and never execute imported HTML/scripts.
 - When Supabase env vars are not configured locally, Studio operates transparently in clearly labeled Local Sandbox Mode without faking remote publication.
-- **SPILL ("Just spill it." — Real people. Real problems. Real solutions.)**:
-  - Permanent direct student-to-team communication, feedback, doubt, and problem-discovery feature (NOT an AI chatbot).
-  - Global branded `"Spill."` launcher using custom rounded vector speech-container icon; hidden during active timed examinations (`/exam/:id`) and inside `/studio`; lazy-loads `SpillPanel` to keep initial JS under budget.
+- **spyll. Student Feedback Box (Publicly branded `spyll.` — "What's on your mind?" / "Big ideas, small doubts and everything in between." — Real people. Real problems. Real solutions.)**:
+  - Permanent direct student-to-team communication, feedback, doubt, and problem-discovery feature (NOT an AI chatbot; internal DB tables & `/api/spill/*` endpoints preserved).
+  - Global branded lowercase `"spyll."` launcher using custom rounded vector speech-container icon; hidden during active timed examinations (`/exam/:id`) and inside `/studio`; lazy-loads `SpillPanel` to keep initial JS under budget.
   - 12 deterministic routed categories (`academic_support`, `content_verification`, `development_issues`, `product_roadmap`, `future_opportunities`, `general_feedback`) + transparent non-sensitive context attachment + optional attachments (2 MB max, allowlisted MIME types) + anonymous submission default + pre-submission local library suggestions (explicitly labeled non-human).
   - Offline-first draft & duplicate-safe queue: NEVER shows `"Spilled. We're listening."` until backend acknowledges receipt; when offline or unconfigured (HTTP 503), saves drafts locally and labels delivery honestly as undelivered.
-  - Integrated into `spyll. studio` (`SPILL Inbox & Insights`, conversion workflows, duplicate grouping, internal notes, human responses, real demand analytics, and anonymized `"You spilled. We built."` changelog).
+  - Integrated into `spyll. studio` (`spyll. Inbox & Insights`, conversion workflows, duplicate grouping, internal notes, human responses, real demand analytics, and anonymized `"You spilled. We built."` changelog).
   - Architected for future student solutions ecosystem pillars: Projects, Hackathons, Technology, Careers, and Student Entrepreneurship (demand discovery only in V1; no fake incomplete services).
 - **ASK ("Ask anything from your syllabus." — Your questions. Your answers. Your way.)**:
   - Deterministic, zero-AI, offline-first academic retrieval and multi-format answer presentation engine grounded strictly in published SPYLL packs (`< 100 ms` local retrieval target).

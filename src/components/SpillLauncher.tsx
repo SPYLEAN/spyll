@@ -96,13 +96,13 @@ export function SpillLauncher() {
       <button
         type="button"
         className="spill-launcher"
-        aria-label="Open SPILL student support and feedback panel"
+        aria-label="Open spyll. student feedback and support panel"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
         <SpillBubbleIcon size={19} />
-        <span>
-          Spill<span className="spill-launcher-dot">.</span>
+        <span style={{ letterSpacing: '-0.03em' }}>
+          spyll<span className="spill-launcher-dot">.</span>
         </span>
         {queuedCount > 0 && (
           <span className="spill-launcher-badge" title={`${queuedCount} unsent draft(s)`}>

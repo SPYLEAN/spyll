@@ -19,7 +19,7 @@ import { StreamSelector } from '../components/StreamSelector';
 import { Wordmark } from '../components/Wordmark';
 
 export default function LandingPage() {
-  const { manifest, settings, activePacks, openSearchWithQuery, isOnline } = useApp();
+  const { manifest, settings, activePacks, isOnline } = useApp();
   const { navigate } = useRouter();
   const [heroSearch, setHeroSearch] = useState('');
 
@@ -29,10 +29,11 @@ export default function LandingPage() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (heroSearch.trim().length >= 2) {
-      openSearchWithQuery(heroSearch.trim());
+    const trimmed = heroSearch.trim();
+    if (trimmed.length >= 2) {
+      navigate(`/ask?q=${encodeURIComponent(trimmed)}`);
     } else {
-      navigate('/dashboard');
+      navigate('/ask');
     }
   };
 
@@ -57,10 +58,10 @@ export default function LandingPage() {
 
         <nav className="landing-nav-links" aria-label="Primary">
           <Link to="/dashboard">Dashboard</Link>
+          <Link to="/ask">Ask Syllabus</Link>
           <Link to="/subjects">Subjects</Link>
           <a href="#modes">Modes</a>
           <a href="#timetable">Dec 2026 Schedule</a>
-          <Link to="/studio">Studio</Link>
         </nav>
 
         <Link to="/dashboard" className="btn btn-primary btn-sm">
@@ -92,22 +93,22 @@ export default function LandingPage() {
           </h1>
 
           <p className="landing-subtitle">
-            <strong>Your syllabus. Decoded.</strong> Structured module notes, deterministic mock
-            examinations, adaptive mistake loops, and time-boxed Clutch plans — 100% offline-first,
-            zero runtime AI needed.
+            <strong>Understand your subjects. Master your mistakes. Prepare with confidence.</strong>{' '}
+            Your syllabus, decoded into structured notes, instant offline ASK answers, mock exams,
+            and adaptive mistake loops — zero runtime AI needed.
           </p>
 
-          {/* Local Search Bar */}
+          {/* Local Search & Instant ASK Bar */}
           <form className="landing-search-form" onSubmit={handleSearch} role="search">
             <Icon name="search" size={18} />
             <input
               type="search"
-              placeholder="Search topics, questions, formulas (e.g. NOIR, Cronbach, Express)..."
-              aria-label="Search syllabus and question bank"
+              placeholder="Ask anything from your syllabus (e.g. What is NOIR?, Cronbach alpha, CAP theorem)..."
+              aria-label="Ask or search your syllabus"
               value={heroSearch}
               onChange={(e) => setHeroSearch(e.target.value)}
             />
-            <button type="submit" className="landing-search-submit" aria-label="Search">
+            <button type="submit" className="landing-search-submit" aria-label="Ask syllabus">
               <Icon name="arrow-right" size={18} />
             </button>
           </form>
@@ -326,7 +327,7 @@ export default function LandingPage() {
           </div>
 
           <div className="landing-footer-bottom">
-            <span>spyll. — Your syllabus. Decoded.</span>
+            <span>spyll. — Your syllabus. Decoded. Don&rsquo;t just pass. Understand. Excel.</span>
             <span>On-device privacy · Offline-first PWA · Zero runtime AI</span>
           </div>
         </div>

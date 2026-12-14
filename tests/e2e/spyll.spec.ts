@@ -81,7 +81,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await expect(page.getByText(/added to your Mistake Vault/i)).toBeVisible();
 
     // Enter Adaptive Mistake Loop
-    await page.getByRole('link', { name: /Start Mistake Loop/i }).click();
+    await page.getByRole('link', { name: /Practice what you missed|Start Mistake Loop/i }).click();
     await expect(page.getByText(/Concept Refresher/i)).toBeVisible();
 
     // Clutch 1-hour plan
@@ -152,11 +152,11 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.goto('/subject/rm-22hss203/module/1');
     await expect(page.getByRole('heading', { name: /Research objectives/i })).toBeVisible({ timeout: 15_000 });
 
-    const launcher = page.getByRole('button', { name: /Open SPILL student support/i });
+    const launcher = page.getByRole('button', { name: /Open spyll\. student feedback/i });
     await expect(launcher).toBeVisible();
     await launcher.click();
 
-    await expect(page.getByRole('heading', { name: 'Just spill it.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /What.s on your mind\?/i })).toBeVisible();
     await page.getByRole('button', { name: 'Academic doubt', exact: true }).click();
     await page.locator('#spill-message').fill('Need clarification on Research objectives EDDH vs hypothesis testing');
 
@@ -168,32 +168,32 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await expect(page.getByText(/Saved locally \(not yet delivered\)/i)).toBeVisible();
     await expect(page.getByText(/Spilled\. We're listening\./i)).toHaveCount(0);
 
-    await page.getByRole('button', { name: /Close SPILL panel/i }).click();
+    await page.getByRole('button', { name: /Close spyll\. panel/i }).click();
 
-    // 2. Active Timed Exam: SPILL launcher MUST be hidden so it never obstructs examination controls!
+    // 2. Active Timed Exam: spyll. feedback launcher MUST be hidden so it never obstructs examination controls!
     await page.goto('/subject/rm-22hss203/exam/new');
     await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
     await page.getByRole('button', { name: /Start Examination/i }).click();
     await expect(page.locator('#exam-answer-box')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Open SPILL student support/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Open spyll\. student feedback/i })).toHaveCount(0);
 
     // 3. Mobile viewport (390px): Launcher sits cleanly above bottom nav with zero horizontal overflow
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/dashboard');
-    await expect(page.getByRole('button', { name: /Open SPILL student support/i })).toBeVisible();
-    await page.getByRole('button', { name: /Open SPILL student support/i }).click();
-    await expect(page.getByRole('heading', { name: 'Just spill it.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: /Open spyll\. student feedback/i })).toBeVisible();
+    await page.getByRole('button', { name: /Open spyll\. student feedback/i }).click();
+    await expect(page.getByRole('heading', { name: /What.s on your mind\?/i })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
     );
     expect(overflow).toBeLessThanOrEqual(2);
-    await page.getByRole('button', { name: /Close SPILL panel/i }).click();
+    await page.getByRole('button', { name: /Close spyll\. panel/i }).click();
 
-    // 4. Studio SPILL Inbox & Insights: Pull local draft into Sandbox, triage, and publish anonymized update!
+    // 4. Studio spyll. Inbox & Insights: Pull local draft into Sandbox, triage, and publish anonymized update!
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/studio');
     await page.getByRole('button', { name: /Open Local Authoring Sandbox/i }).click();
-    await page.getByRole('button', { name: /SPILL Inbox & Insights/i }).click();
+    await page.getByRole('button', { name: /spyll\. Inbox & Insights/i }).click();
     await page.getByRole('button', { name: /Pull Local Queued Drafts/i }).click();
     await expect(page.getByText(/Need clarification on Research objectives/i).first()).toBeVisible();
 
@@ -233,9 +233,9 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.getByRole('search').getByRole('button', { name: 'Ask', exact: true }).click();
     await expect(page.getByRole('heading', { name: "We haven't covered this question yet." })).toBeVisible();
     await page.getByRole('button', { name: /Spill this question\./i }).click();
-    await expect(page.getByRole('heading', { name: 'Just spill it.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /What.s on your mind\?/i })).toBeVisible();
     await expect(page.locator('#spill-message')).toContainText('Quantum entanglement');
-    await page.getByRole('button', { name: /Close SPILL panel/i }).click();
+    await page.getByRole('button', { name: /Close spyll\. panel/i }).click();
 
     // 2. Contextual "Ask about this topic" from Module Reader
     await page.goto('/subject/rm-22hss203/module/1');
@@ -299,7 +299,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
     await page.getByRole('button', { name: /Start Examination/i }).click();
     await expect(page.locator('#exam-answer-box')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Open SPILL/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Open spyll\. student feedback/i })).toHaveCount(0);
     await expect(page.getByText(/Closed-book exam active/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Submit Paper/i }).click();

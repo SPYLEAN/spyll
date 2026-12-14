@@ -40,8 +40,13 @@ export default function ProgressAnalyticsPage() {
 
       <div className="notice-box info">
         <Icon name="chart" size={18} />
-        <div>
-          <strong>Honest Measurement:</strong> Practice mastery reflects local revision activity and self-assessment — it is never a guarantee of your university examination score. Auto-graded objective scores and self-assessed descriptive marks are always reported separately.
+        <div className="stack-sm" style={{ gap: 4 }}>
+          <div>
+            <strong>Honest Measurement:</strong> Practice mastery reflects local revision activity and self-assessment — it is never a guarantee of your university examination score. Auto-graded objective scores and self-assessed descriptive marks are always reported separately.
+          </div>
+          <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>
+            <strong>How mastery is calculated:</strong> Syllabus coverage counts topics you marked studied. Topic mastery requires completing concepts and graduating open mistakes with 2 consecutive confident passes in LOOP. Multi-session improvement appears only after 2+ comparable completed mocks.
+          </div>
         </div>
       </div>
 
@@ -120,6 +125,30 @@ export default function ProgressAnalyticsPage() {
                   </div>
                 </div>
               </div>
+
+              {(() => {
+                const pack = activePacks[r.subjectId];
+                const subjAttempts = pack
+                  ? attempts
+                      .filter((a) => a.subjectId === r.subjectId && a.phase === 'completed')
+                      .sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+                      .map((a) => computeSeparatedScores(a, pack))
+                      .filter((s) => s.descriptivePct !== null || s.objectivePct !== null)
+                  : [];
+                if (subjAttempts.length < 2) return null;
+                const first = subjAttempts[0]!;
+                const latest = subjAttempts[subjAttempts.length - 1]!;
+                const firstPct = first.descriptivePct ?? first.objectivePct ?? 0;
+                const latestPct = latest.descriptivePct ?? latest.objectivePct ?? 0;
+                const delta = latestPct - firstPct;
+                return (
+                  <div className="notice-box success" style={{ padding: '10px 14px', fontSize: '0.86rem' }}>
+                    <strong>Measured Trend ({subjAttempts.length} completed sessions):</strong>{' '}
+                    Initial {firstPct}% → Latest {latestPct}% (
+                    {delta >= 0 ? `+${delta}% improvement` : `${delta}% change`})
+                  </div>
+                );
+              })()}
 
               {r.recurringWeakTopics.length > 0 && (
                 <div>
