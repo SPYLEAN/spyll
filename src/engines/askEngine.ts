@@ -19,6 +19,7 @@ import {
   type TopicItem,
 } from '../schema/contentPack';
 import type { AskAnswerFormat, ProductMode, StudyMode } from '../lib/db';
+import {predictLens,trainLens,type LensHit} from './lensModel';
 
 export type AskSearchScope = 'topic' | 'module' | 'subject' | 'downloaded' | 'all_published';
 
@@ -102,6 +103,7 @@ export interface AskQueryResponse {
   suggestedTopics: Array<{ id: string; subjectId: string; subjectCode: string; moduleNumber: number; title: string }>;
   suggestedQuestions: Array<{ id: string; subjectId: string; subjectCode: string; marks: number; question: string }>;
   retrievalMs: number;
+  lensEvidence?: {topicId:string;title:string;subjectId:string};
 }
 
 export interface AskSessionState {
@@ -903,9 +905,15 @@ export function runAskQuery(args: {
   });
 
   const scored: Array<{ doc: IndexedDoc; pack: SubjectPack; score: number }> = [];
+  const lensBySubject=new Map<string,LensHit>();
 
   for (const pack of targetPacks) {
     const { docs, idf, defaultIdf } = getPackIndex(pack);
+    const prediction=predictLens(trainLens(pack),sanitizedQuery,{
+      moduleNumber:args.scope==='module'?args.context.moduleNumber:undefined,
+      topicId:args.scope==='topic'?args.context.topicId:undefined
+    });
+    if(prediction.strong)lensBySubject.set(pack.subject.id,prediction.strong);
     const weightOf = (tok: string) => idf.get(tok) ?? defaultIdf;
 
     // Pre-resolve out-of-vocabulary typos ONCE against the pack's unique title vocabulary (O(V) instead of O(Docs * Tokens))
@@ -1037,6 +1045,7 @@ export function runAskQuery(args: {
 
       // Prefer the actual requested topic over incidental mentions in long case-study answers.
       if(pack.subject.shortCode==='BCST'){
+        if(/\breport\b/.test(norm)&&/\b(structure|format|writing|summary)\b/.test(norm)&&!/\bproposal\b/.test(norm)&&/\bproposal\b/.test(doc.titleNorm))continue;
         if(/\binterview\b/.test(norm)&&/\b(prepar\w*|candidate)\b/.test(norm)&&/interview types and preparation/.test(doc.titleNorm))score+=95;
         if(/\breport\b/.test(norm)&&/\b(structure|format|writing|summary)\b/.test(norm)&&/^(report writing|business report)/.test(doc.titleNorm))score+=95;
       }
@@ -1045,6 +1054,8 @@ export function runAskQuery(args: {
       if (args.context.moduleNumber && doc.moduleNumber === args.context.moduleNumber) score += 4;
       if (args.context.topicId && doc.topicId === args.context.topicId) score += 6;
 
+      // Locally learned topic alignment: modest bonus only after lexical evidence gates.
+      if(prediction.strong&&doc.topicId===prediction.strong.topicId)score+=12;
       // Verification & comparison bonus
       score += doc.verificationRank;
       if (args.format === 'compare' && (doc.titleNorm.includes('vs') || doc.titleNorm.includes('differentiate') || doc.titleNorm.includes('compare'))) {
@@ -1135,6 +1146,7 @@ export function runAskQuery(args: {
 
   const best = scored[0]!;
   const primaryAnswer = formatDocToAnswer(best.doc, best.pack, args.format, best.score, elapsed);
+  const lens=lensBySubject.get(best.pack.subject.id);
   const alternates = scored
     .slice(1, 5)
     .map((item) => formatDocToAnswer(item.doc, item.pack, args.format, item.score, elapsed));
@@ -1143,6 +1155,7 @@ export function runAskQuery(args: {
     status: 'answered',
     sanitizedQuery,
     answer: primaryAnswer,
+    lensEvidence:lens&&lens.topicId===best.doc.topicId?{topicId:lens.topicId,title:lens.title,subjectId:best.pack.subject.id}:undefined,
     alternateMatches: alternates,
     suggestedTopics: [],
     suggestedQuestions: [],
