@@ -1,0 +1,25 @@
+import {spawnSync} from 'node:child_process';
+import {mkdirSync,readFileSync} from 'node:fs';
+const base=process.env.SPYLL_AUDIT_URL||'http://127.0.0.1:4173';
+const parsed=new URL(base);
+if(!['127.0.0.1','localhost','spyll-sooty.vercel.app'].includes(parsed.hostname))throw Error('Use the local preview or production spyll domain.');
+mkdirSync('quality-reports',{recursive:true});
+const failures=[];
+for(const route of ['/','/dashboard']){
+ for(const device of ['mobile','desktop']){
+  const prefix='quality-reports/'+(route==='/'?'landing':'dashboard')+'-'+device;
+  const categories=['performance','accessibility','best-practices',...(route==='/'?['seo']:[])];
+  const args=['--yes','lighthouse@12.8.2',new URL(route,base).href,'--quiet','--chrome-flags=--headless --no-sandbox','--output=json','--output-path='+prefix+'.json','--only-categories='+categories.join(',')];
+  if(device==='desktop')args.push('--preset=desktop');
+  const run=spawnSync('npx',args,{stdio:'inherit',timeout:180000});
+  if(run.status!==0){failures.push(prefix+': audit execution failed');continue;}
+  const report=JSON.parse(readFileSync(prefix+'.json','utf8'));
+  if(report.runtimeError){failures.push(prefix+': '+report.runtimeError.message);continue;}
+  for(const category of categories){
+   const value=report.categories[category]?.score;
+   console.log(prefix+' '+category+': '+(value==null?'unmeasured':Math.round(value*100)));
+   if(value==null||value<0.9)failures.push(prefix+' '+category+' below 90');
+  }
+ }
+}
+if(failures.length){console.error('QUALITY GATE NOT MET:\n'+failures.join('\n'));process.exitCode=1;}

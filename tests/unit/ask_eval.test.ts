@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { SubjectPack } from '../../src/schema/contentPack';
+import type { ContentManifest, SubjectPack } from '../../src/schema/contentPack';
 import type { AskAnswerFormat } from '../../src/lib/db';
 import {
   clearAskIndexCache,
@@ -21,7 +21,9 @@ const rmPack: SubjectPack = JSON.parse(fs.readFileSync(path.join(packsDir, 'rm-2
 const bcstPack: SubjectPack = JSON.parse(fs.readFileSync(path.join(packsDir, 'bcst-22hss101/1.0.0/pack.json'), 'utf8'));
 const bpPack: SubjectPack = JSON.parse(fs.readFileSync(path.join(packsDir, 'bp-23csede11/1.0.0/pack.json'), 'utf8'));
 const dmndPack: SubjectPack = JSON.parse(fs.readFileSync(path.join(packsDir, 'dmnd-23csede21/1.0.0/pack.json'), 'utf8'));
-const allPacks = [rmPack, bcstPack, bpPack, dmndPack];
+const legacyPacks = [rmPack, bcstPack, bpPack, dmndPack];
+const manifest:ContentManifest=JSON.parse(fs.readFileSync('public/content/manifest.json','utf8'));
+const publishedPacks=manifest.subjects.map(entry=>JSON.parse(fs.readFileSync('public'+entry.url,'utf8')) as SubjectPack);
 
 type QueryKind =
   | 'exact'
@@ -159,7 +161,7 @@ const EVAL_CASES: EvalCase[] = [
   { id: 'DMND-25', subjectId: 'dmnd-23csede21', scope: 'subject', kind: 'unsupported', query: 'Calculate Black Scholes call option implied volatility', format: 'detailed', expectedStatus: 'no_match' },
 ];
 
-describe('Independent 100-Query ASK Retrieval Quality Benchmark', () => {
+describe.each([{name:'legacy pinned',allPacks:legacyPacks},{name:'current published',allPacks:publishedPacks}])('Independent 100-Query ASK Retrieval Quality Benchmark ($name)', ({allPacks}) => {
   it('evaluates all 100 real queries across RM, BCST, BP & DMND and reports precision, abstention & latency', () => {
     expect(EVAL_CASES).toHaveLength(100);
     clearAskIndexCache();
