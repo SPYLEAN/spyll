@@ -9,6 +9,9 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'dmnd-23csede21-m5-t1-graph-database-model':{id:'gZEe-4cyA9c',title:'What Is a Graph Database?',channel:'Neo4j',focus:'Graph relationships and connected data; vendor introduction'},
+ 'dmnd-23csede21-m5-t2-graph-vs-relational':{id:'gZEe-4cyA9c',title:'What Is a Graph Database?',channel:'Neo4j',focus:'Graph vs relational approaches; vendor perspective'},
+
  'bcst-22hss101-m4-t1-public-speaking-and-elevator-pitch':{id:'1sOgYNgq88E',title:'What’s the best way to give a presentation?',channel:'TED-Ed',focus:'Planning a confident talk; elevator-pitch specifics are in the notes'},
  'bcst-22hss101-m5-t2-presentation-planning':{id:'1sOgYNgq88E',title:'What’s the best way to give a presentation?',channel:'TED-Ed',focus:'Plan your presentation around a clear idea'},
  'bcst-22hss101-m5-t4-delivery-and-audience-engagement':{id:'1uTRlM6MbMo',title:'How to present your ideas effectively',channel:'TED-Ed',focus:'Three strategies for presenting ideas to an audience'},
