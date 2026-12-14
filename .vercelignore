@@ -1,0 +1,14 @@
+# Never upload original private academic sources, archives, or local test output to Vercel
+rm/
+_source_kits/
+spyll_Semester_5_Study_System.html
+*.zip
+*.pdf
+ChatGPT Image*.png
+node_modules/
+dist/
+test-results/
+playwright-report/
+.env
+.env.local
+.env.*.local
