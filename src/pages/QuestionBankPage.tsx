@@ -31,7 +31,8 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
   const { params } = useRouter();
 
   const [modFilter, setModFilter] = useState<string>(params.get('mod') ?? 'all');
-  const [marksFilter, setMarksFilter] = useState<string>('all');
+  const [marksFilter, setMarksFilter] = useState<string>(params.get('marks') ?? 'all');
+  const [typeFilter, setTypeFilter] = useState<string>(params.get('type') ?? 'all');
   const [originFilter, setOriginFilter] = useState<string>('all');
   const [numericOnly, setNumericOnly] = useState(false);
   const [bookmarkedOnly, setBookmarkedOnly] = useState(false);
@@ -40,12 +41,18 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
   const [pageLimit, setPageLimit] = useState(25);
 
   useEffect(() => {
-    const qParam = params.get('q');
-    if (qParam) {
-      setSearch(qParam);
-      setOpenIds((p) => ({ ...p, [qParam]: true }));
-    }
-  }, [params]);
+    const qParam = params.get('q') ?? '';
+    setSearch(qParam);
+    setModFilter(params.get('mod') ?? 'all');
+    setMarksFilter(params.get('marks') ?? 'all');
+    setTypeFilter(params.get('type') ?? 'all');
+    setOriginFilter('all');
+    setNumericOnly(false);
+    setBookmarkedOnly(false);
+    setOpenIds(qParam ? { [qParam]: true } : {});
+  }, [params, subjectId]);
+
+  useEffect(() => { setPageLimit(25); }, [modFilter, marksFilter, typeFilter, originFilter, numericOnly, bookmarkedOnly, search]);
 
   const mistakeSet = new Set(mistakes.filter((m) => m.status !== 'mastered').map((m) => m.questionId));
 
@@ -54,6 +61,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
       {(pack) => {
         const filtered = pack.questions.filter((q) => {
           if (modFilter !== 'all' && q.moduleNumber !== Number(modFilter)) return false;
+          if (typeFilter !== 'all' && q.type !== typeFilter) return false;
           if (marksFilter !== 'all' && q.marks !== Number(marksFilter)) return false;
           if (originFilter !== 'all' && q.origin !== originFilter) return false;
           if (numericOnly && !q.numeric) return false;
@@ -129,6 +137,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                   onChange={(e) => setMarksFilter(e.target.value)}
                 >
                   <option value="all">All Marks</option>
+                  <option value="1">1 Mark (MCQ practice)</option>
                   <option value="2">2 Marks (Part A)</option>
                   <option value="5">5 Marks (Part B)</option>
                   <option value="10">10 Marks (Part C)</option>
@@ -148,6 +157,12 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                 </select>
               </div>
 
+              <div className="row-wrap">
+                <select className="select" aria-label="Filter by question type" value={typeFilter} onChange={e => setTypeFilter(e.target.value)} style={{ width: 'auto', maxWidth: '100%' }}>
+                  <option value="all">All question types</option><option value="mcq">MCQs</option><option value="descriptive">Descriptive</option><option value="numerical">Numerical</option><option value="code">Code</option><option value="case_study">Case study</option>
+                </select>
+                <button type="button" className="btn btn-sm btn-secondary" onClick={() => { setModFilter('all'); setMarksFilter('all'); setTypeFilter('all'); setOriginFilter('all'); setSearch(''); setNumericOnly(false); setBookmarkedOnly(false); setPageLimit(25); }}>Clear filters</button>
+              </div>
               <div className="row-between">
                 <div className="row-wrap">
                   <label className="row" style={{ fontSize: '0.86rem', cursor: 'pointer' }}>
@@ -232,6 +247,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                       </div>
 
                       <div style={{ fontWeight: 750, fontSize: '0.98rem' }}>{q.question}</div>
+                      {q.type === 'mcq' && q.options && <ol type="A" style={{ margin: 0, paddingLeft: 22 }}>{q.options.map((option, i) => <li key={i}>{option}</li>)}</ol>}
 
                       {q.provenance && (
                         <div style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{q.provenance}</div>

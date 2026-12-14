@@ -100,7 +100,7 @@ export function SpillLauncher() {
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >
-        <SpillBubbleIcon size={19} />
+        <img className="spill-launcher-mascot" src="/assets/mascots/spyll-chat-bubble-v1.webp" alt="" aria-hidden="true" width={48} height={48} />
         <span style={{ letterSpacing: '-0.03em' }}>
           spyll<span className="spill-launcher-dot">.</span>
         </span>

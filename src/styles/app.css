@@ -1066,6 +1066,22 @@ table.spyll-table th {
 .spill-launcher:hover {
   transform: translateY(-2px);
 }
+.spill-launcher-mascot {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  flex: 0 0 auto;
+  margin: -10px 0 -5px -8px;
+  animation: spyll-mascot-float 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.spill-launcher:hover .spill-launcher-mascot { animation-play-state: paused; transform: rotate(-6deg); }
+@keyframes spyll-mascot-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (min-width: 1024px) { .spill-launcher-mascot { width: 56px; height: 56px; margin-top: -17px; } }
+[data-mode="reading"] .spill-launcher-mascot,
+[data-mode="stress"] .spill-launcher-mascot,
+[data-reduced-motion="true"] .spill-launcher-mascot { animation: none; transform: none; }
+@media (prefers-reduced-motion: reduce) { .spill-launcher-mascot { animation: none; transform: none !important; } }
 .spill-launcher-dot {
   color: var(--brand-pink);
 }

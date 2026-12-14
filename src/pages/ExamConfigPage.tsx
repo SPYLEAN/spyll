@@ -3,7 +3,7 @@
  * Supports verified templates, custom marks & section counts, module/origin/numeric filters,
  * timed vs untimed sessions, deterministic seed, honest bank-shortfall warnings, and resuming active attempts.
  */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import {
@@ -17,19 +17,21 @@ import { PackGate } from '../components/PackGate';
 
 export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
   const { attempts, progress, upsertAttempt } = useApp();
-  const { navigate } = useRouter();
+  const { navigate, params } = useRouter();
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('first');
   const [custom2M, setCustom2M] = useState(5);
   const [custom5M, setCustom5M] = useState(4);
   const [custom10M, setCustom10M] = useState(2);
-  const [selectedModules, setSelectedModules] = useState<number[]>([1, 2, 3, 4, 5]);
+  const [selectedModules, setSelectedModules] = useState<number[]>(() => { const n = Number(params.get('mod')); return n >= 1 && n <= 5 ? [n] : [1,2,3,4,5]; });
   const [originMode, setOriginMode] = useState<'all' | 'verified_only'>('all');
   const [numericOnly, setNumericOnly] = useState(false);
   const [excludeMastered, setExcludeMastered] = useState(false);
   const [timed, setTimed] = useState(true);
   const [customDuration, setCustomDuration] = useState(90);
   const [seed, setSeed] = useState(() => Math.floor(Date.now() % 100000));
+
+  useEffect(() => { const n = Number(params.get('mod')); setSelectedModules(n >= 1 && n <= 5 ? [n] : [1,2,3,4,5]); }, [subjectId, params]);
 
   const activeForSubject = useMemo(
     () => attempts.find((a) => a.subjectId === subjectId && a.phase === 'in_progress'),
@@ -68,6 +70,7 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
           sections,
           modules: selectedModules,
           origins,
+          types: ['descriptive', 'numerical', 'code', 'case_study'],
           numericOnly,
           excludeQuestionIds: excludeMastered ? Object.keys(progress.masteredQuestionIds) : [],
           timed,
@@ -102,7 +105,7 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
                 </div>
                 <h1 className="page-title">Configure Mock Examination</h1>
                 <p className="page-subtitle">
-                  Deterministic seeded paper generation from {pack.questions.length} verified questions — zero runtime AI.
+                  Deterministic seeded paper generation from {pack.questions.length} bank questions with labeled provenance.
                 </p>
               </div>
             </div>
