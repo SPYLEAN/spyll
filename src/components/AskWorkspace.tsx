@@ -3,7 +3,9 @@
  * Instant deterministic academic retrieval & 8-format adaptive presentation.
  * Zero external AI, zero fake typing indicators, strict source grounding.
  */
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { fetchAndCacheManifest, fetchPublishedAskPack } from '../lib/packManager';
+import type { SubjectPack } from '../schema/contentPack';
 import { formatReadableAnswerText } from '../lib/formatAnswer';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
@@ -68,7 +70,7 @@ export function AskWorkspace({
       ? 'subject'
       : initialContext?.subjectId
       ? 'subject'
-      : 'downloaded'
+      : 'all_published'
   );
   const [explicitFormat, setExplicitFormat] = useState<AskAnswerFormat | null>(quickAssistant ? settings.askPreferredFormat ?? 'short' : null);
   const [rememberChoice, setRememberChoice] = useState(true);
@@ -91,7 +93,15 @@ export function AskWorkspace({
   const [downloadError,setDownloadError]=useState('');
   const availableSubjects=manifest?.subjects??Object.values(activePacks).map(p=>p.subject);
 
-  const packs = useMemo(() => Object.values(activePacks), [activePacks]);
+  const [publishedPacks,setPublishedPacks]=useState<Record<string,SubjectPack>>({});
+  const [retrievalBusy,setRetrievalBusy]=useState(false);
+  const [retrievalError,setRetrievalError]=useState('');
+  const [coverageNotice,setCoverageNotice]=useState('');
+  const requestRef=useRef<AbortController|null>(null);
+  const lastSearch=useRef<{query:string;packs:SubjectPack[];scope:AskSearchScope;context:AskContext}|null>(null);
+  const downloadedPacks=useMemo(()=>Object.values(activePacks),[activePacks]);
+  const packs=useMemo(()=>Object.values({...activePacks,...publishedPacks}),[activePacks,publishedPacks]);
+  useEffect(()=>()=>requestRef.current?.abort(),[]);
   const isStress = settings.mode === 'stress';
   const isFocus = settings.studyMode === 'focus';
 
@@ -102,7 +112,7 @@ export function AskWorkspace({
     explicitFormat,
     studyMode: settings.studyMode,
     displayMode: settings.mode,
-    savedPreference: settings.askPreferredFormat,
+    savedPreference: settings.askPreferredFormat ?? 'short',
   });
 
   // Sync context when prop changes
@@ -117,40 +127,58 @@ export function AskWorkspace({
     const plan=parseStudyRequest(qText,availableSubjects,ctx);
     const out=clearlyOutsideSyllabus(qText);
     const hits=mentionedSubjects(qText,availableSubjects);
-    const missing=hits.length===1&&!activePacks[hits[0]!] ? hits[0]! : ctx.subjectId&&!activePacks[ctx.subjectId]&&!hits.length?ctx.subjectId:null;
+    const missing=!isOnline?(hits.length===1&&!activePacks[hits[0]!] ? hits[0]! : ctx.subjectId&&!activePacks[ctx.subjectId]&&!hits.length?ctx.subjectId:null):null;
     setStudyRequest(plan);setOutside(out);setNeededSubject(plan||out?null:missing);setDownloadError('');
-    if(plan||out||missing){setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);setSession({previousQuery:qText,currentAnswer:null,context:ctx});return true;}
+    if(plan||out||missing){requestRef.current?.abort();setRetrievalBusy(false);setRetrievalError('');setCoverageNotice('');lastSearch.current=null;setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);setSession({previousQuery:qText,currentAnswer:null,context:ctx});return true;}
     return false;
   };
 
-  const executeRetrieval = (
+  const executeRetrieval = async (
     qText: string,
     targetFormat: AskAnswerFormat,
     overrideScope?: AskSearchScope,
     overrideCtx?: AskContext
   ) => {
     if (interpretRequest(qText,overrideCtx??context)) return;
+    requestRef.current?.abort();
+    const controller=new AbortController();
+    requestRef.current=controller;
+    setRetrievalBusy(true);setRetrievalError('');setCoverageNotice('');
+    setResponse(null);setSubmittedQuery(qText);setFollowUpNote(null);setStressExpanded(false);
+    lastSearch.current=null;
     const hits=mentionedSubjects(qText,availableSubjects);
     const named=hits.length===1?hits[0]:undefined;
     const useScope = overrideScope ?? (named && named!==context.subjectId?'subject':scope);
-    const useCtx = overrideCtx ?? (named && named!==context.subjectId?{subjectId:named}:context);
+    const useCtx = overrideCtx ?? (named && named!==context.subjectId?{subjectId:named}:useScope==='all_published'||useScope==='downloaded'?{}:context);
     if(named&&named!==context.subjectId&&!overrideCtx){setContext(useCtx);setScope(useScope);}
-    const res = runAskQuery({
-      query: qText,
-      packs,
-      scope: useScope,
-      context: useCtx,
-      format: targetFormat,
-    });
-    setSubmittedQuery(qText);
-    setResponse(res);
-    setFollowUpNote(null);
-    setStressExpanded(false);
-    setSession({
-      previousQuery: qText,
-      currentAnswer: res.answer ?? null,
-      context: useCtx,
-    });
+    try{
+      let candidates=downloadedPacks;
+      if(isOnline&&useScope!=='downloaded'){
+        const currentManifest=manifest??(await fetchAndCacheManifest()).manifest;
+        const entries=currentManifest.subjects.filter(e=>useScope==='all_published'||!useCtx.subjectId||e.id===useCtx.subjectId);
+        if(!entries.length)throw new Error('No published subject found for this scope.');
+        const loaded=await Promise.all(entries.map(async entry=>{
+          const cached=publishedPacks[entry.id]??activePacks[entry.id];
+          if(cached?.packVersion===entry.packVersion)return cached;
+          return fetchPublishedAskPack(entry,controller.signal);
+        }));
+        if(controller.signal.aborted)return;
+        candidates=loaded;
+        setPublishedPacks(prev=>({...prev,...Object.fromEntries(loaded.map(p=>[p.subject.id,p]))}));
+        setCoverageNotice('Searched '+loaded.length+' published subject'+(loaded.length===1?'':'s')+' · source-grounded answers');
+      }else{
+        setCoverageNotice('Offline library · '+candidates.length+' downloaded subject'+(candidates.length===1?'':'s')+' available');
+      }
+      if(controller.signal.aborted)return;
+      const res=runAskQuery({query:qText,packs:candidates,scope:useScope,context:useCtx,format:targetFormat});
+      lastSearch.current={query:qText,packs:candidates,scope:useScope,context:useCtx};
+      setResponse(res);
+      setSession({previousQuery:qText,currentAnswer:res.answer??null,context:useCtx});
+    }catch{
+      if(!controller.signal.aborted){setRetrievalError('Could not verify the complete published library. Try again or choose downloaded subjects. No answer was invented.');setSession({previousQuery:qText,currentAnswer:null,context:useCtx});}
+    }finally{
+      if(requestRef.current===controller&&!controller.signal.aborted)setRetrievalBusy(false);
+    }
   };
 
   // Run initial query automatically if provided and format is already resolved
@@ -165,7 +193,7 @@ export function AskWorkspace({
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialQuery, packs.length]);
+  }, [initialQuery]);
 
   // Re-run a submitted query automatically once offline packs finish hydrating from IndexedDB
   useEffect(() => {
@@ -173,23 +201,18 @@ export function AskWorkspace({
       executeRetrieval(submittedQuery, effective.format);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [packs.length]);
+  }, [downloadedPacks.length]);
 
-  // Re-format active answer immediately whenever format/mode changes without re-entering query!
+  // Reformat using precisely the same verified evidence and scope, not a new guess.
   useEffect(() => {
-    if (submittedQuery && effective.format && response && response.status !== 'no_match') {
-      const res = runAskQuery({
-        query: submittedQuery,
-        packs,
-        scope,
-        context,
-        format: effective.format,
-      });
+    const previous=lastSearch.current;
+    if (effective.format && response?.status==='answered' && previous && !retrievalBusy) {
+      const res=runAskQuery({...previous,format:effective.format});
       setResponse(res);
-      setSession((prev) => ({ ...prev, currentAnswer: res.answer ?? null }));
+      setSession(prev=>({...prev,currentAnswer:res.answer??null}));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [explicitFormat, settings.studyMode, settings.mode, scope, context.subjectId]);
+  }, [effective.format]);
 
   if (activeClosedBookExam) {
     return (
@@ -247,7 +270,7 @@ export function AskWorkspace({
 
   const handleFollowUp = (text: string) => {
     const trimmed = text.trim();
-    if (!trimmed) return;
+    if (!trimmed||retrievalBusy) return;
     if(interpretRequest(trimmed)){setFollowUpInput('');return;}
     const fmt = effective.format ?? 'short';
     const resolved = resolveAskFollowUp({
@@ -331,7 +354,6 @@ export function AskWorkspace({
     });
   };
 
-  const undownloadedSubjects = (manifest?.subjects ?? []).filter((s) => !activePacks[s.id]);
   const currentAns = response?.answer;
   const isBookmarked = currentAns ? Boolean(progress.bookmarkedAskIds?.[currentAns.entryId]) : false;
 
@@ -367,7 +389,7 @@ export function AskWorkspace({
         </div>
       )}
 
-      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">No AI model</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. General knowledge and live information are not supported. Study requests stay on your device.</span></div>
+      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. This is a local retrieval engine, not a generative AI model. General knowledge is not supported.</span></div>
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
         <div className="row ask-input-row" style={{ gap: 8 }}>
@@ -376,18 +398,19 @@ export function AskWorkspace({
             className="input"
             style={{ flex: 1 }}
             aria-label="Ask an academic question from your syllabus"
-            placeholder="Exam question or study plan (e.g. 30 minutes for RM Module 1)"
+            placeholder="Ask any syllabus doubt…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
-          <button type="submit" className="btn btn-primary">
+          <button type="submit" className="btn btn-primary" disabled={retrievalBusy}>
             <Icon name="search" size={16} />
-            <span>Ask</span>
+            <span>{retrievalBusy?'Searching…':'Ask'}</span>
           </button>
         </div>
         <div className="stack-sm"><strong style={{fontSize:'0.82rem'}}>Try these:</strong><div className="row-wrap" style={{gap:6}}>{['I have 30 minutes to prepare Module 1','Make a 1 hour study plan for the whole syllabus','Explain NOIR measurement scales'].map(example=><button type="button" key={example} className="spill-cat-chip" onClick={()=>{setQuery(example);if(!interpretRequest(example))executeRetrieval(example,effective.format??'short')}}>{example}</button>)}</div></div>
 
         {/* Scope & Context Controls */}
+        <details className="ask-options"><summary>Search options · subject and scope</summary>
         <div className="row-between" style={{ fontSize: '0.82rem' }}>
           <div className="row-wrap" style={{ gap: 6 }}>
             <select
@@ -400,7 +423,7 @@ export function AskWorkspace({
               {context.topicId && <option value="topic">Current Topic</option>}
               {context.moduleNumber && <option value="module">Current Module (M{context.moduleNumber})</option>}
               {context.subjectId && <option value="subject">Current Subject</option>}
-              <option value="downloaded">All Downloaded Subjects ({packs.length})</option>
+              <option value="downloaded">All Downloaded Subjects ({downloadedPacks.length})</option>
               <option value="all_published">All Published Subjects</option>
             </select>
 
@@ -412,13 +435,13 @@ export function AskWorkspace({
               onChange={(e) => {
                 const sid = e.target.value || undefined;
                 setContext((prev) => ({ ...prev, subjectId: sid, moduleNumber: undefined, topicId: undefined }));
-                setScope(sid ? 'subject' : 'downloaded');
+                setScope(sid ? 'subject' : 'all_published');
               }}
             >
-              <option value="">Auto / All Downloaded</option>
+              <option value="">Auto / All Published</option>
               {availableSubjects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.code} · {p.shortCode}{!activePacks[p.id]?' (download needed)':''}
+                  {p.code} · {p.shortCode}{!activePacks[p.id]&&!isOnline?' (not downloaded)':''}
                 </option>
               ))}
             </select>
@@ -431,26 +454,10 @@ export function AskWorkspace({
           </span>
         </div>
 
-        {scope === 'all_published' && undownloadedSubjects.length > 0 && (
-          <div className="notice-box info" style={{ padding: '8px 12px', fontSize: '0.82rem' }}>
-            <div className="row-between" style={{ width: '100%' }}>
-              <span>
-                {!isOnline
-                  ? `Offline: searching ${packs.length} downloaded subject(s) only. ${undownloadedSubjects.length} subject(s) not downloaded.`
-                  : `${undownloadedSubjects.length} published subject(s) not yet downloaded locally (${undownloadedSubjects.map((s) => s.shortCode).join(', ')}).`}
-              </span>
-              {isOnline && undownloadedSubjects[0] && (
-                <button
-                  type="button"
-                  className="btn btn-sm btn-secondary"
-                  onClick={() => downloadSubject(undownloadedSubjects[0]!.id).catch(() => {})}
-                >
-                  Download {undownloadedSubjects[0]!.shortCode}
-                </button>
-              )}
-            </div>
-          </div>
-        )}
+        </details>
+        {coverageNotice&&<p role="status" style={{margin:0,color:'var(--muted)',fontSize:'.8rem'}}>{coverageNotice}</p>}
+        {retrievalBusy&&<p role="status" aria-live="polite" style={{margin:0}}>Verifying and searching syllabus evidence…</p>}
+        {retrievalError&&<p role="alert" className="notice-box warning">{retrievalError}</p>}
       </form>
 
       {studyRequest&&<StudyRequestCard key={studyRequest.query} request={studyRequest} onNavigateAway={onNavigateAway}/>}
@@ -496,7 +503,7 @@ export function AskWorkspace({
 
       {/* Format Switcher Bar (Always available once an answer is open!) */}
       {!studyRequest&&!outside&&!neededSubject&&effective.format && (response?.status === 'answered' || !isStress) && (
-        <div className="row-wrap" role="group" aria-label="Switch answer format">
+        <div className="stack-sm"><div className="ask-format-picker"><label className="label" htmlFor="ask-format">Answer style</label><select id="ask-format" className="select" value={effective.format} onChange={e=>{const fmt=e.target.value as AskAnswerFormat;setExplicitFormat(fmt);updateSettings({askPreferredFormat:fmt})}}>{ASK_FORMAT_OPTIONS.map(opt=><option key={opt.id} value={opt.id}>{opt.label}</option>)}</select></div><div className="row-wrap ask-format-chips" role="group" aria-label="Switch answer format">
           {ASK_FORMAT_OPTIONS.map((opt) => {
             const active = effective.format === opt.id;
             return (
@@ -514,7 +521,7 @@ export function AskWorkspace({
               </button>
             );
           })}
-        </div>
+        </div></div>
       )}
 
       {/* Ambiguous Cross-Subject Clarification */}
@@ -556,14 +563,14 @@ export function AskWorkspace({
         <div className="card stack-md">
           <div className="stack-sm" style={{ gap: 4 }}>
             <span className="badge badge-yellow" style={{ width: 'fit-content' }}>
-              Not found in downloaded syllabus ({response.retrievalMs} ms)
+              Not found in searched syllabus ({response.retrievalMs} ms)
             </span>
             <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 850 }}>
               {response.noMatchMessage}
             </h2>
             <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
               We couldn&rsquo;t find a reliable grounded answer for &ldquo;{response.sanitizedQuery}&rdquo; in your
-              current scope. This may be outside the published exam syllabus or the relevant pack may not be downloaded. We do not invent answers.
+              current scope. This may be outside the published exam syllabus or the relevant pack may not be available. We do not invent answers.
             </p>
           </div>
 
