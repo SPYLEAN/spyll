@@ -22,6 +22,7 @@ const SHELL_URLS = [
   '/assets/logos/spyll-wordmark-white.svg',
   '/assets/mascots/spyll-hero-mascot-books.svg',
   '/assets/mascots/spyll-mascot-blue.svg',
+  '/assets/mascots/spyll-chat-bubble-v1.webp',
   '/assets/mascots/spyll-mascot-pink.svg',
   '/assets/mascots/spyll-mascot-reading.svg',
   '/assets/mascots/spyll-mascot-clutch.svg',

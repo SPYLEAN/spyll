@@ -362,10 +362,7 @@ export default function SpillPanel({
     else setLookupError(res.error);
   };
 
-  const mascotSrc =
-    settings.mode === 'reading'
-      ? '/assets/mascots/spyll-mascot-reading.svg'
-      : '/assets/mascots/spyll-mascot-pink.svg';
+  const mascotSrc = '/assets/mascots/spyll-chat-bubble-v1.webp';
 
   return (
     <div

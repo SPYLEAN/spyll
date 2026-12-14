@@ -26,6 +26,12 @@ const DEPTHS: Array<{ id: StudyDepth; label: string }> = [
   { id: 'important', label: 'Important Questions' },
 ];
 
+function readDepth(params: URLSearchParams): StudyDepth {
+  if (params.get('tab') === 'formulas') return 'formulas';
+  const value = params.get('depth');
+  return DEPTHS.find(d => d.id === value)?.id ?? 'full';
+}
+
 export default function ModuleReaderPage({
   subjectId,
   moduleNum,
@@ -44,9 +50,7 @@ export default function ModuleReaderPage({
   } = useApp();
   const { params, navigate } = useRouter();
 
-  const initialDepth = (params.get('tab') === 'formulas'
-    ? 'formulas'
-    : (params.get('depth') as StudyDepth | null)) || 'full';
+  const initialDepth = readDepth(params);
 
   const [depth, setDepth] = useState<StudyDepth>(initialDepth);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(params.get('topic'));
@@ -61,11 +65,17 @@ export default function ModuleReaderPage({
   const [calcError, setCalcError] = useState<string>('');
 
   useEffect(() => {
-    const t = params.get('topic');
-    if (t) setSelectedTopicId(t);
-    const tab = params.get('tab');
-    if (tab === 'formulas') setDepth('formulas');
-  }, [params]);
+    setSelectedTopicId(params.get('topic'));
+    setDepth(readDepth(params));
+    setExpandedQIds({});
+  }, [params, subjectId, moduleNum]);
+
+  const selectDepth = (next: StudyDepth, topicId = selectedTopicId) => {
+    setDepth(next);
+    const query = new URLSearchParams({ depth: next });
+    if (topicId) query.set('topic', topicId);
+    navigate(`/subject/${subjectId}/module/${moduleNum}?${query.toString()}`);
+  };
 
   const subjectCalcs = useMemo(
     () =>
@@ -130,7 +140,7 @@ export default function ModuleReaderPage({
                     className={`btn btn-sm ${m.number === mod.number ? 'btn-primary' : 'btn-secondary'}`}
                     onClick={() => {
                       setSelectedTopicId(null);
-                      navigate(`/subject/${pack.subject.id}/module/${m.number}`);
+                      navigate(`/subject/${pack.subject.id}/module/${m.number}?depth=${depth}`);
                     }}
                   >
                     M{m.number}
@@ -155,12 +165,21 @@ export default function ModuleReaderPage({
                   role="tab"
                   aria-selected={depth === d.id}
                   className={`tab-btn${depth === d.id ? ' active' : ''}`}
-                  onClick={() => setDepth(d.id)}
+                  onClick={() => selectDepth(d.id, activeTopic.id)}
                 >
                   {d.label}
                 </button>
               ))}
             </div>
+
+            {(depth === 'zero' || depth === 'full' || depth === 'quick') && (
+              <div className="card card-compact">
+                <label className="label" htmlFor="decode-topic">Module {mod.number} · Choose a topic</label>
+                <select id="decode-topic" className="select" value={activeTopic.id} onChange={(e) => { setSelectedTopicId(e.target.value); selectDepth(depth, e.target.value); }}>
+                  {mod.topics.map((t) => <option key={t.id} value={t.id}>{t.order}. {t.title}</option>)}
+                </select>
+              </div>
+            )}
 
             {/* Reading Mode Typography Toolbar */}
             {settings.mode === 'reading' && (
@@ -265,7 +284,7 @@ export default function ModuleReaderPage({
                 {pack.formulas.length > 0 && (
                   <div className="card stack-md">
                     <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
-                      Formula Sheet ({pack.formulas.length})
+                      Subject-wide Formula Sheet ({pack.formulas.length})
                     </h2>
                     <div className="grid-2">
                       {pack.formulas.map((f) => (
@@ -282,7 +301,7 @@ export default function ModuleReaderPage({
                 {pack.frameworks.length > 0 && (
                   <div className="card stack-md">
                     <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
-                      10-Mark Answer Frameworks ({pack.frameworks.length})
+                      Subject-wide 10-Mark Answer Frameworks ({pack.frameworks.length})
                     </h2>
                     <div className="stack-sm">
                       {pack.frameworks.map((fw) => (
@@ -297,13 +316,10 @@ export default function ModuleReaderPage({
 
                 <div className="card stack-md">
                   <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
-                    Key Definitions ({pack.glossary.length || mod.topics.length})
+                    Module {mod.number} · Key Definitions ({mod.topics.length})
                   </h2>
                   <div className="grid-2">
-                    {(pack.glossary.length > 0
-                      ? pack.glossary.map((g) => ({ id: g.id, term: g.term, def: g.definition }))
-                      : mod.topics.map((t) => ({ id: t.id, term: t.title, def: t.simpleExplanation }))
-                    ).map((item) => (
+                    {mod.topics.map((t) => ({ id: t.id, term: t.title, def: t.definitions.length ? t.definitions.join(' · ') : t.simpleExplanation })).map((item) => (
                       <div key={item.id} className="card card-compact">
                         <strong>{item.term}</strong>
                         <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: 'var(--muted)' }}>
@@ -380,7 +396,7 @@ export default function ModuleReaderPage({
                           className="btn btn-sm btn-secondary"
                           onClick={() => {
                             setSelectedTopicId(t.id);
-                            setDepth('full');
+                            selectDepth('full', t.id);
                           }}
                         >
                           Full notes
@@ -503,7 +519,7 @@ export default function ModuleReaderPage({
                     {depth === 'quick' && (
                       <div className="card card-compact card-tint-mint">
                         <strong>Quick Revision Summary</strong>
-                        <p style={{ margin: '6px 0 0' }}>{activeTopic.detailedExplanation}</p>
+                        <p style={{ margin: '6px 0 0' }}>{activeTopic.quickSummary || activeTopic.simpleExplanation || activeTopic.meaning}</p>
                       </div>
                     )}
 
@@ -647,11 +663,12 @@ export default function ModuleReaderPage({
                         {savedCardTopicIds[activeTopic.id] ? 'Saved to Flashcards ✓' : 'Add to flashcards'}
                       </button>
                       <Link
-                        to={`/subject/${pack.subject.id}/exam/new`}
+                        to={`/subject/${pack.subject.id}/exam/new?mod=${mod.number}`}
                         className="btn btn-sm btn-secondary"
                       >
                         Practice Module {mod.number}
                       </Link>
+                      <Link to={`/subject/${pack.subject.id}/quiz?mod=${mod.number}`} className="btn btn-sm btn-primary">Module MCQs</Link>
                     </div>
                   </div>
 

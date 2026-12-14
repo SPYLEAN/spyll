@@ -29,10 +29,10 @@ export function PackGate({
       });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [subjectId, Boolean(pack), Boolean(entry)]);
+  }, [subjectId, Boolean(pack), Boolean(entry), isOnline]);
 
   if (pack) {
-    return <>{children(pack)}</>;
+    return <>{entry && entry.packVersion !== pack.packVersion && <div className="notice-box info row-between" style={{marginBottom:12}}><span>New subject pack v{entry.packVersion} available. Update to access the latest practice content; existing progress and active attempts are preserved.</span><Link to="/offline" className="btn btn-sm btn-secondary">Update offline pack</Link></div>}{children(pack)}</>;
   }
 
   return (

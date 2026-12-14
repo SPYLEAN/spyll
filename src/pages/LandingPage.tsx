@@ -249,6 +249,15 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="landing-timetable-section" aria-label="Explore learning tools"><div className="card stack-md"><h2 style={{margin:0,fontSize:'1.35rem'}}>From first revision to exam day.</h2><p style={{margin:0,color:'var(--muted)'}}>Read, ask, test, learn from mistakes and track progress. Every tool connects to your downloaded syllabus.</p><div className="grid-3">
+          <Link to="/ask" className="card card-compact stack-sm card-tint-blue"><strong>ASK · Syllabus answers</strong><span>Understand concepts in your preferred answer format.</span></Link>
+          <Link to={nextExam ? `/subject/${nextExam.id}/quiz` : '/subjects'} className="card card-compact stack-sm card-tint-pink"><strong>MCQ Quick Practice</strong><span>{subjects.reduce((sum,s)=>sum+(s.counts.mcqs??0),0)} supplementary MCQs · Learn as You Go or timed.</span></Link>
+          <Link to={nextExam ? `/subject/${nextExam.id}/exam/new` : '/subjects'} className="card card-compact stack-sm"><strong>EXAM · Mock papers</strong><span>Test your preparation with realistic formats.</span></Link>
+          <Link to="/progress" className="card card-compact stack-sm card-tint-mint"><strong>SCORE · Your progress</strong><span>See actual learning activity and weak topics.</span></Link>
+          <Link to="/offline" className="card card-compact stack-sm"><strong>VAULT · Offline learning</strong><span>Download once. Study without connectivity.</span></Link>
+          <Link to="/subjects" className="card card-compact stack-sm card-tint-lavender"><strong>Explore all subjects</strong><span>Open the complete current semester library.</span></Link>
+        </div></div></section>
+
         {/* Four One-Click Modes */}
         <section id="modes" className="landing-modes-section">
           <h2>Four one-click modes.</h2>

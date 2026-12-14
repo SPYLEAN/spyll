@@ -10,6 +10,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { gradeObjectiveQuestions } from '../engines/examEngine';
+import { extractMistakesFromAttempt } from '../engines/loopEngine';
 import type { ExamAttempt } from '../lib/db';
 import { Icon } from '../components/Icon';
 
@@ -23,7 +24,7 @@ function formatClock(totalSec: number): string {
 }
 
 export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
-  const { attempts, settings, getPackByVersion, upsertAttempt } = useApp();
+  const { attempts, settings, getPackByVersion, upsertAttempt, mistakes, upsertMistakes } = useApp();
   const { navigate } = useRouter();
 
   const stored = attempts.find((a) => a.id === attemptId);
@@ -32,6 +33,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
   const [paletteOpenMobile, setPaletteOpenMobile] = useState(false);
   const [savedIndicator, setSavedIndicator] = useState('Saved locally');
 
+  const submittingRef = useRef(false);
   const draftRef = useRef<ExamAttempt | null>(draft);
   draftRef.current = draft;
 
@@ -53,8 +55,8 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
     if (!draft || draft.phase !== 'in_progress') return;
     const interval = window.setInterval(() => {
       setDraft((prev) => {
-        if (!prev || prev.phase !== 'in_progress') return prev;
-        const nextElapsed = prev.elapsedSeconds + 1;
+        if (!prev || prev.phase !== 'in_progress' || submittingRef.current) return prev;
+        const nextElapsed = prev.templateId === 'mcq-timed' ? Math.max(prev.elapsedSeconds, Math.floor((Date.now() - Date.parse(prev.startedAt))/1000)) : prev.elapsedSeconds + 1;
         const next: ExamAttempt = {
           ...prev,
           elapsedSeconds: nextElapsed,
@@ -72,7 +74,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
   // Save on beforeunload
   useEffect(() => {
     const onUnload = () => {
-      if (draftRef.current) {
+      if (draftRef.current?.phase === 'in_progress' && !submittingRef.current) {
         upsertAttempt(draftRef.current).catch(() => {});
       }
     };
@@ -82,6 +84,35 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
 
   const pack = draft ? getPackByVersion(draft.subjectId, draft.packVersion) : null;
   const qById = useMemo(() => new Map((pack?.questions ?? []).map((q) => [q.id, q])), [pack]);
+
+  const submit = async () => {
+    const latest = draftRef.current;
+    if (!latest || latest.phase !== 'in_progress' || !pack || submittingRef.current) return;
+    submittingRef.current = true;
+    const hasDescriptive = latest.questionIds.some(id => qById.get(id)?.type !== 'mcq');
+    const now = new Date().toISOString();
+    const submitted: ExamAttempt = { ...latest, submittedAt: now, updatedAt: now, objectiveGrades: gradeObjectiveQuestions(latest, pack), phase: hasDescriptive ? 'self_assess' : 'completed' };
+    try {
+      if (!hasDescriptive) {
+        const extracted = extractMistakesFromAttempt(submitted, pack, mistakes);
+        if (extracted.length) await upsertMistakes(extracted);
+      }
+      await upsertAttempt(submitted);
+      draftRef.current = submitted;
+      setDraft(submitted);
+      setConfirmOpen(false);
+      navigate(`/exam/${submitted.id}/results`);
+    } catch {
+      submittingRef.current = false;
+      setSavedIndicator('Submit failed. Retry.');
+    }
+  };
+
+  useEffect(() => {
+    if (draft?.phase === 'in_progress' && draft.templateId === 'mcq-timed' && (draft.elapsedSeconds >= draft.durationMinutes * 60 || Date.now() - Date.parse(draft.startedAt) >= draft.durationMinutes * 60000)) {
+      void submit();
+    }
+  }, [draft, pack]);
 
   if (!draft) {
     return (
@@ -121,6 +152,8 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
   };
 
   const persist = (next: ExamAttempt) => {
+    if (submittingRef.current) return;
+    draftRef.current = next;
     setDraft(next);
     setSavedIndicator('Saving...');
     upsertAttempt(next)
@@ -155,23 +188,9 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
   const remainingSec = Math.max(0, draft.durationMinutes * 60 - draft.elapsedSeconds);
   const showClock = !(settings.mode === 'stress' && !settings.stressShowTimer);
 
-  const handleConfirmSubmit = async () => {
-    const objGrades = gradeObjectiveQuestions(draft, pack);
-    const hasDescriptive = draft.questionIds.some((id) => {
-      const q = qById.get(id);
-      return q && q.type !== 'mcq';
-    });
-    const submitted: ExamAttempt = {
-      ...draft,
-      submittedAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      objectiveGrades: objGrades,
-      phase: hasDescriptive ? 'self_assess' : 'completed',
-    };
-    await upsertAttempt(submitted);
-    setConfirmOpen(false);
-    navigate(`/exam/${submitted.id}/results`);
-  };
+  const learnMode = draft.templateId === 'mcq-learn';
+  const locked = learnMode && currentAns.selectedOptionIndex !== undefined;
+  const handleConfirmSubmit = submit;
 
   return (
     <div className="stack-md">
@@ -250,7 +269,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
                   return (
                     <label
                       key={idx}
-                      className={`card card-compact row${chosen ? ' card-tint-blue' : ''}`}
+                      className={`card card-compact row${locked && idx === currentQ.correctOptionIndex ? ' card-tint-mint' : locked && chosen ? ' card-tint-pink' : chosen ? ' card-tint-blue' : ''}`}
                       style={{
                         cursor: 'pointer',
                         borderColor: chosen ? 'var(--accent)' : 'var(--border)',
@@ -261,6 +280,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
                         type="radio"
                         name={`mcq-${currentQ.id}`}
                         checked={chosen}
+                        disabled={locked}
                         onChange={() => updateAnswer({ selectedOptionIndex: idx })}
                       />
                       <span>
@@ -269,6 +289,7 @@ export default function ExamAttemptPage({ attemptId }: { attemptId: string }) {
                     </label>
                   );
                 })}
+                {locked && <div className="card card-compact stack-sm" role="status"><strong>{currentAns.selectedOptionIndex === currentQ.correctOptionIndex ? 'Correct!' : 'Not quite. Here is why:'}</strong><span>{currentQ.modelAnswer}</span><span style={{fontSize:'0.8rem',color:'var(--muted)'}}>First answer recorded. Continue when ready.</span></div>}
               </div>
             ) : (
               <div className="stack-sm">

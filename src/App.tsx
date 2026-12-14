@@ -17,6 +17,7 @@ const SubjectLibraryPage = lazy(() => import('./pages/SubjectLibraryPage'));
 const SubjectOverviewPage = lazy(() => import('./pages/SubjectOverviewPage'));
 const ModuleReaderPage = lazy(() => import('./pages/ModuleReaderPage'));
 const QuestionBankPage = lazy(() => import('./pages/QuestionBankPage'));
+const McqPracticePage = lazy(() => import('./pages/McqPracticePage'));
 const ExamConfigPage = lazy(() => import('./pages/ExamConfigPage'));
 const ExamAttemptPage = lazy(() => import('./pages/ExamAttemptPage'));
 const ExamResultsPage = lazy(() => import('./pages/ExamResultsPage'));
@@ -62,11 +63,13 @@ function AppRoutes() {
   } else if ((m = matchPath('/subject/:subjectId', pathname))) {
     page = <SubjectOverviewPage subjectId={m.subjectId!} />;
   } else if ((m = matchPath('/subject/:subjectId/module/:moduleNum', pathname))) {
-    page = <ModuleReaderPage subjectId={m.subjectId!} moduleNum={Number(m.moduleNum) || 1} />;
+    page = <ModuleReaderPage key={m.subjectId!} subjectId={m.subjectId!} moduleNum={Number(m.moduleNum) || 1} />;
   } else if ((m = matchPath('/subject/:subjectId/bank', pathname))) {
-    page = <QuestionBankPage subjectId={m.subjectId!} />;
+    page = <QuestionBankPage key={m.subjectId!} subjectId={m.subjectId!} />;
+  } else if ((m = matchPath('/subject/:subjectId/quiz', pathname))) {
+    page = <McqPracticePage key={m.subjectId!} subjectId={m.subjectId!} />;
   } else if ((m = matchPath('/subject/:subjectId/exam/new', pathname))) {
-    page = <ExamConfigPage subjectId={m.subjectId!} />;
+    page = <ExamConfigPage key={m.subjectId!} subjectId={m.subjectId!} />;
   } else if ((m = matchPath('/exam/:attemptId', pathname))) {
     page = <ExamAttemptPage attemptId={m.attemptId!} />;
   } else if ((m = matchPath('/exam/:attemptId/results', pathname))) {
@@ -90,7 +93,7 @@ function AppRoutes() {
   } else if (pathname === '/ask') {
     page = <AskPage />;
   } else if (pathname === '/studio' || pathname.startsWith('/studio/')) {
-    page = <StudioPage />;
+    return <Suspense fallback={<RouteLoader />}><StudioPage /></Suspense>;
   } else {
     page = <DashboardPage />;
   }

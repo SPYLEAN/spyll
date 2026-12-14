@@ -62,6 +62,7 @@ for (const entry of manifest.subjects) {
     if (!modIds.has(q.moduleId)) throw new Error(`${entry.id}: question ${q.id} bad moduleId ${q.moduleId}`);
     if (!topicIds.has(q.topicId)) throw new Error(`${entry.id}: question ${q.id} bad topicId ${q.topicId}`);
     if (!q.question || !q.modelAnswer) throw new Error(`${entry.id}: question ${q.id} missing question or answer`);
+    if (q.type === 'mcq' && (!Array.isArray(q.options) || q.options.length < 2 || new Set(q.options).size !== q.options.length || !Number.isInteger(q.correctOptionIndex) || q.correctOptionIndex < 0 || q.correctOptionIndex >= q.options.length)) throw new Error(`${entry.id}: invalid MCQ ${q.id}`);
     if (typeof q.marks !== 'number' || q.marks <= 0) throw new Error(`${entry.id}: question ${q.id} invalid marks`);
   }
 

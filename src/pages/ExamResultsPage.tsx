@@ -32,7 +32,9 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
     );
   }
 
+  if (attempt.phase === 'in_progress') return <div className="card stack-md"><h1 className="page-title">Finish your examination first</h1><Link to={`/exam/${attempt.id}`} className="btn btn-primary">Resume examination</Link></div>;
   const summary = computeSeparatedScores(attempt, pack);
+  const isMcqPractice = attempt.templateId.startsWith('mcq-');
 
   const saveSelfAssessment = async (
     questionId: string,
@@ -104,8 +106,9 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
             <Icon name="loop" size={16} />
             <span>Open Mistake Loop</span>
           </Link>
-          <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-secondary btn-sm">
-            New Mock Exam
+          {isMcqPractice && <Link to={`/subject/${pack.subject.id}/quiz?mistakes=1`} className="btn btn-secondary btn-sm">Retry missed MCQs</Link>}
+          <Link to={isMcqPractice ? `/subject/${pack.subject.id}/quiz` : `/subject/${pack.subject.id}/exam/new`} className="btn btn-secondary btn-sm">
+            {isMcqPractice ? 'New MCQ Practice' : 'New Mock Exam'}
           </Link>
         </div>
       </div>
@@ -258,6 +261,7 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
                       </div>
                     );
                   })}
+                  <div className="card card-compact card-tint-blue"><strong>Explanation</strong><p style={{margin:'6px 0 0'}}>{q.modelAnswer}</p><div style={{fontSize:'0.8rem',color:'var(--muted)'}}>{q.sourceLabel}</div></div>
                 </div>
               ) : (
                 <>
@@ -361,7 +365,7 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
       </div>
 
       {/* Finalize Action Bar */}
-      <div className="card row-between">
+      {isMcqPractice ? <div className="card row-between"><strong>Missed and skipped questions saved to your local Mistake Vault.</strong><Link to="/loop" className="btn btn-primary">Review mistakes</Link></div> : <div className="card row-between">
         <div>
           <strong>Ready to update your Mistake Vault?</strong>
           <div style={{ fontSize: '0.86rem', color: 'var(--muted)' }}>
@@ -372,7 +376,7 @@ export default function ExamResultsPage({ attemptId }: { attemptId: string }) {
           <Icon name="check-circle" size={18} />
           <span>Finalize & Sync Mistake Vault</span>
         </button>
-      </div>
+      </div>}
     </div>
   );
 }
