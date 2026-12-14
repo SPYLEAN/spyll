@@ -16,7 +16,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "prepare:audio": "python3 scripts/prepare-audio.py",
-    "lens:local": "node scripts/lens-local-server.mjs"
+    "lens:local": "node scripts/lens-local-server.mjs",
+    "lens:smoke": "node scripts/lens-local-smoke.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",
