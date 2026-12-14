@@ -9,6 +9,15 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ 'rm-22hss203-m1-t1-research-objectives-eddh':{id:'9d3JO-mCzfw',title:'Research Aims, Objectives & Research Questions',channel:'Grad Coach',focus:'Research aims, objectives and questions',start:394},
+ 'rm-22hss203-m1-t7-literature-discovery':{id:'LPLvMQCkZd4',title:'How to Write a Literature Review (The Smart Way)',channel:'Grad Coach',focus:'Find and evaluate relevant literature',start:151},
+ 'rm-22hss203-m2-t2-variables-and-hypotheses':{id:'9d3JO-mCzfw',title:'Research Aims, Objectives & Research Questions',channel:'Grad Coach',focus:'Research questions and hypotheses',start:986},
+ 'rm-22hss203-m5-t4-correlation-and-regression':{id:'xZ_z8KWkhXE',title:"Pearson's Correlation, Clearly Explained!!!",channel:'StatQuest with Josh Starmer',focus:'Pearson correlation; regression remains in the notes'},
+ 'rm-22hss203-m5-t15-measures-of-relationships-c-174':{id:'xZ_z8KWkhXE',title:"Pearson's Correlation, Clearly Explained!!!",channel:'StatQuest with Josh Starmer',focus:'Pearson correlation as one relationship measure'},
+ 'bp-23csede11-m4-t3-components-and-props':{id:'IYvD9oBCuJI',title:'React State Vs Props',channel:'Web Dev Simplified',focus:'Component props and state'},
+ 'bp-23csede11-m4-t4-state-and-events':{id:'IYvD9oBCuJI',title:'React State Vs Props',channel:'Web Dev Simplified',focus:'State versus props; event details in notes'},
+ 'dmnd-23csede21-m2-t2-sharding':{id:'WpXmMxIgzdU',title:'Database Sharding Explained for Beginners (with Hands-On Labs)',channel:'KodeKloud',focus:'Sharding and shard key selection',start:510},
+
  'rm-22hss203-m1-t2-types-and-approaches':rm('TEqYnV6KWfY','Research Methodology 101','Research approaches and methodology'),
  'rm-22hss203-m1-t3-methods-vs-methodology':rm('TEqYnV6KWfY','Research Methodology 101','Methods and methodology overview'),
  'rm-22hss203-m2-t1-research-problem-and-design':rm('VQbkw-SI8c4','Quantitative Research Design','Research design with examples'),
