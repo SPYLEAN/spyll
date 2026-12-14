@@ -10,7 +10,7 @@ CACHE=ROOT/'node_modules'/'.cache'/'spyll-audio-v1'
 URL='https://github.com/btahir/open-lofi/releases/download/v1.0.0/openlofi.zip'
 ARCHIVE_BYTES=554502698
 ARCHIVE_SHA='0040fb9c8bcc22e5f91d1dbf3fb02b6ceff97e249588369bddf9c1fb26950550'
-TRACKS=[('lofi-1.mp3','Chapter By Lamplight','chapter-by-lamplight.mp3'),('lofi-2.mp3','2 AM Debug Loop','2-am-debug-loop.mp3'),('lofi-3.mp3','Terminal Rain','terminal-rain.mp3')]
+TRACKS=[('lofi-1.mp3','Chapter By Lamplight','chapter-by-lamplight.mp3'),('lofi-2.mp3','2 AM Debug Loop','2-am-debug-loop.mp3'),('lofi-3.mp3','Terminal Rain','terminal-rain.mp3'),('lofi-4.mp3','Coffee Ring Notebook','coffee-ring-notebook.mp3'),('lofi-5.mp3','Almost Floating','almost-floating.mp3'),('lofi-6.mp3','Midnight Window Glow','midnight-window-glow.mp3'),('lofi-7.mp3','Stacks of Quiet Books','stacks-of-quiet-books.mp3'),('lofi-8.mp3','Window Seat Daydream','window-seat-daydream.mp3'),('lofi-9.mp3','Moon Through Bamboo','moon-through-bamboo.mp3')]
 MAX_BYTES=3000000
 OUT.mkdir(parents=True,exist_ok=True)
 CACHE.mkdir(parents=True,exist_ok=True)
