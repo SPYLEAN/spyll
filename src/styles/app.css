@@ -1725,3 +1725,5 @@ table.spyll-table th {
  .landing-page .pocket-footer-disclaimer{display:none}
 }
 @media(max-width:360px){.launch-tools-grid .launch-tool{padding:13px 10px}.launch-mobile-finale{padding:22px 12px}}
+
+@media(max-width:767px){body:has(.launch-mobile-finale) .spill-landing-launcher{display:none}.launch-hero .launch-art-index{letter-spacing:.1em}}
