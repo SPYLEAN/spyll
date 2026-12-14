@@ -15,14 +15,16 @@ import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
 import {VisualLesson,LessonCheck} from '../components/VisualLesson';
 import {TopicRequest} from '../components/TopicRequest';
+import {getRapidSheet} from '../lib/rapidSheets';
 import { triggerAskDrawer } from '../lib/askSpillBridge';
 
-type StudyDepth = 'zero' | 'full' | 'quick' | 'headers' | 'formulas' | 'important';
+type StudyDepth = 'zero' | 'full' | 'quick' | 'rapid' | 'headers' | 'formulas' | 'important';
 
 const DEPTHS: Array<{ id: StudyDepth; label: string }> = [
   { id: 'zero', label: 'Learn from Zero' },
   { id: 'full', label: 'Full Exam Prep' },
   { id: 'quick', label: 'Quick Revision' },
+  { id: 'rapid', label: 'One-page Notes' },
   { id: 'headers', label: 'Headers Only' },
   { id: 'formulas', label: 'Definitions & Formulas' },
   { id: 'important', label: 'Important Questions' },
@@ -119,6 +121,7 @@ export default function ModuleReaderPage({
         const activeTopic =
           mod.topics.find((t) => t.id === selectedTopicId) ?? mod.topics[0]!;
 
+        const rapidSheet = getRapidSheet(pack.subject.id, mod.number);
         const topicIndex = mod.topics.findIndex(t=>t.id===activeTopic.id);
         const modImportantQuestions = pack.questions
           .filter((q) => q.moduleNumber === mod.number)
@@ -223,7 +226,20 @@ export default function ModuleReaderPage({
             )}
 
             {/* Definitions, Formulas & Interactive Calculators View */}
-            {depth === 'formulas' ? (
+            {depth === 'rapid' ? (
+              <section className="card stack-md" aria-labelledby="rapid-sheet-heading">
+                <div className="row-between"><span className="badge badge-cobalt">LAST MINUTE EDITION</span><span className="badge badge-outline">{pack.subject.shortCode} · M{mod.number}</span></div>
+                <h2 id="rapid-sheet-heading" style={{margin:0}}>One-page notes: {mod.title}</h2>
+                <p style={{margin:0,color:'var(--muted)',fontSize:'.84rem'}}>Supplementary revision from the supplied Semester V Last Minute Edition; use full notes for context and official course material for verification.</p>
+                {rapidSheet ? <>
+                  <div className="card card-compact stack-sm" style={{background:'var(--surface-alt)'}}><strong>In one sentence</strong><p style={{margin:0}}>{rapidSheet.idea}</p></div>
+                  <div className="stack-sm"><strong>Concept flow</strong><ol aria-label="Concept flow" style={{display:'flex',flexWrap:'wrap',gap:8,listStyle:'none',padding:0,margin:0}}>{rapidSheet.flow.map((step,i)=><li key={i} className="badge badge-outline" style={{whiteSpace:'normal'}}>{i+1}. {step}</li>)}</ol></div>
+                  <div className="stack-sm"><strong>What to remember</strong><ul style={{paddingInlineStart:20,margin:0,lineHeight:1.65}}>{rapidSheet.points.map((point,i)=><li key={i} style={{marginBottom:8}}>{point}</li>)}</ul></div>
+                  <div className="card card-compact stack-sm" style={{background:'var(--surface-alt)'}}><strong>Exam cue</strong><p style={{margin:0}}>{rapidSheet.cue}</p></div>
+                  <div className="row-wrap"><button type="button" className="btn btn-primary" onClick={()=>selectDepth('full',activeTopic.id)}>Full explanations</button><button type="button" className="btn btn-secondary" onClick={()=>selectDepth('important',activeTopic.id)}>Practice questions</button></div>
+                </> : <p>One-page notes are not available for this module. Use Quick Revision or Full Exam Prep instead.</p>}
+              </section>
+            ) : depth === 'formulas' ? (
               <div className="stack-lg">
                 {subjectCalcs.length > 0 && currentCalc && (
                   <div className="card stack-md">
