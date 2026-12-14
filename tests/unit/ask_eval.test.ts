@@ -267,3 +267,16 @@ describe('Independent 100-Query ASK Retrieval Quality Benchmark', () => {
     expect(p95).toBeLessThan(100);
   });
 });
+
+
+describe('Current published CAP source regression',()=>{
+ it('answers a direct CAP doubt using reviewed supplementary evidence rather than only quorum intersection',()=>{
+  const pack:SubjectPack=JSON.parse(fs.readFileSync(path.join(packsDir,'dmnd-23csede21/1.2.0/pack.json'),'utf8'));
+  const result=runAskQuery({query:'What is CAP theorem in NoSQL?',packs:[pack],scope:'subject',context:{subjectId:pack.subject.id},format:'short'});
+  expect(result.status).toBe('answered');
+  expect(result.answer?.canonicalTitle).toBe('CAP theorem');
+  expect(result.answer?.primaryText).toContain('partition tolerance');
+  expect(result.answer?.source.reliabilityBadge).toBe('Reviewed supplementary');
+  expect(result.answer?.source.provenance).toContain('ibm.com');
+ });
+});

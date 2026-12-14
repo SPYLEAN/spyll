@@ -904,6 +904,31 @@ export function runAskQuery(args: {
     return true;
   });
 
+  // Reviewed supplementary evidence: CAP is distinct from quorum intersection.
+  // Scope to the relevant course and topic; do not claim this is a university-authored answer.
+  if (/\bcap theorem\b/.test(norm) && /^(what is|explain|define|describe|cap theorem)/.test(norm) && !/\b(compare|versus|vs|difference)\b/.test(norm)) {
+    const pack=targetPacks.find(p=>p.subject.shortCode==='DMND');
+    if(pack){
+      const {docs}=getPackIndex(pack);
+      const doc=docs.find(d=>d.kind==='topic'&&d.topicId==='dmnd-23csede21-m2-t6-consistency-availability-quorum'&&(!args.context.moduleNumber||args.scope!=='module'||d.moduleNumber===args.context.moduleNumber)&&(!args.context.topicId||args.scope!=='topic'||d.topicId===args.context.topicId));
+      if(doc){
+        const ms=Math.round(((typeof performance!=='undefined'?performance.now():Date.now())-t0)*100)/100;
+        const answer=formatDocToAnswer(doc,pack,args.format,100,ms);
+        const points=['Consistency: successful reads reflect the latest completed write, under the single-copy consistency model.','Availability: every request to a non-failing node eventually receives a valid response.','Partition tolerance: the system must cope with communication failures between nodes.','During a network partition, a distributed system cannot guarantee both consistency and availability. Quorum overlap is a separate property, not a proof of linearizability.'];
+        answer.canonicalTitle='CAP theorem';
+        answer.primaryText=args.format==='headers_only'?'Key revision headings:':'CAP stands for consistency, availability and partition tolerance. During a network partition, a distributed data system must sacrifice either the guarantee of consistency or the guarantee of availability.';
+        answer.headers=['Consistency','Availability','Partition tolerance','Trade-off during a network partition'];
+        answer.bullets=args.format==='instant'?[]:args.format==='headers_only'?answer.headers:points;
+        answer.keywords=['CAP','consistency','availability','partition tolerance'];
+        answer.example=undefined;answer.comparison=undefined;answer.formula=undefined;answer.rubric=undefined;
+        answer.variantNotice='Reviewed supplementary explanation of CAP; the linked university pack topic covers quorum overlap.';
+        answer.deliveredFormat=args.format==='compare'||args.format==='step_by_step'?'detailed':args.format;
+        answer.source={...answer.source,resourceLabel:'IBM: What is the CAP theorem?',provenance:'https://www.ibm.com/think/topics/cap-theorem (reviewed 14 Dec 2026; supplementary, not university-authored)',reliabilityBadge:'Reviewed supplementary',caution:null};
+        return {status:'answered',sanitizedQuery,answer,alternateMatches:[],suggestedTopics:[],suggestedQuestions:[],retrievalMs:ms};
+      }
+    }
+  }
+
   // Route explicit BCST report-format questions to the actual sourced report-writing topic.
   // The source does not cover an executive summary as a separate section; disclose that gap.
   if (/\breport\b/.test(norm) && /\b(structure|format|writing|summary)\b/.test(norm) && !/\bproposal\b/.test(norm)) {
