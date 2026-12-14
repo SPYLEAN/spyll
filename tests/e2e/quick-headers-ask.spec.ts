@@ -3,7 +3,7 @@ for(const width of [320,390,768,1280]){
  test('subject key points drawer fits '+width+'px',async({page})=>{
   await page.setViewportSize({width,height:844});
   await page.goto('/subject/rm-22hss203/module/1');
-  await page.getByRole('button',{name:'Key points',exact:true}).click({timeout:30000});
+  await page.getByRole('button',{name:'Headers only',exact:true}).click({timeout:30000});
   const drawer=page.getByRole('dialog',{name:'Headers only'});
   await expect(drawer).toBeVisible();
   await expect(drawer.locator('.revision-module')).toHaveCount(5);
@@ -23,4 +23,15 @@ test('ASK returns a grounded answer from published subjects without a format pro
  await expect(page.getByRole('heading',{name:/CAP theorem/i}).first()).toBeVisible();
  await expect(page.getByText('How would you like your answer?')).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1)).toBe(true);
+});
+
+test('headers only is discoverable from desktop sidebar and mobile menu',async({page})=>{
+ await page.setViewportSize({width:1280,height:844});await page.goto('/dashboard');
+ await page.getByRole('complementary',{name:'Main navigation'}).getByRole('link',{name:'Headers Only',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
+ await page.getByRole('navigation',{name:'Choose subject for headers only'}).getByRole('link',{name:/RM Research Methodology/}).click();
+ await expect(page.locator('.header-library-module')).toHaveCount(5,{timeout:30000});
+ await page.setViewportSize({width:390,height:844});await page.goto('/dashboard');await page.getByRole('button',{name:'Open menu and mode switcher'}).click();
+ await page.getByRole('dialog',{name:'Navigation and mode menu'}).getByRole('link',{name:'Headers Only',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Headers only.'})).toBeVisible();
 });
