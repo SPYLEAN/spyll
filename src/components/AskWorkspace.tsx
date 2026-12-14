@@ -389,7 +389,7 @@ export function AskWorkspace({
         </div>
       )}
 
-      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. This is a local retrieval engine, not a generative AI model. General knowledge is not supported.</span></div>
+      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. spyll. Lens uses an on-device learned topic classifier and source-backed retrieval. It does not generate new academic claims. General knowledge is not supported.</span></div>
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
         <div className="row ask-input-row" style={{ gap: 8 }}>
@@ -655,6 +655,7 @@ export function AskWorkspace({
             </button>
           </div>
 
+          {response.lensEvidence&&<p className="notice-box info" style={{margin:0,fontSize:'.82rem'}}>spyll. Lens matched the source topic: <strong>{response.lensEvidence.title}</strong>. The answer below comes from the course library, not generated text.</p>}
           <h2 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 850, lineHeight: 1.3 }}>
             {currentAns.canonicalTitle}
           </h2>
