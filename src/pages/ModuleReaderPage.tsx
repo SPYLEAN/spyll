@@ -1,0 +1,613 @@
+/**
+ * Screen 5: Module & Topic Reader — DECODE Engine
+ * Supports 6 preparation depths:
+ * - Learn from Zero | Full Exam Prep | Quick Revision | Headers Only | Definitions & Formulas | Important Questions
+ * Plus Reading Mode typography controls (font size, line spacing, collapsible outline),
+ * personal notes saved to IndexedDB, linked exam questions, and interactive RM/DMND Calculators!
+ */
+import { useEffect, useMemo, useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { Link, useRouter } from '../lib/router';
+import { STUDY_CALCULATORS } from '../engines/calculators';
+import type { ReadingFontSize } from '../lib/db';
+import { Icon } from '../components/Icon';
+import { PackGate } from '../components/PackGate';
+
+type StudyDepth = 'zero' | 'full' | 'quick' | 'headers' | 'formulas' | 'important';
+
+const DEPTHS: Array<{ id: StudyDepth; label: string }> = [
+  { id: 'zero', label: 'Learn from Zero' },
+  { id: 'full', label: 'Full Exam Prep' },
+  { id: 'quick', label: 'Quick Revision' },
+  { id: 'headers', label: 'Headers Only' },
+  { id: 'formulas', label: 'Definitions & Formulas' },
+  { id: 'important', label: 'Important Questions' },
+];
+
+export default function ModuleReaderPage({
+  subjectId,
+  moduleNum,
+}: {
+  subjectId: string;
+  moduleNum: number;
+}) {
+  const {
+    settings,
+    updateSettings,
+    progress,
+    toggleTopicStudied,
+    toggleTopicBookmark,
+    saveTopicNote,
+  } = useApp();
+  const { params, navigate } = useRouter();
+
+  const initialDepth = (params.get('tab') === 'formulas'
+    ? 'formulas'
+    : (params.get('depth') as StudyDepth | null)) || 'full';
+
+  const [depth, setDepth] = useState<StudyDepth>(initialDepth);
+  const [selectedTopicId, setSelectedTopicId] = useState<string | null>(params.get('topic'));
+  const [showOutline, setShowOutline] = useState(true);
+  const [expandedQIds, setExpandedQIds] = useState<Record<string, boolean>>({});
+  const [activeCalcId, setActiveCalcId] = useState<string>('alpha');
+  const [calcInputs, setCalcInputs] = useState<Record<string, string>>({});
+  const [calcOutput, setCalcOutput] = useState<string>('');
+  const [calcError, setCalcError] = useState<string>('');
+
+  useEffect(() => {
+    const t = params.get('topic');
+    if (t) setSelectedTopicId(t);
+    const tab = params.get('tab');
+    if (tab === 'formulas') setDepth('formulas');
+  }, [params]);
+
+  const subjectCalcs = useMemo(
+    () =>
+      STUDY_CALCULATORS.filter(
+        (c) =>
+          (subjectId.startsWith('rm-') && c.subjectShortCode === 'RM') ||
+          (subjectId.startsWith('dmnd-') && c.subjectShortCode === 'DMND')
+      ),
+    [subjectId]
+  );
+
+  useEffect(() => {
+    const first = subjectCalcs[0];
+    if (first && !subjectCalcs.some((c) => c.id === activeCalcId)) {
+      setActiveCalcId(first.id);
+    }
+  }, [subjectCalcs, activeCalcId]);
+
+  const currentCalc = subjectCalcs.find((c) => c.id === activeCalcId) ?? subjectCalcs[0];
+
+  useEffect(() => {
+    if (!currentCalc) return;
+    const defaults: Record<string, string> = {};
+    for (const f of currentCalc.fields) defaults[f.key] = f.defaultValue;
+    setCalcInputs(defaults);
+    try {
+      setCalcOutput(currentCalc.compute(defaults));
+      setCalcError('');
+    } catch {
+      setCalcOutput('');
+    }
+  }, [currentCalc]);
+
+  return (
+    <PackGate subjectId={subjectId}>
+      {(pack) => {
+        const mod = pack.modules.find((m) => m.number === moduleNum) ?? pack.modules[0]!;
+        const qById = new Map(pack.questions.map((q) => [q.id, q]));
+        const activeTopic =
+          mod.topics.find((t) => t.id === selectedTopicId) ?? mod.topics[0]!;
+
+        const modImportantQuestions = pack.questions
+          .filter((q) => q.moduleNumber === mod.number)
+          .sort((a, b) => (b.priority === 'high' ? 1 : 0) - (a.priority === 'high' ? 1 : 0) || b.frequency - a.frequency);
+
+        const isStudied = Boolean(progress.studiedTopicIds[activeTopic.id]);
+        const isBookmarked = Boolean(progress.bookmarkedTopicIds[activeTopic.id]);
+        const noteValue = progress.topicNotes[activeTopic.id] ?? '';
+
+        return (
+          <div className="stack-md">
+            {/* Top Module Switcher Bar */}
+            <div className="row-between">
+              <div className="row-wrap">
+                <Link to={`/subject/${pack.subject.id}`} className="badge badge-outline">
+                  ← {pack.subject.shortCode}
+                </Link>
+                {pack.modules.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    className={`btn btn-sm ${m.number === mod.number ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => {
+                      setSelectedTopicId(null);
+                      navigate(`/subject/${pack.subject.id}/module/${m.number}`);
+                    }}
+                  >
+                    M{m.number}
+                  </button>
+                ))}
+              </div>
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary"
+                onClick={() => setShowOutline((v) => !v)}
+              >
+                {showOutline ? 'Hide topics' : 'Show topics'}
+              </button>
+            </div>
+
+            {/* Study Depth Tabs */}
+            <div className="tabs" role="tablist" aria-label="Study preparation depth">
+              {DEPTHS.map((d) => (
+                <button
+                  key={d.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={depth === d.id}
+                  className={`tab-btn${depth === d.id ? ' active' : ''}`}
+                  onClick={() => setDepth(d.id)}
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Reading Mode Typography Toolbar */}
+            {settings.mode === 'reading' && (
+              <div className="card card-compact row-between">
+                <span style={{ fontSize: '0.84rem', fontWeight: 700 }}>Reading Typography</span>
+                <div className="row-wrap">
+                  {(['sm', 'md', 'lg', 'xl'] as ReadingFontSize[]).map((sz) => (
+                    <button
+                      key={sz}
+                      type="button"
+                      className={`btn btn-sm ${settings.readingFontSize === sz ? 'btn-primary' : 'btn-secondary'}`}
+                      onClick={() => updateSettings({ readingFontSize: sz })}
+                    >
+                      A {sz.toUpperCase()}
+                    </button>
+                  ))}
+                  <select
+                    className="select"
+                    style={{ width: 'auto', minHeight: 36, padding: '4px 10px' }}
+                    aria-label="Line spacing"
+                    value={settings.readingLineSpacing}
+                    onChange={(e) =>
+                      updateSettings({
+                        readingLineSpacing: e.target.value as 'normal' | 'relaxed' | 'spacious',
+                      })
+                    }
+                  >
+                    <option value="normal">Spacing 1.6×</option>
+                    <option value="relaxed">Spacing 1.85×</option>
+                    <option value="spacious">Spacing 2.05×</option>
+                  </select>
+                </div>
+              </div>
+            )}
+
+            {/* Definitions, Formulas & Interactive Calculators View */}
+            {depth === 'formulas' ? (
+              <div className="stack-lg">
+                {subjectCalcs.length > 0 && currentCalc && (
+                  <div className="card stack-md">
+                    <div className="row-between">
+                      <div>
+                        <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
+                          Interactive Exam Calculators ({pack.subject.shortCode})
+                        </h2>
+                        <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '0.88rem' }}>
+                          Verify numerical working step-by-step completely offline.
+                        </p>
+                      </div>
+                      <select
+                        className="select"
+                        style={{ width: 'auto', minWidth: 240 }}
+                        aria-label="Select calculator"
+                        value={currentCalc.id}
+                        onChange={(e) => setActiveCalcId(e.target.value)}
+                      >
+                        {subjectCalcs.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.title}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="code-block">{currentCalc.formula}</div>
+
+                    <div className="grid-3">
+                      {currentCalc.fields.map((f) => (
+                        <div key={f.key}>
+                          <label className="label" htmlFor={`calc-${f.key}`}>
+                            {f.label}
+                          </label>
+                          <input
+                            id={`calc-${f.key}`}
+                            className="input"
+                            value={calcInputs[f.key] ?? ''}
+                            onChange={(e) => {
+                              const next = { ...calcInputs, [f.key]: e.target.value };
+                              setCalcInputs(next);
+                              try {
+                                setCalcOutput(currentCalc.compute(next));
+                                setCalcError('');
+                              } catch (err) {
+                                setCalcError(err instanceof Error ? err.message : 'Invalid input');
+                              }
+                            }}
+                          />
+                        </div>
+                      ))}
+                    </div>
+
+                    {calcError ? (
+                      <div className="notice-box warning">{calcError}</div>
+                    ) : (
+                      <pre className="code-block" style={{ margin: 0 }}>
+                        {calcOutput}
+                      </pre>
+                    )}
+                  </div>
+                )}
+
+                {pack.formulas.length > 0 && (
+                  <div className="card stack-md">
+                    <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                      Formula Sheet ({pack.formulas.length})
+                    </h2>
+                    <div className="grid-2">
+                      {pack.formulas.map((f) => (
+                        <div key={f.id} className="card card-compact stack-sm" style={{ gap: 4 }}>
+                          <strong>{f.name}</strong>
+                          <code className="code-block">{f.formula}</code>
+                          <span style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>{f.note}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {pack.frameworks.length > 0 && (
+                  <div className="card stack-md">
+                    <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                      10-Mark Answer Frameworks ({pack.frameworks.length})
+                    </h2>
+                    <div className="stack-sm">
+                      {pack.frameworks.map((fw) => (
+                        <div key={fw.id} className="card card-compact">
+                          <div style={{ fontWeight: 750, marginBottom: 4 }}>{fw.title}</div>
+                          <div style={{ fontSize: '0.9rem', color: 'var(--muted)' }}>{fw.steps}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="card stack-md">
+                  <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
+                    Key Definitions ({pack.glossary.length || mod.topics.length})
+                  </h2>
+                  <div className="grid-2">
+                    {(pack.glossary.length > 0
+                      ? pack.glossary.map((g) => ({ id: g.id, term: g.term, def: g.definition }))
+                      : mod.topics.map((t) => ({ id: t.id, term: t.title, def: t.simpleExplanation }))
+                    ).map((item) => (
+                      <div key={item.id} className="card card-compact">
+                        <strong>{item.term}</strong>
+                        <p style={{ margin: '6px 0 0', fontSize: '0.88rem', color: 'var(--muted)' }}>
+                          {item.def}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : depth === 'important' ? (
+              /* Module Important Questions View */
+              <div className="stack-md">
+                <div className="row-between">
+                  <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
+                    Module {mod.number} Exam Questions ({modImportantQuestions.length})
+                  </h2>
+                  <Link to={`/subject/${pack.subject.id}/bank?mod=${mod.number}`} className="btn btn-sm btn-secondary">
+                    Open Full Bank Filters
+                  </Link>
+                </div>
+                {modImportantQuestions.map((q) => {
+                  const open = Boolean(expandedQIds[q.id]);
+                  return (
+                    <div key={q.id} className="card stack-sm">
+                      <div className="row-between">
+                        <div className="row-wrap" style={{ gap: 6 }}>
+                          <span className="badge badge-cobalt">{q.marks}M</span>
+                          <span className="badge badge-outline">{q.origin.replace('_', ' ')}</span>
+                          {q.numeric && <span className="badge badge-yellow">Numerical</span>}
+                          <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{q.id}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-secondary"
+                          onClick={() => setExpandedQIds((p) => ({ ...p, [q.id]: !p[q.id] }))}
+                        >
+                          {open ? 'Hide answer' : 'Show model answer'}
+                        </button>
+                      </div>
+                      <div style={{ fontWeight: 750 }}>{q.question}</div>
+                      {q.headers.length > 0 && (
+                        <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                          <strong>Headers:</strong> {q.headers.join(' → ')}
+                        </div>
+                      )}
+                      {open && (
+                        <div className="card card-compact" style={{ background: 'var(--surface-alt)' }}>
+                          <pre className="answer-block">{q.modelAnswer}</pre>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            ) : depth === 'headers' ? (
+              /* Headers-Only Cram Sheet */
+              <div className="card stack-md">
+                <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>
+                  Module {mod.number} — Headers-Only Memory Sheet
+                </h2>
+                <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>
+                  Read these headings aloud without peeking at full answers; expand any topic to verify.
+                </p>
+                <div className="stack-sm">
+                  {mod.topics.map((t, i) => (
+                    <div key={t.id} className="card card-compact stack-sm" style={{ gap: 6 }}>
+                      <div className="row-between">
+                        <strong>
+                          {i + 1}. {t.title}
+                        </strong>
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-secondary"
+                          onClick={() => {
+                            setSelectedTopicId(t.id);
+                            setDepth('full');
+                          }}
+                        >
+                          Full notes
+                        </button>
+                      </div>
+                      <ul style={{ margin: 0, paddingLeft: 18, fontSize: '0.9rem' }}>
+                        {t.headers.map((h, hi) => (
+                          <li key={hi}>{h}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              /* Main Topic Reader Layout (Zero / Full / Quick) */
+              <div className={`reading-layout${showOutline ? ' with-outline' : ''}`}>
+                {showOutline && (
+                  <aside className="card card-compact reading-outline stack-sm" aria-label="Module topics">
+                    <div style={{ fontWeight: 800, fontSize: '0.95rem' }}>
+                      M{mod.number}: {mod.title}
+                    </div>
+                    {mod.topics.map((t, idx) => {
+                      const active = t.id === activeTopic.id;
+                      const done = Boolean(progress.studiedTopicIds[t.id]);
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          className={`sidebar-link${active ? ' active' : ''}`}
+                          style={{
+                            border: 'none',
+                            background: active ? 'var(--soft)' : 'transparent',
+                            textAlign: 'left',
+                            width: '100%',
+                          }}
+                          onClick={() => setSelectedTopicId(t.id)}
+                        >
+                          <span style={{ fontSize: '0.78rem', opacity: 0.7 }}>{idx + 1}.</span>
+                          <span style={{ flex: 1, fontSize: '0.86rem' }}>{t.title}</span>
+                          {done && <Icon name="check-circle" size={15} />}
+                        </button>
+                      );
+                    })}
+                  </aside>
+                )}
+
+                <article className="card stack-md">
+                  <div className="row-between">
+                    <div className="row-wrap" style={{ gap: 6 }}>
+                      <span className="badge badge-cobalt">
+                        Module {mod.number} · Topic {activeTopic.order}/{mod.topics.length}
+                      </span>
+                      <span className="badge badge-outline">~{activeTopic.estimatedMinutes} min</span>
+                      <span className={`badge ${activeTopic.priority === 'high' ? 'badge-pink' : 'badge-outline'}`}>
+                        {activeTopic.priority} priority
+                      </span>
+                    </div>
+                    <div className="row" style={{ gap: 6 }}>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${isBookmarked ? 'btn-soft' : 'btn-secondary'}`}
+                        onClick={() => toggleTopicBookmark(activeTopic.id)}
+                      >
+                        <Icon name="bookmark" size={15} />
+                        <span>{isBookmarked ? 'Saved' : 'Save'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn-sm ${isStudied ? 'btn-mint' : 'btn-primary'}`}
+                        onClick={() => toggleTopicStudied(activeTopic.id)}
+                      >
+                        <Icon name="check" size={15} />
+                        <span>{isStudied ? 'Studied' : 'Mark studied'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <h1 className="page-title">{activeTopic.title}</h1>
+
+                  <div className="reading-prose stack-md">
+                    {depth === 'zero' && (
+                      <>
+                        <div className="card card-compact card-tint-blue">
+                          <strong>What this concept means (Simple)</strong>
+                          <p style={{ margin: '6px 0 0' }}>{activeTopic.simpleExplanation}</p>
+                        </div>
+                        <div className="card card-compact">
+                          <strong>Why it matters for {pack.subject.code}</strong>
+                          <p style={{ margin: '6px 0 0', color: 'var(--muted)' }}>
+                            {activeTopic.whyItMatters}
+                          </p>
+                        </div>
+                      </>
+                    )}
+
+                    {depth !== 'quick' && (
+                      <div>
+                        <h2 style={{ fontSize: '1.08rem', margin: '0 0 8px' }}>Detailed Explanation</h2>
+                        <p style={{ margin: 0 }}>{activeTopic.detailedExplanation}</p>
+                      </div>
+                    )}
+
+                    {depth === 'quick' && (
+                      <div className="card card-compact card-tint-mint">
+                        <strong>Quick Revision Summary</strong>
+                        <p style={{ margin: '6px 0 0' }}>{activeTopic.detailedExplanation}</p>
+                      </div>
+                    )}
+
+                    {activeTopic.example && (
+                      <div className="card card-compact card-tint-pink">
+                        <strong>Worked Example / Memory Anchor</strong>
+                        <p style={{ margin: '6px 0 0' }}>{activeTopic.example}</p>
+                      </div>
+                    )}
+
+                    {activeTopic.headers.length > 0 && (
+                      <div>
+                        <h2 style={{ fontSize: '1.04rem', margin: '0 0 8px' }}>
+                          University Answer-Writing Headers
+                        </h2>
+                        <ol style={{ margin: 0, paddingLeft: 20 }}>
+                          {activeTopic.headers.map((h, i) => (
+                            <li key={i} style={{ marginBottom: 4 }}>
+                              {h}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+
+                    {depth === 'full' && (
+                      <div className="notice-box info">
+                        <div>
+                          <strong>Answer Structure Guide:</strong> {activeTopic.answerStructure}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Personal Offline Study Note */}
+                  <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+                    <label className="label" htmlFor="topic-note">
+                      Your local note for this topic (saved on-device)
+                    </label>
+                    <textarea
+                      id="topic-note"
+                      className="textarea"
+                      style={{ minHeight: 82 }}
+                      placeholder="Jot mnemonics, teacher emphasis, or tricky edge cases..."
+                      value={noteValue}
+                      onChange={(e) => saveTopicNote(activeTopic.id, e.target.value)}
+                    />
+                  </div>
+
+                  {/* Linked Exam Questions */}
+                  {activeTopic.questionIds.length > 0 && (
+                    <div className="stack-sm" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+                      <h2 style={{ margin: 0, fontSize: '1.06rem', fontWeight: 800 }}>
+                        Associated Exam Questions ({activeTopic.questionIds.length})
+                      </h2>
+                      {activeTopic.questionIds.slice(0, 8).map((qid) => {
+                        const q = qById.get(qid);
+                        if (!q) return null;
+                        const open = Boolean(expandedQIds[q.id]);
+                        return (
+                          <div key={q.id} className="card card-compact stack-sm">
+                            <div className="row-between">
+                              <div className="row-wrap" style={{ gap: 6 }}>
+                                <span className="badge badge-cobalt">{q.marks}M</span>
+                                <span className="badge badge-outline">{q.origin.replace('_', ' ')}</span>
+                                <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>{q.id}</span>
+                              </div>
+                              <button
+                                type="button"
+                                className="btn btn-sm btn-secondary"
+                                onClick={() => setExpandedQIds((p) => ({ ...p, [q.id]: !p[q.id] }))}
+                              >
+                                {open ? 'Hide' : 'Model answer'}
+                              </button>
+                            </div>
+                            <div style={{ fontWeight: 650, fontSize: '0.94rem' }}>{q.question}</div>
+                            {open && (
+                              <pre
+                                className="answer-block"
+                                style={{
+                                  background: 'var(--surface-alt)',
+                                  padding: 12,
+                                  borderRadius: 10,
+                                  fontSize: '0.88rem',
+                                }}
+                              >
+                                {q.modelAnswer}
+                              </pre>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {/* Previous / Next Topic Footer */}
+                  <div className="row-between" style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm"
+                      disabled={activeTopic.order <= 1}
+                      onClick={() => {
+                        const prev = mod.topics[activeTopic.order - 2];
+                        if (prev) setSelectedTopicId(prev.id);
+                      }}
+                    >
+                      ← Previous topic
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-sm"
+                      disabled={activeTopic.order >= mod.topics.length}
+                      onClick={() => {
+                        const next = mod.topics[activeTopic.order];
+                        if (next) setSelectedTopicId(next.id);
+                      }}
+                    >
+                      Next topic →
+                    </button>
+                  </div>
+                </article>
+              </div>
+            )}
+          </div>
+        );
+      }}
+    </PackGate>
+  );
+}

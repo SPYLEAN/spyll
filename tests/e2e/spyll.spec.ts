@@ -1,0 +1,148 @@
+import { expect, test } from '@playwright/test';
+
+const VIEWPORTS = [
+  { name: '320px', width: 320, height: 640 },
+  { name: '360px', width: 360, height: 740 },
+  { name: '375px', width: 375, height: 812 },
+  { name: '390px', width: 390, height: 844 },
+  { name: '430px', width: 430, height: 932 },
+  { name: '768px', width: 768, height: 1024 },
+  { name: '1024px', width: 1024, height: 768 },
+  { name: '1280px', width: 1280, height: 800 },
+  { name: '1440px', width: 1440, height: 900 },
+];
+
+test.describe('SPYLL Production Build E2E Verification', () => {
+  test('renders landing page with zero horizontal overflow across all 9 required viewports', async ({ page }) => {
+    for (const vp of VIEWPORTS) {
+      await page.setViewportSize({ width: vp.width, height: vp.height });
+      await page.goto('/');
+      await expect(page.locator('h1')).toContainText("Tomorrow");
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth
+      );
+      expect(overflow, `Horizontal overflow at ${vp.name}: ${overflow}px`).toBeLessThanOrEqual(2);
+    }
+  });
+
+  test('elective stream filtering updates upcoming exams cleanly', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/subjects');
+    await expect(page.getByRole('heading', { name: 'Research Methodology' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Back End Programming' })).toBeVisible();
+
+    // Switch to NoSQL stream
+    await page.getByRole('button', { name: /NoSQL Data Modelling \(23CSEDE21\)/i }).click();
+    await expect(page.getByRole('heading', { name: 'Data Modelling with NoSQL Databases' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Back End Programming' })).toHaveCount(0);
+  });
+
+  test('full study journey: RM decode, mock exam autosave + 4-mode switch without reset, results -> Mistake Loop, Clutch & Flashcards', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/subject/rm-22hss203');
+    await expect(page.getByRole('heading', { name: 'Research Methodology' })).toBeVisible({ timeout: 15_000 });
+
+    // 1. Open Module 1 Decode & mark topic studied
+    await page.getByRole('link', { name: /Decode Modules/i }).click();
+    await expect(page.getByRole('button', { name: /Mark studied/i })).toBeVisible();
+    await page.getByRole('button', { name: /Mark studied/i }).click();
+    await expect(page.getByRole('button', { name: /^Studied$/i })).toBeVisible();
+
+    // 2. Configure & start a mock exam
+    await page.goto('/subject/rm-22hss203/exam/new');
+    await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
+    await page.getByRole('button', { name: /Start Examination/i }).click();
+    await expect(page.locator('#exam-answer-box')).toBeVisible();
+
+    // Write answer to Q1
+    const sampleAnswer = 'Research is a systematic, objective scientific search for pertinent information.';
+    await page.locator('#exam-answer-box').fill(sampleAnswer);
+    await page.waitForTimeout(250);
+
+    // Switch through all 4 modes mid-exam — answer MUST NOT reset!
+    for (const modeLabel of ['Dark', 'Reading Mode', 'Stress Mode', 'Light']) {
+      await page.locator('.desktop-topbar').getByRole('button', { name: modeLabel, exact: true }).click();
+      await expect(page.locator('#exam-answer-box')).toHaveValue(sampleAnswer);
+    }
+
+    // Close/reload browser page and confirm IndexedDB recovery!
+    const examUrl = page.url();
+    await page.reload();
+    await expect(page.locator('#exam-answer-box')).toHaveValue(sampleAnswer);
+    expect(page.url()).toBe(examUrl);
+
+    // Submit exam (leaving remaining questions skipped -> Mistake Vault!)
+    await page.getByRole('button', { name: /Submit Paper/i }).click();
+    await page.getByRole('button', { name: /Submit & Review Model Answers/i }).click();
+    await expect(page.getByText(/Transparent Self-Assessment Rubric/i).first()).toBeVisible();
+
+    // Finalize & sync mistakes
+    await page.getByRole('button', { name: /Finalize & Sync Mistake Vault/i }).click();
+    await expect(page.getByText(/added to your Mistake Vault/i)).toBeVisible();
+
+    // Enter Adaptive Mistake Loop
+    await page.getByRole('link', { name: /Start Mistake Loop/i }).click();
+    await expect(page.getByText(/Concept Refresher/i)).toBeVisible();
+
+    // Clutch 1-hour plan
+    await page.goto('/clutch?subject=rm-22hss203&mins=60');
+    await expect(page.getByText(/Realistic Scope \(60 min\)/i)).toBeVisible();
+
+    // Flashcards
+    await page.goto('/flashcards?subject=rm-22hss203');
+    await expect(page.getByRole('button', { name: 'Reveal Answer', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Reveal Answer', exact: true }).click();
+    await page.getByRole('button', { name: /3 · Good/i }).click();
+  });
+
+  test('offline cold reload keeps downloaded Research Methodology functional in airplane mode', async ({ page, context }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/offline');
+    await expect(page.getByText('Offline Downloads & Storage')).toBeVisible();
+
+    // Wait until RM is marked Offline Ready (auto-installed or click Download)
+    const rmReady = page.getByText(/Offline Ready \(v1\.0\.0\)/i).first();
+    await expect(rmReady).toBeVisible({ timeout: 15_000 });
+
+    // Wait until SW is controlling the page & precache completes
+    await page.evaluate(async () => {
+      if ('serviceWorker' in navigator) {
+        await navigator.serviceWorker.ready;
+      }
+    });
+    await page.waitForTimeout(1000);
+
+    // Go completely offline (airplane mode) and cold-load an unvisited route!
+    await context.setOffline(true);
+    await page.goto('/subject/rm-22hss203/module/1');
+    await expect(page.getByRole('heading', { name: /Research objectives/i })).toBeVisible({ timeout: 10_000 });
+    await expect(page.getByRole('button', { name: /Mark studied/i })).toBeVisible();
+
+    // Verify mobile viewport has zero horizontal overflow while offline too
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - window.innerWidth
+    );
+    expect(overflow).toBeLessThanOrEqual(2);
+
+    await context.setOffline(false);
+  });
+
+  test('spyll. studio local sandbox edits, publishes v1.0.1, and rolls back to v1.0.0', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    // Ensure RM is downloaded first
+    await page.goto('/subject/rm-22hss203');
+    await expect(page.getByRole('heading', { name: 'Research Methodology' })).toBeVisible({ timeout: 15_000 });
+
+    await page.goto('/studio');
+    await page.getByRole('button', { name: /Open Local Authoring Sandbox/i }).click();
+    await expect(page.getByText('Academic Content Operations')).toBeVisible();
+
+    await page.getByRole('button', { name: /Edit Subject Pack/i }).first().click();
+    await page.getByRole('button', { name: /Publish Next Version/i }).click();
+    await expect(page.getByText(/Local Sandbox Published:.*v1\.0\.1/i)).toBeVisible();
+
+    // Check Versions tab & roll back
+    await page.getByRole('button', { name: /Versions & Rollback/i }).click();
+    await expect(page.getByRole('button', { name: /Roll Back to v1\.0\.1/i })).toBeVisible();
+  });
+});

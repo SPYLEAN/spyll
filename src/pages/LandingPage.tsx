@@ -1,0 +1,334 @@
+/**
+ * Screen 1: Landing Page & Examination Overview
+ * Visual source of truth: supplied Bolty-inspired editorial homepage reference.
+ * - Pink spyll. SVG wordmark, clean nav (no pricing), Cobalt CTA
+ * - Bold editorial headline "Tomorrow's exam. Today's comeback." + pink underline SVG
+ * - Local syllabus search pill
+ * - Dynamic Asia/Kolkata next-exam strip + elective stream switcher
+ * - Hero mascot peeking over 4 pastel sticky-note cards with paper tape & micro-graphics
+ * - Interactive "Four one-click modes." segmented bar
+ * - Oversized Cobalt #1460FF footer with large pink spyll. SVG wordmark
+ */
+import { useState } from 'react';
+import { useApp } from '../context/AppContext';
+import { Link, useRouter } from '../lib/router';
+import { computeExamStatus, filterSubjectsByStream, getNextPriorityExam } from '../lib/timetable';
+import { Icon } from '../components/Icon';
+import { ModeSwitcher } from '../components/ModeSwitcher';
+import { StreamSelector } from '../components/StreamSelector';
+import { Wordmark } from '../components/Wordmark';
+
+export default function LandingPage() {
+  const { manifest, settings, activePacks, openSearchWithQuery, isOnline } = useApp();
+  const { navigate } = useRouter();
+  const [heroSearch, setHeroSearch] = useState('');
+
+  const subjects = manifest?.subjects ?? [];
+  const relevantSubjects = filterSubjectsByStream(subjects, settings.electiveChoice);
+  const nextExam = getNextPriorityExam(subjects, settings.electiveChoice);
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (heroSearch.trim().length >= 2) {
+      openSearchWithQuery(heroSearch.trim());
+    } else {
+      navigate('/dashboard');
+    }
+  };
+
+  return (
+    <div className="landing-page">
+      <a href="#landing-main" className="skip-link">
+        Skip to content
+      </a>
+
+      {!isOnline && (
+        <div className="offline-banner" role="status">
+          <Icon name="bolt" size={15} />
+          <span>Offline mode — open any downloaded subject to continue preparing.</span>
+        </div>
+      )}
+
+      {/* Top Navigation */}
+      <header className="landing-nav">
+        <Link to="/" aria-label="spyll. home">
+          <Wordmark variant={settings.mode === 'reading' ? 'ink' : 'pink'} height={30} />
+        </Link>
+
+        <nav className="landing-nav-links" aria-label="Primary">
+          <Link to="/dashboard">Dashboard</Link>
+          <Link to="/subjects">Subjects</Link>
+          <a href="#modes">Modes</a>
+          <a href="#timetable">Dec 2026 Schedule</a>
+          <Link to="/studio">Studio</Link>
+        </nav>
+
+        <Link to="/dashboard" className="btn btn-primary btn-sm">
+          <span>Start studying</span>
+          <Icon name="arrow-right" size={16} />
+        </Link>
+      </header>
+
+      <main id="landing-main">
+        {/* Hero */}
+        <section className="landing-hero">
+          <div className="landing-eyebrow">
+            <Icon name="graduation" size={15} />
+            <span>JAIN University · B.Tech CSE Sem V · Dec 2026</span>
+          </div>
+
+          <h1 className="landing-h1">
+            Tomorrow&rsquo;s exam.{' '}
+            <span className="landing-underline-wrap">
+              Today&rsquo;s comeback.
+              <img
+                src="/assets/decorations/underline-pink.svg"
+                alt=""
+                aria-hidden="true"
+                className="landing-underline-svg"
+              />
+            </span>
+          </h1>
+
+          <p className="landing-subtitle">
+            <strong>Your syllabus. Decoded.</strong> Structured module notes, deterministic mock
+            examinations, adaptive mistake loops, and time-boxed Clutch plans — 100% offline-first,
+            zero runtime AI needed.
+          </p>
+
+          {/* Local Search Bar */}
+          <form className="landing-search-form" onSubmit={handleSearch} role="search">
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              placeholder="Search topics, questions, formulas (e.g. NOIR, Cronbach, Express)..."
+              aria-label="Search syllabus and question bank"
+              value={heroSearch}
+              onChange={(e) => setHeroSearch(e.target.value)}
+            />
+            <button type="submit" className="landing-search-submit" aria-label="Search">
+              <Icon name="arrow-right" size={18} />
+            </button>
+          </form>
+
+          {/* Dynamic Next Priority Examination Strip */}
+          {nextExam && (
+            <div className="landing-next-exam-strip">
+              <div className="stack-sm" style={{ gap: 4 }}>
+                <div className="row-wrap" style={{ gap: 8 }}>
+                  <span className="badge badge-cobalt">Next Priority · {nextExam.code}</span>
+                  <span className="badge badge-mint">{nextExam.schedule.relativeLabel}</span>
+                  {activePacks[nextExam.id] && (
+                    <span className="badge badge-outline">Offline Ready</span>
+                  )}
+                </div>
+                <div style={{ fontWeight: 800, fontSize: '1.08rem' }}>{nextExam.name}</div>
+                <div style={{ fontSize: '0.85rem', color: 'var(--muted)' }}>
+                  {nextExam.schedule.formattedDate} · {nextExam.schedule.formattedWindow} ·{' '}
+                  <strong>{nextExam.schedule.countdownLabel}</strong>
+                </div>
+              </div>
+              <div className="row-wrap">
+                <Link to={`/subject/${nextExam.id}`} className="btn btn-primary">
+                  <span>Open {nextExam.shortCode}</span>
+                  <Icon name="arrow-right" size={16} />
+                </Link>
+                <Link to={`/clutch?subject=${nextExam.id}`} className="btn btn-secondary">
+                  <Icon name="bolt" size={16} />
+                  <span>1-Hr Clutch</span>
+                </Link>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* Mascot + 4 Sticky-Note Engine Cards */}
+        <section className="landing-mascot-stage" aria-label="Core learning engines">
+          <img
+            src="/assets/mascots/spyll-hero-mascot-books.svg"
+            alt="spyll. mascot peeking over study books"
+            className="landing-mascot-img"
+            width={320}
+            height={203}
+          />
+
+          <div className="sticky-grid">
+            <Link
+              to={nextExam ? `/subject/${nextExam.id}/module/1` : '/subjects'}
+              className="sticky-card card-tint-pink"
+            >
+              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
+              <div className="row">
+                <span className="badge badge-pink">
+                  <Icon name="book" size={14} /> Study
+                </span>
+              </div>
+              <h3>Decode modules.</h3>
+              <p>
+                Learn from zero to exam-ready with simple explanations, answer headers, formulas, and
+                worked calculators.
+              </p>
+              <img src="/assets/decorations/squiggle-pink.svg" alt="" aria-hidden="true" className="sticky-deco" />
+            </Link>
+
+            <Link to="/loop" className="sticky-card card-tint-blue">
+              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
+              <div className="row">
+                <span className="badge badge-cobalt">
+                  <Icon name="loop" size={14} /> Practice
+                </span>
+              </div>
+              <h3>Loop mistakes.</h3>
+              <p>
+                Missed, skipped, or low-confidence answers automatically become targeted revision sets
+                with alternate questions.
+              </p>
+              <img src="/assets/decorations/rays-cobalt.svg" alt="" aria-hidden="true" className="sticky-deco" />
+            </Link>
+
+            <Link to="/clutch" className="sticky-card card-tint-mint">
+              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
+              <div className="row">
+                <span className="badge badge-mint">
+                  <Icon name="bolt" size={14} /> Revise
+                </span>
+              </div>
+              <h3>Clutch last-minute prep.</h3>
+              <p>
+                Pick 15 minutes, 1 hour, or a full day to get a realistic, prerequisite-aware study
+                sequence with built-in breaks.
+              </p>
+              <img src="/assets/decorations/growth-arrow-mint.svg" alt="" aria-hidden="true" className="sticky-deco" />
+            </Link>
+
+            <Link to="/flashcards" className="sticky-card card-tint-lavender">
+              <img src="/assets/decorations/paper-tape.svg" alt="" aria-hidden="true" className="sticky-tape" />
+              <div className="row">
+                <span className="badge badge-lavender">
+                  <Icon name="brain" size={14} /> Remember
+                </span>
+              </div>
+              <h3>Recall faster.</h3>
+              <p>
+                Spaced-repetition flashcards for definitions, formulas, and 2-mark rapid recall that
+                work cleanly in airplane mode.
+              </p>
+              <img src="/assets/decorations/sparkle-cobalt.svg" alt="" aria-hidden="true" className="sticky-deco" />
+            </Link>
+          </div>
+        </section>
+
+        {/* Four One-Click Modes */}
+        <section id="modes" className="landing-modes-section">
+          <h2>Four one-click modes.</h2>
+          <p>
+            Switch your study environment in a tap without ever losing an active exam, scroll
+            position, or saved notes.
+          </p>
+          <ModeSwitcher />
+        </section>
+
+        {/* Authoritative December 2026 Examination Schedule */}
+        <section id="timetable" className="landing-timetable-section">
+          <div className="card stack-md">
+            <div className="row-between">
+              <div>
+                <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>
+                  December 2026 CSE / CSETWO Timetable
+                </h2>
+                <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: '0.9rem' }}>
+                  Select your elective stream to personalize your schedule (all times in Asia/Kolkata).
+                </p>
+              </div>
+              <StreamSelector compact />
+            </div>
+
+            <div className="grid-3">
+              {relevantSubjects.map((s) => {
+                const st = computeExamStatus(s.examStartIso, s.examEndIso);
+                const installed = Boolean(activePacks[s.id]);
+                return (
+                  <Link key={s.id} to={`/subject/${s.id}`} className="card card-compact stack-sm">
+                    <div className="row-between">
+                      <span className="badge badge-cobalt">{s.code}</span>
+                      <span className={`badge ${st.status === 'completed' ? 'badge-outline' : 'badge-mint'}`}>
+                        {st.relativeLabel}
+                      </span>
+                    </div>
+                    <div style={{ fontWeight: 800, fontSize: '1.02rem' }}>{s.name}</div>
+                    <div style={{ fontSize: '0.84rem', color: 'var(--muted)' }}>
+                      {st.formattedDate} · {st.formattedWindow}
+                    </div>
+                    <div className="row-between" style={{ marginTop: 'auto', paddingTop: 6 }}>
+                      <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
+                        {s.counts.questions} Qs · {s.counts.topics} topics
+                      </span>
+                      <span className={`badge ${installed ? 'badge-mint' : 'badge-outline'}`}>
+                        {installed ? 'Offline Ready' : 'Download'}
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Oversized Brand Footer */}
+      <footer className="landing-footer">
+        <div className="landing-footer-inner">
+          <img
+            src="/assets/logos/spyll-wordmark-pink.svg"
+            alt="spyll."
+            className="landing-footer-wordmark"
+          />
+
+          <div className="landing-footer-cols">
+            <div>
+              <h4>Study Engines</h4>
+              <ul>
+                <li><Link to="/dashboard">Student Dashboard</Link></li>
+                <li><Link to="/subjects">Subject Library</Link></li>
+                <li><Link to="/clutch">Clutch Planner</Link></li>
+                <li><Link to="/loop">Adaptive Mistake Loop</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Active Exams</h4>
+              <ul>
+                <li><Link to="/subject/rm-22hss203">Research Methodology (22HSS203)</Link></li>
+                <li><Link to="/subject/bcst-22hss101">BCST (22HSS101)</Link></li>
+                <li><Link to="/subject/bp-23csede11">Back End Programming (23CSEDE11)</Link></li>
+                <li><Link to="/subject/dmnd-23csede21">NoSQL Data Modelling (23CSEDE21)</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4>Offline & System</h4>
+              <ul>
+                <li><Link to="/offline">Offline Downloads</Link></li>
+                <li><Link to="/progress">Score & Mastery</Link></li>
+                <li><Link to="/settings">Settings & Backup</Link></li>
+                <li><Link to="/studio">spyll. studio (Admin)</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4>About This Release</h4>
+              <ul>
+                <li>JAIN (Deemed-to-be University)</li>
+                <li>B.Tech CSE · Batch 2024 · Sem V</li>
+                <li>Build once. Publish every exam season.</li>
+                <li>Founded by SPYLEAN</li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="landing-footer-bottom">
+            <span>spyll. — Your syllabus. Decoded.</span>
+            <span>On-device privacy · Offline-first PWA · Zero runtime AI</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

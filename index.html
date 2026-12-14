@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-mode="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1460FF" />
+    <meta
+      name="description"
+      content="spyll. — Your syllabus. Decoded. Offline-first academic preparation platform for JAIN University B.Tech CSE Semester V December 2026 examinations."
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="spyll." />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/assets/icons/spyll-icon-primary.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/assets/icons/icon-180.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>spyll. — Your syllabus. Decoded.</title>
+    <script>
+      (function () {
+        try {
+          var mode = localStorage.getItem('spyll.mode');
+          if (mode === 'light' || mode === 'dark' || mode === 'reading' || mode === 'stress') {
+            document.documentElement.setAttribute('data-mode', mode);
+          }
+          var fs = localStorage.getItem('spyll.readingFontSize');
+          if (fs === 'sm' || fs === 'md' || fs === 'lg' || fs === 'xl') {
+            document.documentElement.setAttribute('data-reading-size', fs);
+          }
+          if (localStorage.getItem('spyll.reducedMotion') === 'true') {
+            document.documentElement.setAttribute('data-reduced-motion', 'true');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

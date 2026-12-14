@@ -1,0 +1,153 @@
+/* SPYLL Offline-First Service Worker (v1)
+ * - Precaches application shell & brand assets
+ * - Caches immutable versioned subject packs (/content/packs/<id>/<ver>/pack.json) cache-first
+ * - Network-first with cache fallback for /content/manifest.json
+ * - Navigation fallback to cached /index.html for offline cold reload of SPA routes
+ * - Respects active-exam update deferral via SKIP_WAITING message
+ */
+
+const SHELL_CACHE = 'spyll-shell-v1';
+const CONTENT_CACHE = 'spyll-content-v1';
+const RUNTIME_CACHE = 'spyll-runtime-v1';
+
+const SHELL_URLS = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  '/favicon.ico',
+  '/content/manifest.json',
+  '/assets/logos/spyll-wordmark-pink.svg',
+  '/assets/logos/spyll-wordmark-cobalt.svg',
+  '/assets/logos/spyll-wordmark-ink.svg',
+  '/assets/logos/spyll-wordmark-white.svg',
+  '/assets/mascots/spyll-hero-mascot-books.svg',
+  '/assets/mascots/spyll-mascot-blue.svg',
+  '/assets/mascots/spyll-mascot-pink.svg',
+  '/assets/mascots/spyll-mascot-reading.svg',
+  '/assets/mascots/spyll-mascot-clutch.svg',
+  '/assets/decorations/underline-pink.svg',
+  '/assets/decorations/squiggle-pink.svg',
+  '/assets/decorations/rays-cobalt.svg',
+  '/assets/decorations/growth-arrow-mint.svg',
+  '/assets/decorations/sparkle-cobalt.svg',
+  '/assets/decorations/paper-tape.svg',
+  '/assets/icons/spyll-icon-primary.svg',
+  '/assets/icons/icon-192.png',
+  '/assets/icons/icon-512.png',
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(SHELL_CACHE).then((cache) =>
+      Promise.allSettled(SHELL_URLS.map((url) => cache.add(url)))
+    )
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  const keep = new Set([SHELL_CACHE, CONTENT_CACHE, RUNTIME_CACHE]);
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Never cache /api/* authenticated calls
+  if (url.pathname.startsWith('/api/')) return;
+
+  // Immutable versioned subject packs: cache-first
+  if (url.pathname.startsWith('/content/packs/')) {
+    event.respondWith(
+      caches.open(CONTENT_CACHE).then(async (cache) => {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        const fresh = await fetch(request);
+        if (fresh.ok) cache.put(request, fresh.clone());
+        return fresh;
+      })
+    );
+    return;
+  }
+
+  // Manifest: network-first with cache fallback
+  if (url.pathname === '/content/manifest.json' || url.pathname === '/content/coverage-report.json') {
+    event.respondWith(
+      caches.open(CONTENT_CACHE).then(async (cache) => {
+        try {
+          const fresh = await fetch(request, { cache: 'no-cache' });
+          if (fresh.ok) cache.put(request, fresh.clone());
+          return fresh;
+        } catch {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          return new Response(JSON.stringify({ error: 'Offline and manifest not cached' }), {
+            status: 503,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }
+      })
+    );
+    return;
+  }
+
+  // SPA navigation: network-first with fallback to cached /index.html
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      (async () => {
+        try {
+          const fresh = await fetch(request);
+          if (fresh.ok) {
+            const cache = await caches.open(SHELL_CACHE);
+            cache.put('/index.html', fresh.clone());
+          }
+          return fresh;
+        } catch {
+          const cache = await caches.open(SHELL_CACHE);
+          const fallback =
+            (await cache.match('/index.html', { ignoreVary: true })) ||
+            (await cache.match('/', { ignoreVary: true }));
+          if (fallback) return fallback;
+          return new Response('Offline — open spyll. online once to cache the app shell.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          });
+        }
+      })()
+    );
+    return;
+  }
+
+  // Hashed Vite assets & static brand files: cache-first, populate runtime cache
+  event.respondWith(
+    caches.open(RUNTIME_CACHE).then(async (cache) => {
+      const cached =
+        (await caches.match(url.pathname, { ignoreVary: true })) ||
+        (await caches.match(request, { ignoreVary: true })) ||
+        (await cache.match(url.pathname, { ignoreVary: true }));
+      if (cached) return cached;
+      try {
+        const fresh = await fetch(request);
+        if (fresh.ok) cache.put(url.pathname, fresh.clone());
+        return fresh;
+      } catch {
+        return new Response('', { status: 504 });
+      }
+    })
+  );
+});

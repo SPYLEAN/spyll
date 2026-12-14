@@ -1,0 +1,167 @@
+/* SPYLL Design Tokens & Four Functional Product Modes
+ * Directly sourced from SPYLL_Web_Asset_Kit/design-tokens/themes.css
+ */
+:root {
+  --brand-cobalt: #1460FF;
+  --brand-pink: #FFA3E8;
+  --brand-mint: #B8F6D3;
+  --brand-ink: #0B0F2A;
+  --brand-cloud: #F8FAFF;
+  --brand-lavender: #E8E5FF;
+  --brand-yellow: #FFEEB3;
+  --brand-peach: #FFD6D6;
+  --brand-info: #D6E9FF;
+  --brand-paper: #FAF5EA;
+
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+
+  --font-ui: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+  --font-reading: Georgia, "Iowan Old Style", "Palatino Linotype", Cambria, serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+
+  --motion-duration: 160ms;
+  --reading-font-size: 1.0625rem;
+  --reading-line-height: 1.75;
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+  --mobile-nav-height: 66px;
+
+  --shadow-soft: 0 2px 10px rgba(11, 15, 42, 0.045);
+  --shadow-card: 0 6px 24px rgba(11, 15, 42, 0.06);
+  --shadow-lift: 0 12px 32px rgba(20, 96, 255, 0.12);
+}
+
+[data-mode="light"] {
+  --bg: #F8FAFF;
+  --surface: #FFFFFF;
+  --surface-alt: #F2F5FC;
+  --text: #0B0F2A;
+  --muted: #4D546D;
+  --border: #D8DDEC;
+  --accent: #1460FF;
+  --accent-strong: #104BD1;
+  --on-accent: #FFFFFF;
+  --soft: #E5EEFF;
+  --soft-pink: #FFEAF9;
+  --soft-mint: #E2FAEC;
+  --soft-lavender: #EEEBFF;
+  --soft-yellow: #FFF6D6;
+  --soft-peach: #FFE8E8;
+  --success: #0E6241;
+  --warning: #815500;
+  --danger: #A52245;
+  --card-pink-bg: #FFF0FA;
+  --card-blue-bg: #EBF2FF;
+  --card-mint-bg: #E8FBF0;
+  --card-lavender-bg: #F1EFFF;
+}
+
+[data-mode="dark"] {
+  --bg: #0B0F2A;
+  --surface: #141A36;
+  --surface-alt: #1C2447;
+  --text: #F8FAFF;
+  --muted: #B8C0D9;
+  --border: #2E375B;
+  --accent: #6E9BFF;
+  --accent-strong: #9CB8FF;
+  --on-accent: #0B0F2A;
+  --soft: #1E2C54;
+  --soft-pink: #352044;
+  --soft-mint: #163634;
+  --soft-lavender: #27254E;
+  --soft-yellow: #3A321F;
+  --soft-peach: #3B2030;
+  --success: #9BEFC3;
+  --warning: #FFEEB3;
+  --danger: #FFB7C5;
+  --card-pink-bg: #261B3B;
+  --card-blue-bg: #18254A;
+  --card-mint-bg: #152E34;
+  --card-lavender-bg: #222046;
+  --shadow-soft: 0 2px 10px rgba(0, 0, 0, 0.25);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.32);
+  --shadow-lift: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+[data-mode="reading"] {
+  --bg: #FAF5EA;
+  --surface: #FFFDF7;
+  --surface-alt: #F4EDE0;
+  --text: #27241E;
+  --muted: #5F584D;
+  --border: #DDD3C2;
+  --accent: #3F3A34;
+  --accent-strong: #27241E;
+  --on-accent: #FFFDF7;
+  --soft: #EFE7D6;
+  --soft-pink: #F5EAE4;
+  --soft-mint: #E8EFE5;
+  --soft-lavender: #EEEAE2;
+  --soft-yellow: #F7EFD5;
+  --soft-peach: #F4E6DF;
+  --success: #215D43;
+  --warning: #795300;
+  --danger: #9B2842;
+  --card-pink-bg: #FAF2EC;
+  --card-blue-bg: #F3EFE4;
+  --card-mint-bg: #EFF3EA;
+  --card-lavender-bg: #F3EFE8;
+  --reading-line-height: 1.85;
+  --shadow-soft: none;
+  --shadow-card: 0 1px 4px rgba(39, 36, 30, 0.06);
+}
+
+[data-mode="stress"] {
+  --bg: #FFF9FC;
+  --surface: #FFFFFF;
+  --surface-alt: #FBF1F7;
+  --text: #0B0F2A;
+  --muted: #5C5065;
+  --border: #E5D4E2;
+  --accent: #9E1F6B;
+  --accent-strong: #7F1554;
+  --on-accent: #FFFFFF;
+  --soft: #FCE8F5;
+  --soft-pink: #FCE8F5;
+  --soft-mint: #E7F9EF;
+  --soft-lavender: #F2EEFF;
+  --soft-yellow: #FFF6DC;
+  --soft-peach: #FCEAE9;
+  --success: #0E6241;
+  --warning: #7E5100;
+  --danger: #9E1F6B;
+  --card-pink-bg: #FFF1FA;
+  --card-blue-bg: #F5F2FF;
+  --card-mint-bg: #ECFBF2;
+  --card-lavender-bg: #F5F0FF;
+  --motion-duration: 0ms;
+}
+
+[data-reading-size="sm"] { --reading-font-size: 0.95rem; }
+[data-reading-size="md"] { --reading-font-size: 1.0625rem; }
+[data-reading-size="lg"] { --reading-font-size: 1.1875rem; }
+[data-reading-size="xl"] { --reading-font-size: 1.3125rem; }
+
+[data-reading-spacing="normal"] { --reading-line-height: 1.6; }
+[data-reading-spacing="relaxed"] { --reading-line-height: 1.85; }
+[data-reading-spacing="spacious"] { --reading-line-height: 2.05; }
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
