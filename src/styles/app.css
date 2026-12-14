@@ -1788,3 +1788,11 @@ table.spyll-table th {
  .desktop-headers-shortcut{margin-left:6px;white-space:nowrap}
 }
 @media(max-width:1023px){.sidebar-revision-entry{display:none}}
+
+/* Skip layout and paint for long offscreen marketing sections until needed.
+   No fixed viewport heights; keep intrinsic estimates to avoid layout shifts. */
+@supports(content-visibility:auto){
+ .launch-tools{content-visibility:auto;contain-intrinsic-size:auto 480px}
+ .campus-edition,.landing-modes-section,.landing-timetable-section{content-visibility:auto;contain-intrinsic-size:auto 420px}
+ @media(max-width:767px){.launch-tools,.launch-mobile-finale{content-visibility:auto;contain-intrinsic-size:auto 780px}}
+}

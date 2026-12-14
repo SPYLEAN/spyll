@@ -42,7 +42,6 @@ import {
   removeSubjectFromOfflineStorage,
   type DownloadProgressEvent,
 } from '../lib/packManager';
-import { getNextPriorityExam } from '../lib/timetable';
 
 interface AppContextValue {
   ready: boolean;
@@ -190,38 +189,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     (async () => {
-      const dbState = await hydrateFromDb();
-      let loadedManifest: ContentManifest | null = null;
-      try {
-        const res = await fetchAndCacheManifest();
-        if (!active) return;
-        loadedManifest = res.manifest;
-        setManifest(res.manifest);
-        setManifestSource(res.source);
-      } catch {
-        // Offline with no cached manifest yet
-      }
-      if (!active) return;
-      setReady(true);
-
-      // Automatically pre-install the immediate priority exam (Research Methodology) if online and not yet downloaded
-      if (loadedManifest && dbState) {
-        const nextExam = getNextPriorityExam(loadedManifest.subjects, dbState.s.electiveChoice);
-        const targetId = nextExam?.id ?? loadedManifest.subjects[0]?.id;
-        if (targetId && !dbState.recs.some((r) => r.subjectId === targetId) && navigator.onLine) {
-          const entry = loadedManifest.subjects.find((x) => x.id === targetId);
-          if (entry) {
-            try {
-              await downloadSubjectPackAtomic(entry, (ev) => {
-                if (active) setDownloads((prev) => ({ ...prev, [entry.id]: ev }));
-              });
-              if (active) await hydrateFromDb();
-            } catch {
-              // Silent background pre-fetch failure; user can retry in Offline Downloads
-            }
-          }
-        }
-      }
+      // Read small manifest and local metadata concurrently, rather than serially.
+      await Promise.all([hydrateFromDb(),(async()=>{
+        try{
+          const res=await fetchAndCacheManifest();
+          if(active){setManifest(res.manifest);setManifestSource(res.source);}
+        }catch{/* cached/offline library is still usable */}
+      })()]);
+      if(active)setReady(true);
     })();
     return () => {
       active = false;
