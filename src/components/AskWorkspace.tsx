@@ -4,6 +4,7 @@
  * Zero external AI, zero fake typing indicators, strict source grounding.
  */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import {EvidenceGuide} from './EvidenceGuide';
 import { fetchAndCacheManifest, fetchPublishedAskPack } from '../lib/packManager';
 import type { SubjectPack } from '../schema/contentPack';
 import { formatReadableAnswerText } from '../lib/formatAnswer';
@@ -887,6 +888,7 @@ export function AskWorkspace({
           </div>
 
           {/* Related Verified Questions */}
+          {!isFocus&&!isStress&&<EvidenceGuide key={currentAns.entryId+':'+submittedQuery+':'+currentAns.deliveredFormat} answer={currentAns} query={submittedQuery}/>}
           {currentAns.relatedQuestions.length > 0 && !isFocus && (
             <div className="stack-sm">
               <strong style={{ fontSize: '0.88rem' }}>
