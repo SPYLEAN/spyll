@@ -18,6 +18,8 @@ for(const route of ['/','/dashboard']){
   for(const key of ['first-contentful-paint','largest-contentful-paint','speed-index','total-blocking-time','cumulative-layout-shift']){
    const a=report.audits[key];if(a)console.log(prefix+' '+key+': '+a.displayValue);
   }
+  const shifts=report.audits['layout-shifts']?.details?.items??[];
+  for(const shift of shifts.slice(0,5))console.log(prefix+' layout shift: '+(shift.node?.selector??shift.node?.snippet??'unknown')+' '+(shift.score??''));
   const opportunities=Object.values(report.audits).filter(a=>a.details?.type==='opportunity'&&a.details.overallSavingsMs>0).sort((a,b)=>b.details.overallSavingsMs-a.details.overallSavingsMs).slice(0,5);
   for(const a of opportunities)console.log(prefix+' opportunity: '+a.title+' '+Math.round(a.details.overallSavingsMs)+'ms');
   for(const category of categories){

@@ -10,6 +10,7 @@
  * - Oversized Cobalt #1460FF footer with large pink spyll. SVG wordmark
  */
 import { useState } from 'react';
+import {publishedCatalogue} from '../lib/publishedCatalogue';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
 import { computeExamStatus, filterSubjectsByStream, getNextPriorityExam } from '../lib/timetable';
@@ -23,7 +24,7 @@ export default function LandingPage() {
   const { navigate } = useRouter();
   const [heroSearch, setHeroSearch] = useState('');
 
-  const subjects = manifest?.subjects ?? [];
+  const subjects = manifest?.subjects ?? publishedCatalogue.subjects;
   const relevantSubjects = filterSubjectsByStream(subjects, settings.electiveChoice);
   const nextExam = getNextPriorityExam(subjects, settings.electiveChoice);
 

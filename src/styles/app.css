@@ -1841,3 +1841,9 @@ table.spyll-table th {
 @keyframes spyll-art-rise{from{transform:translate3d(0,14px,0) rotate(-4deg)}to{transform:translate3d(0,0,0) rotate(0)}}
 [data-mode="stress"] .cloud-scroll-companion,[data-mode="reading"] .cloud-scroll-companion,[data-reduced-motion="true"] .cloud-scroll-companion{display:none}
 @media(prefers-reduced-motion:reduce){.cloud-scroll-companion{display:none!important}}
+
+/* Reserve the progress card before a subject finishes its optional offline warm-up. */
+@media(max-width:767px){.dashboard-progress-card{min-height:174px}.signature-hero-copy .page-subtitle{min-height:2.8em}}
+.cloud-scroll-companion{pointer-events:none}
+@supports not (animation-timeline:scroll()){@media(prefers-reduced-motion:no-preference){.cloud-scroll-companion{display:block;position:fixed;right:8px;top:22vh;width:54px;pointer-events:none;z-index:3;opacity:.8}.cloud-scroll-companion img{width:100%;height:auto}}}
+[data-mode="stress"] .cloud-scroll-companion,[data-mode="reading"] .cloud-scroll-companion,[data-reduced-motion="true"] .cloud-scroll-companion{display:none}
