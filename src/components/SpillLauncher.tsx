@@ -96,7 +96,7 @@ export function SpillLauncher() {
       <button
         type="button"
         className="spill-launcher"
-        aria-label="Open spyll. student feedback and support panel"
+        aria-label="Open spyll. study help and feedback panel"
         aria-expanded={open}
         onClick={() => setOpen(true)}
       >

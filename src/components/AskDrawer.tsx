@@ -44,7 +44,7 @@ export function AskDrawer() {
           <div>
             <span className="badge badge-cobalt">spyll. ASK · Contextual</span>
             <h2 style={{ margin: '4px 0 0', fontSize: '1.15rem', fontWeight: 850 }}>
-              {req.topicTitle ? `Ask about: ${req.topicTitle}` : 'Ask anything from your syllabus.'}
+              {req.topicTitle ? `Ask about: ${req.topicTitle}` : 'Ask your exam syllabus.'}
             </h2>
           </div>
           <button
