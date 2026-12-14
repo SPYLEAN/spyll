@@ -84,7 +84,7 @@ export function mountStudyWithMe(host,options={}){
     $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
     $('[data-action="retry"]').hidden=isExam;
   }
-  function open(){if(!visible||dialog.open)return;try{dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
+  function open(){if(!visible||dialog.open||document.querySelector('[aria-modal="true"],dialog[open]'))return;try{dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
   function close(){if(dialog.open)dialog.close();draw();}
   function notifyFinish(){
     if(seenCompletion===state.completedAt)return;

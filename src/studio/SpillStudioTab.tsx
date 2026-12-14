@@ -27,6 +27,7 @@ import {
   saveStudioSandboxSpill,
 } from '../lib/spillStore';
 import { Icon } from '../components/Icon';
+import {parseReview} from '../lib/studentReview';
 
 interface StudioSessionRef {
   email: string;
@@ -57,7 +58,7 @@ export default function SpillStudioTab({
   const [statusFilter, setStatusFilter] = useState<SpillStatus | 'all'>('all');
   const [search, setSearch] = useState('');
   const [selectedId, setSelectedId] = useState<string>('');
-  const [subView, setSubView] = useState<'inbox' | 'insights' | 'changelog'>('inbox');
+  const [subView, setSubView] = useState<'inbox' | 'insights' | 'changelog' | 'reviews'>('inbox');
 
   // Detail editors
   const [noteInput, setNoteInput] = useState('');
@@ -101,6 +102,7 @@ export default function SpillStudioTab({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session.mode]);
 
+  const reviews=useMemo(()=>records.filter(r=>r.category==='website_feedback').flatMap(r=>{const review=parseReview(r.message);return review?[{record:r,...review}]:[]}),[records]);
   const insights = useMemo(() => computeSpillInsights(records), [records]);
 
   const filtered = useMemo(() => {
@@ -224,6 +226,7 @@ export default function SpillStudioTab({
           >
             SPILL Insights
           </button>
+          <button type="button" className={`btn btn-sm ${subView==='reviews'?'btn-primary':'btn-secondary'}`} onClick={()=>setSubView('reviews')}>Student Reviews ({reviews.length})</button>
           <button
             type="button"
             className={`btn btn-sm ${subView === 'changelog' ? 'btn-primary' : 'btn-secondary'}`}
@@ -233,6 +236,7 @@ export default function SpillStudioTab({
           </button>
         </div>
         <div className="row-wrap">
+          <button type="button" className="btn btn-sm btn-secondary" onClick={()=>void loadInbox()}>Refresh inbox</button>
           {session.mode === 'local_sandbox' && (
             <button
               type="button"
@@ -674,6 +678,7 @@ export default function SpillStudioTab({
         </div>
       )}
 
+      {subView==='reviews'&&<section className="stack-md"><div className="grid-2"><div className="card stack-sm"><span className="label">Average rating (loaded inbox)</span><strong style={{fontSize:'2rem'}}>{reviews.length?(reviews.reduce((n,r)=>n+r.stars,0)/reviews.length).toFixed(1)+' / 5':'No reviews yet'}</strong><span>{reviews.length} submitted reviews</span></div><div className="card stack-sm">{[5,4,3,2,1].map(n=><div key={n} className="row-between"><span>{n} stars</span><strong>{reviews.filter(r=>r.stars===n).length}</strong></div>)}</div></div><p className="page-subtitle">Based on the currently loaded inbox (up to 200 recent submissions). No invented reviews.</p>{reviews.map(r=><article key={r.record.id} className="card stack-sm"><div className="row-between"><strong>{r.stars}/5 stars</strong><span className="badge badge-outline">{new Date(r.record.createdAt).toLocaleDateString()}</span></div><p style={{whiteSpace:'pre-wrap',margin:0}}>{r.comment}</p><button className="btn btn-secondary btn-sm" onClick={()=>{setSelectedId(r.record.id);setQueueFilter('all');setStatusFilter('all');setSearch('');setSubView('inbox')}}>Open in inbox</button></article>)}</section>}
       {/* SUBVIEW 2: REAL SPILL INSIGHTS (Zero Fabricated Numbers) */}
       {subView === 'insights' && (
         <div className="stack-md">

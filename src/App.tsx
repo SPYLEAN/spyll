@@ -31,6 +31,7 @@ const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const CommunityUpdatesPage = lazy(() => import('./pages/CommunityUpdatesPage'));
 const AskPage = lazy(() => import('./pages/AskPage'));
 const AskDrawer = lazy(() => import('./components/AskDrawer').then((m) => ({ default: m.AskDrawer })));
+const StudentReview = lazy(() => import('./components/StudentReview'));
 const StudyWithMe = lazy(() => import('./components/StudyWithMe'));
 const StudioPage = lazy(() => import('./studio/StudioPage'));
 
@@ -116,7 +117,7 @@ export default function App() {
           <AskDrawer />
         </Suspense>
         <SpillLauncher />
-        <Suspense fallback={null}><StudyWithMe /></Suspense>
+        <Suspense fallback={null}><StudyWithMe /><StudentReview /></Suspense>
       </AppProvider>
     </RouterProvider>
   );

@@ -1377,3 +1377,17 @@ table.spyll-table th {
  .app-main .row-between>div{min-width:0;max-width:100%}
 }
 @media(max-width:360px){.pocket-landing{padding-left:12px;padding-right:12px}.pocket-hero h1{font-size:2.5rem}}
+
+.student-review-dialog{border:1px solid var(--border);border-radius:24px;background:var(--surface);color:var(--text);width:min(420px,calc(100% - 24px));max-height:90dvh;overflow:auto;padding:0;box-shadow:var(--shadow-lift)}
+.student-review-dialog::backdrop{background:#0b0f2a77}
+.student-review-body{display:flex;flex-direction:column;gap:10px;padding:18px;min-width:0}
+.student-review-body h2{font-size:1.35rem;letter-spacing:-.03em;text-align:center;margin:0}
+.student-review-body p{text-align:center;font-size:.88rem;color:var(--muted);margin:0}
+.review-mascot{object-fit:contain;margin:0 auto}
+.review-stars{display:flex;justify-content:center;gap:4px}
+.review-stars button{min-width:44px;min-height:48px;border:0;background:transparent;border-radius:12px;color:var(--muted)}
+.review-stars button svg{fill:transparent}
+.review-stars button.filled{color:#b77916}.review-stars button.filled svg{fill:#ffcf65}
+.student-review-body .review-privacy{font-size:.75rem;overflow-wrap:anywhere}
+.student-review-body .textarea{min-height:75px;font-size:16px}
+@media(max-width:600px){.student-review-dialog{margin:auto 0 0;inset:auto 0 0;width:100%;max-width:100%;border-radius:24px 24px 0 0;max-height:92dvh}.student-review-body{padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px))}}

@@ -1,0 +1,2 @@
+import {describe,it,expect} from 'vitest';import {parseReview,reviewMessage,REVIEW_AFTER_MS} from '../../src/lib/studentReview';
+describe('Student review format',()=>{it('preserves all star ratings including critical reviews',()=>{for(let i=1;i<=5;i++)expect(parseReview(reviewMessage(i,'Feedback'))).toEqual({stars:i,comment:'Feedback'})});it('does not count ordinary feedback as a rating',()=>{expect(parseReview('Website is useful')).toBeNull();expect(parseReview('SPYLL student rating: 9/5')).toBeNull();expect(REVIEW_AFTER_MS).toBe(600000)})});
