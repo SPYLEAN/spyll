@@ -9,6 +9,12 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
+ "rm-22hss203-m5-t5-partial-multiple-correlation":{"id":"UyyWsctkXaw","title":"Statistics 101: Model Building, A Visual Guide to Partial Correlation","channel":"Brandon Foltz","focus":"Partial correlation; multiple correlation remains in the notes"},
+ "rm-22hss203-m5-t11-time-series-c-173":{"id":"XwIcOrd3kuk","title":"Time Series Analysis, Part 1","channel":"Raj Jain / Washington University","focus":"Time series foundations; course notes cover prescribed components"},
+ "bp-23csede11-m2-t5-command-line-arguments":{"id":"5D7elTp0-xM","title":"How to read command line arguments in Node","channel":"Web Dev Cody","focus":"Reading Node.js command-line arguments"},
+ "bcst-22hss101-m5-t7-employment-and-internships":{"id":"vuvEDpAE0wA","title":"How to Search for an Internship or Job","channel":"UMD Career Center","focus":"Internship and job search strategies"},
+ "bcst-22hss101-m5-t1-influence-and-impression-management":{"id":"3klMM9BkW5o","title":"How to use rhetoric to get what you want","channel":"TED-Ed","focus":"Persuasion and influence; impression management remains in course notes"},
+
  "rm-22hss203-m1-t4-reasoning":{"id":"3Dd8P6IYzdE","title":"Research Design: Defining Your Research Aims and Approach","channel":"Scribbr","focus":"Deductive and inductive reasoning","start":130},
  "rm-22hss203-m1-t9-researcher-as-judge-not-advocate-c-117-c-047":{"id":"AeL3Lz-F10E","title":"Bias in the scientific method and science communication","channel":"Unbiased Science","focus":"Confirmation bias and objective evaluation; consult the notes for the judge analogy"},
  "rm-22hss203-m2-t8-research-design-in-management-c-133":{"id":"DT3PE3BjvHg","title":"Inductive and deductive research","channel":"Mikko Rönkkö","focus":"Theory testing and strategic differentiation in banks; management research example"},
@@ -175,3 +181,21 @@ export const STUDY_VIDEOS:Record<string,StudyVideo>={
 export function videoSearchUrl(subject:string,topic:string){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(subject+' '+topic+' explained');}
 export function videoWatchUrl(v:StudyVideo){return 'https://www.youtube.com/watch?v='+v.id+(v.start?'&t='+v.start+'s':'');}
 export function videoEmbedUrl(v:StudyVideo){return 'https://www.youtube-nocookie.com/embed/'+v.id+'?rel=0'+(v.start?'&start='+v.start:'');}
+
+export interface ExternalStudyVideo {url:string;title:string;channel:string;focus:string}
+/** Publisher-hosted videos or course pages; no third-party embed or automatic fetch. */
+export const STUDY_EXTERNAL_VIDEOS:Record<string,ExternalStudyVideo>={
+ "rm-22hss203-m1-t10-empirical-research-challenges-in-india-c-116":{"url":"https://nptel.ac.in/courses/109107190/lesson/61987","title":"Preparing Schedule and Questionnaire","channel":"NPTEL","focus":"Survey preparation in a health research context; India-specific empirical challenges remain in the notes"},
+ "rm-22hss203-m3-t3-rating-and-ranking":{"url":"https://nptel.ac.in/courses/110106514/lesson/365224","title":"Measurement and Scaling: Comparative and Non-Comparative Scaling","channel":"NPTEL","focus":"Rating and ranking approaches"},
+ "rm-22hss203-m3-t4-scale-construction":{"url":"https://nptel.ac.in/courses/109105881/lesson/273941","title":"Process of Tool Construction and Standardization","channel":"NPTEL","focus":"Measurement tool construction"},
+ "rm-22hss203-m3-t9-guttman-and-thurstone-c-081":{"url":"https://ebooks.inflibnet.ac.in/socp3/chapter/scaling-and-measurement/","title":"Scaling and Measurement","channel":"e-PG Pathshala","focus":"Guttman and Thurstone; video at the end of the publisher chapter"},
+ "rm-22hss203-m3-t10-semantic-differential-vs-mds-c-147":{"url":"https://nptel.ac.in/courses/110106514/lesson/365226","title":"Measurement and Scaling: Semantic Differential Scale and Other Scale Decisions","channel":"NPTEL","focus":"Semantic differential; MDS remains in course notes"},
+ "rm-22hss203-m4-t7-ai-collection-and-quality":{"url":"https://nptel.ac.in/courses/109105881/lesson/273945","title":"AI tools for Research","channel":"NPTEL","focus":"AI research tools; collection quality limitations remain in notes"},
+ "rm-22hss203-m4-t8-schedules-and-their-types-c-156":{"url":"https://nptel.ac.in/courses/109107190/lesson/61987","title":"Preparing Schedule and Questionnaire","channel":"NPTEL","focus":"Schedule and questionnaire preparation"},
+ "rm-22hss203-m4-t10-special-data-collection-methods-c-092":{"url":"https://nptel.ac.in/courses/109105881/lesson/273499","title":"Research Tools and Techniques","channel":"NPTEL","focus":"Research collection techniques; specific prescribed methods remain in notes"},
+ "bcst-22hss101-m2-t6-business-proposal":{"url":"https://www.nptel.ac.in/courses/109107172/lesson/61812","title":"Writing Effective Proposals","channel":"NPTEL / IIT Roorkee","focus":"Proposal writing"},
+ "bcst-22hss101-m4-t5-emotional-intelligence":{"url":"https://www.nptel.ac.in/courses/109107121","title":"Emotional Intelligence and Critical Thinking (course lecture)","channel":"NPTEL","focus":"Select the emotional intelligence lecture in the course"},
+ "bcst-22hss101-m4-t7-diversity-inclusion-and-gender-awareness":{"url":"https://www.ateal.ca/resources/best-practices-adult-eal-and-linc-programming-alberta/instruction/resources-for-the-classroom/","title":"The Danger of a Single Story (listed video)","channel":"ATEAL / TED","focus":"Stereotypes and diverse perspectives; gender awareness remains in notes"},
+ "dmnd-23csede21-m5-t5-consistency-and-transactions":{"url":"https://neo4j.com/videos/opencypher-transactions-and-analytics-with-neo4j-and-cypher-for-spark/","title":"openCypher Transactions and Analytics with Neo4j and Cypher for Spark","channel":"Neo4j","focus":"Historical transaction lecture; use notes for consistency guarantees"},
+ "dmnd-23csede21-m5-t6-scaling-and-availability":{"url":"https://neo4j.com/videos/causal-clustering-neo4js-new-clustering-architecture/","title":"Causal Clustering: Neo4j's New Clustering Architecture","channel":"Neo4j","focus":"Historical clustering introduction; current architecture may differ"},
+};
