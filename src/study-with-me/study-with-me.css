@@ -80,3 +80,6 @@
  html[data-swm-docked="false"] .is-exam-route .app-main{padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
  html[data-swm-docked="false"] .is-exam-route .exam-question-actions{bottom:0}
 }
+
+/* Compact music transport, separate from the focus timer. */
+.swm-player{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;border:1px solid var(--border);background:var(--surface);min-width:0}.swm-song-title{font-size:1.15rem;line-height:1.3;overflow-wrap:anywhere}.swm-song-count,.swm-time-row{font-size:.76rem;color:var(--muted)}.swm-time-row{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.swm-player input[type=range]{width:100%;min-height:44px;accent-color:var(--swm-accent);margin:0}.swm-transport{display:grid;grid-template-columns:minmax(0,1fr) 44px 48px 44px minmax(0,1fr);gap:4px;align-items:center}.swm-transport .swm-button{padding:4px;font-size:.72rem;min-width:0}.swm-transport .swm-primary{min-height:48px;border-radius:50%}.swm-player button:focus-visible,.swm-player input:focus-visible{outline:2px solid var(--swm-accent);outline-offset:2px}.swm-player .swm-channel{margin-top:4px}
