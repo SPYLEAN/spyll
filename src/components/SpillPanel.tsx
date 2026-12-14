@@ -35,6 +35,7 @@ import {
 } from '../lib/spillStore';
 import { Icon } from './Icon';
 import { SpillBubbleIcon } from './SpillLauncher';
+import { AskWorkspace } from './AskWorkspace';
 import type { SpillPrefillRequest } from '../lib/askSpillBridge';
 
 const DRAFT_STORAGE_KEY = 'spyll.spill.activeDraft';
@@ -51,7 +52,7 @@ export default function SpillPanel({
   const { settings, activePacks, manifest, isOnline, storageError } = useApp();
   const { pathname, params, navigate } = useRouter();
 
-  const [tab, setTab] = useState<'compose' | 'status' | 'changelog'>('compose');
+  const [tab, setTab] = useState<'study' | 'compose' | 'status' | 'changelog'>(prefill?'compose':'study');
   const [clientSubmissionId, setClientSubmissionId] = useState<string>(() => createClientSubmissionId());
   const [category, setCategory] = useState<SpillCategory>('academic_doubt');
   const [message, setMessage] = useState('');
@@ -369,7 +370,7 @@ export default function SpillPanel({
       className="spill-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="spyll. student feedback and support panel"
+      aria-label="spyll. study help and feedback panel"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -385,7 +386,7 @@ export default function SpillPanel({
                   <SpillBubbleIcon size={13} /> spyll.
                 </span>
                 <span style={{ fontSize: '0.76rem', color: 'var(--muted)', fontWeight: 650 }}>
-                  Real people. Real problems. Real solutions.
+                  Your exam study companion
                 </span>
               </div>
               <h2 style={{ margin: '4px 0 0', fontSize: '1.3rem', fontWeight: 850, letterSpacing: '-0.02em' }}>
@@ -402,12 +403,13 @@ export default function SpillPanel({
         {/* Navigation Tabs inside SPILL */}
         <div style={{ padding: '10px 20px 0', borderBottom: '1px solid var(--border)' }}>
           <div className="tabs" style={{ borderBottom: 'none', paddingBottom: 10 }}>
+            <button type="button" className={`tab-btn${tab === 'study'?' active':''}`} onClick={()=>setTab('study')}>Study help</button>
             <button
               type="button"
               className={`tab-btn${tab === 'compose' ? ' active' : ''}`}
               onClick={() => setTab('compose')}
             >
-              Spill it
+              Send feedback
             </button>
             <button
               type="button"
@@ -428,6 +430,7 @@ export default function SpillPanel({
 
         {/* Body */}
         <div className="spill-body">
+          {tab==='study'&&<AskWorkspace compact quickAssistant initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/>}
           {tab === 'compose' && (
             <>
               {deliveredRecord ? (
@@ -470,7 +473,7 @@ export default function SpillPanel({
               ) : (
                 <form className="stack-md" onSubmit={handleSubmit}>
                   <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
-                    Big ideas, small doubts and everything in between.{' '}
+                    Send a message to the team about a missing answer, bug, idea or concern.{' '}
                     <span style={{ fontSize: '0.82rem' }}>
                       (Need an instant syllabus answer? Use{' '}
                       <Link
@@ -480,7 +483,7 @@ export default function SpillPanel({
                       >
                         ASK
                       </Link>
-                      . Messages here go directly to real people on the spyll. team.)
+                      . Feedback is separate from study help and is delivered only when the server confirms receipt.)
                     </span>
                   </p>
 

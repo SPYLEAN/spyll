@@ -178,11 +178,12 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.goto('/subject/rm-22hss203/module/1');
     await expect(page.getByRole('heading', { name: /Research objectives/i })).toBeVisible({ timeout: 15_000 });
 
-    const launcher = page.getByRole('button', { name: /Open spyll\. student feedback/i });
+    const launcher = page.getByRole('button', { name: /Open spyll\. study help/i });
     await expect(launcher).toBeVisible();
     await launcher.click();
 
     await expect(page.getByRole('heading', { name: /What.s on your mind\?/i })).toBeVisible();
+    await page.getByRole('button',{name:'Send feedback',exact:true}).click();
     await page.getByRole('button', { name: 'Academic doubt', exact: true }).click();
     await page.locator('#spill-message').fill('Need clarification on Research objectives EDDH vs hypothesis testing');
 
@@ -201,13 +202,13 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
     await page.getByRole('button', { name: /Start Examination/i }).click();
     await expect(page.locator('#exam-answer-box')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Open spyll\. student feedback/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Open spyll\. study help/i })).toHaveCount(0);
 
     // 3. Mobile viewport (390px): Launcher sits cleanly above bottom nav with zero horizontal overflow
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/dashboard');
-    await expect(page.getByRole('button', { name: /Open spyll\. student feedback/i })).toBeVisible();
-    await page.getByRole('button', { name: /Open spyll\. student feedback/i }).click();
+    await expect(page.getByRole('button', { name: /Open spyll\. study help/i })).toBeVisible();
+    await page.getByRole('button', { name: /Open spyll\. study help/i }).click();
     await expect(page.getByRole('heading', { name: /What.s on your mind\?/i })).toBeVisible();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth
@@ -236,7 +237,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
 
     // 1. Open dedicated ASK workspace -> first time prompts "How would you like your answer?"
     await page.goto('/ask?subject=rm-22hss203');
-    await expect(page.getByRole('heading', { name: 'Ask anything from your syllabus.' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Ask your exam syllabus.' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'How would you like your answer?' })).toBeVisible();
 
     // Ask about NOIR scales and select Short format
@@ -325,7 +326,7 @@ test.describe('SPYLL Production Build E2E Verification', () => {
     await page.getByRole('button', { name: /30-Mark Sprint Practice/i }).click();
     await page.getByRole('button', { name: /Start Examination/i }).click();
     await expect(page.locator('#exam-answer-box')).toBeVisible();
-    await expect(page.getByRole('button', { name: /Open spyll\. student feedback/i })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /Open spyll\. study help/i })).toHaveCount(0);
     await expect(page.getByText(/Closed-book exam active/i)).toBeVisible();
 
     await page.getByRole('button', { name: /Submit Paper/i }).click();

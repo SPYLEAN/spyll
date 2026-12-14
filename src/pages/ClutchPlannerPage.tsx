@@ -11,7 +11,7 @@ import type { ClutchPlan } from '../lib/db';
 import { Icon } from '../components/Icon';
 
 export default function ClutchPlannerPage() {
-  const { activePacks, progress, mistakes, clutchPlans, upsertClutchPlan } = useApp();
+  const { activePacks, manifest, progress, mistakes, clutchPlans, upsertClutchPlan, isOnline, downloadSubject } = useApp();
   const { params } = useRouter();
 
   const packList = useMemo(() => Object.values(activePacks), [activePacks]);
@@ -22,16 +22,20 @@ export default function ClutchPlannerPage() {
     Number(params.get('mins')) || 60
   );
   const [customMinutes, setCustomMinutes] = useState<string>('45');
+  const [moduleNumber,setModuleNumber] = useState<number|undefined>(()=>{const n=Number(params.get('mod'));return n>=1&&n<=5?n:undefined});
   const [skippedIds, setSkippedIds] = useState<Set<string>>(new Set());
 
-  const pack = activePacks[subjectId] ?? packList[0];
+  const pack = activePacks[subjectId];
+  useEffect(()=>{const sid=params.get('subject');if(sid)setSubjectId(sid);const mins=Number(params.get('mins'));if(mins>0)setBudgetMinutes(Math.max(1,Math.min(2880,mins)));const n=Number(params.get('mod'));setModuleNumber(n>=1&&n<=5?n:undefined);setSkippedIds(new Set())},[params]);
 
   const savedPlan = useMemo(
-    () => clutchPlans.find((p) => p.subjectId === pack?.subject.id && p.budgetMinutes === budgetMinutes),
-    [clutchPlans, pack?.subject.id, budgetMinutes]
+    () => clutchPlans.find((p) => p.subjectId === pack?.subject.id && p.budgetMinutes === budgetMinutes && p.moduleNumber === moduleNumber),
+    [clutchPlans, pack?.subject.id, budgetMinutes, moduleNumber]
   );
 
   const [plan, setPlan] = useState<ClutchPlan | null>(null);
+  const [downloadBusy,setDownloadBusy]=useState(false);
+  const [downloadError,setDownloadError]=useState('');
 
   useEffect(() => {
     if (!pack) {
@@ -41,15 +45,15 @@ export default function ClutchPlannerPage() {
     if (savedPlan && skippedIds.size === 0) {
       setPlan(savedPlan);
     } else {
-      const fresh = generateClutchPlan(pack, budgetMinutes, progress, mistakes, skippedIds);
+      const fresh = generateClutchPlan(pack, budgetMinutes, progress, mistakes, skippedIds, moduleNumber);
       setPlan(fresh);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pack?.subject.id, budgetMinutes, skippedIds]);
+  }, [pack?.subject.id, pack?.packVersion, budgetMinutes, skippedIds, moduleNumber]);
 
   const recalculate = async (nextSkipped = skippedIds) => {
     if (!pack) return;
-    const fresh = generateClutchPlan(pack, budgetMinutes, progress, mistakes, nextSkipped);
+    const fresh = generateClutchPlan(pack, budgetMinutes, progress, mistakes, nextSkipped, moduleNumber);
     setPlan(fresh);
     await upsertClutchPlan(fresh);
   };
@@ -84,35 +88,38 @@ export default function ClutchPlannerPage() {
             Tell spyll. how much time you actually have — get a realistic, prerequisite-aware study sequence.
           </p>
         </div>
-        {pack && (
+        {(manifest?.subjects.length || packList.length) ? (
           <select
             className="select"
             style={{ width: 'auto', minWidth: 220 }}
             aria-label="Subject for Clutch plan"
-            value={pack.subject.id}
+            value={subjectId}
             onChange={(e) => {
               setSubjectId(e.target.value);
               setSkippedIds(new Set());
             }}
           >
-            {packList.map((p) => (
-              <option key={p.subject.id} value={p.subject.id}>
-                {p.subject.code} · {p.subject.name}
+            {(manifest?.subjects??packList.map(p=>p.subject)).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.code} · {p.name}{!activePacks[p.id]?' (download needed)':''}
               </option>
             ))}
           </select>
-        )}
+        ) : null}
       </div>
 
       {!pack ? (
         <div className="card stack-sm">
-          <strong>Download a subject pack first to generate a Clutch plan.</strong>
+          <strong>Download the selected subject to generate a Clutch plan.</strong>
+          {downloadError&&<span role="alert">{downloadError}</span>}
+          <button type="button" className="btn btn-primary btn-sm" disabled={!isOnline||downloadBusy} onClick={async()=>{setDownloadBusy(true);setDownloadError('');try{await downloadSubject(subjectId)}catch{setDownloadError('Download failed. Please retry.')}finally{setDownloadBusy(false)}}}>{downloadBusy?'Downloading…':'Download selected subject'}</button>
           <Link to="/offline" className="btn btn-primary btn-sm" style={{ width: 'fit-content' }}>
             Offline Downloads
           </Link>
         </div>
       ) : (
         <>
+          <div className="card card-compact stack-sm"><label className="label" htmlFor="clutch-scope">Study scope</label><select id="clutch-scope" className="select" value={moduleNumber??'all'} onChange={e=>{setModuleNumber(e.target.value==='all'?undefined:Number(e.target.value));setSkippedIds(new Set())}}><option value="all">Whole subject syllabus</option>{pack.modules.map(m=><option key={m.id} value={m.number}>Module {m.number}: {m.title}</option>)}</select></div>
           {/* Time Window Selector */}
           <div className="card stack-md">
             <div className="row-between">
@@ -153,7 +160,7 @@ export default function ClutchPlannerPage() {
                 <span>Custom minutes:</span>
                 <input
                   type="number"
-                  min={15}
+                  min={1}
                   max={2880}
                   className="input"
                   style={{ width: 96, minHeight: 36 }}
@@ -165,7 +172,7 @@ export default function ClutchPlannerPage() {
                 type="button"
                 className="btn btn-sm btn-soft"
                 onClick={() => {
-                  const val = Math.max(15, Math.min(2880, Number(customMinutes) || 45));
+                  const val = Math.max(1, Math.min(2880, Number(customMinutes) || 45));
                   setBudgetMinutes(val);
                   setSkippedIds(new Set());
                 }}

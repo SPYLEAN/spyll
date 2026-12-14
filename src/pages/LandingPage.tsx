@@ -104,7 +104,7 @@ export default function LandingPage() {
             <Icon name="search" size={18} />
             <input
               type="search"
-              placeholder="Ask anything from your syllabus (e.g. What is NOIR?, Cronbach alpha, CAP theorem)..."
+              placeholder="Exam question or study plan (e.g. 30 minutes for RM Module 1)"
               aria-label="Ask or search your syllabus"
               value={heroSearch}
               onChange={(e) => setHeroSearch(e.target.value)}
@@ -114,6 +114,7 @@ export default function LandingPage() {
             </button>
           </form>
 
+          <div className="stack-sm" style={{fontSize:'0.84rem',marginTop:8}}><strong>Only your exam syllabus. No general-purpose AI.</strong><span style={{color:'var(--muted)'}}>JAIN · B.Tech CSE · Semester 5. Answers from available academic packs, plus time-based revision plans.</span><div className="row-wrap"><Link to="/ask?q=I%20have%2030%20minutes%20to%20prepare%20Module%201" className="btn btn-sm btn-secondary">30-minute module revision</Link><Link to="/ask?q=Make%20a%201%20hour%20study%20plan%20for%20the%20whole%20syllabus" className="btn btn-sm btn-secondary">Whole syllabus plan</Link></div></div>
           {/* Dynamic Next Priority Examination Strip */}
           {nextExam && (
             <div className="landing-next-exam-strip">

@@ -21,6 +21,8 @@ import {
 import type { AskAnswerFormat, StudyMode } from '../lib/db';
 import { triggerSpillPrefill } from '../lib/askSpillBridge';
 import { Icon } from './Icon';
+import { clearlyOutsideSyllabus, mentionedSubjects, parseStudyRequest, type StudyRequest } from '../engines/studyIntent';
+import { StudyRequestCard } from './StudyRequestCard';
 
 const STUDY_MODES: Array<{ id: StudyMode; label: string; desc: string }> = [
   { id: 'standard', label: 'Standard', desc: 'Uses your saved format' },
@@ -33,11 +35,15 @@ export function AskWorkspace({
   initialQuery = '',
   initialContext,
   compact = false,
+  quickAssistant = false,
+  onFeedback,
   onNavigateAway,
 }: {
   initialQuery?: string;
   initialContext?: AskContext;
   compact?: boolean;
+  quickAssistant?: boolean;
+  onFeedback?: (question:string, category:'missing_material'|'incorrect_answer')=>void;
   onNavigateAway?: () => void;
 }) {
   const {
@@ -64,7 +70,7 @@ export function AskWorkspace({
       ? 'subject'
       : 'downloaded'
   );
-  const [explicitFormat, setExplicitFormat] = useState<AskAnswerFormat | null>(null);
+  const [explicitFormat, setExplicitFormat] = useState<AskAnswerFormat | null>(quickAssistant ? settings.askPreferredFormat ?? 'short' : null);
   const [rememberChoice, setRememberChoice] = useState(true);
   const [pendingQueryForFormat, setPendingQueryForFormat] = useState<string | null>(null);
   const [response, setResponse] = useState<AskQueryResponse | null>(null);
@@ -78,6 +84,12 @@ export function AskWorkspace({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [flashcardSavedId, setFlashcardSavedId] = useState<string | null>(null);
   const [stressExpanded, setStressExpanded] = useState(false);
+  const [studyRequest,setStudyRequest]=useState<StudyRequest|null>(null);
+  const [outside,setOutside]=useState(false);
+  const [neededSubject,setNeededSubject]=useState<string|null>(null);
+  const [downloadBusy,setDownloadBusy]=useState(false);
+  const [downloadError,setDownloadError]=useState('');
+  const availableSubjects=manifest?.subjects??Object.values(activePacks).map(p=>p.subject);
 
   const packs = useMemo(() => Object.values(activePacks), [activePacks]);
   const isStress = settings.mode === 'stress';
@@ -101,14 +113,28 @@ export function AskWorkspace({
     }
   }, [initialContext?.subjectId, initialContext?.moduleNumber, initialContext?.topicId]);
 
+  const interpretRequest=(qText:string,ctx:AskContext=context)=>{
+    const plan=parseStudyRequest(qText,availableSubjects,ctx);
+    const out=clearlyOutsideSyllabus(qText);
+    const hits=mentionedSubjects(qText,availableSubjects);
+    const missing=hits.length===1&&!activePacks[hits[0]!] ? hits[0]! : ctx.subjectId&&!activePacks[ctx.subjectId]&&!hits.length?ctx.subjectId:null;
+    setStudyRequest(plan);setOutside(out);setNeededSubject(plan||out?null:missing);setDownloadError('');
+    if(plan||out||missing){setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);setSession({previousQuery:qText,currentAnswer:null,context:ctx});return true;}
+    return false;
+  };
+
   const executeRetrieval = (
     qText: string,
     targetFormat: AskAnswerFormat,
     overrideScope?: AskSearchScope,
     overrideCtx?: AskContext
   ) => {
-    const useScope = overrideScope ?? scope;
-    const useCtx = overrideCtx ?? context;
+    if (interpretRequest(qText,overrideCtx??context)) return;
+    const hits=mentionedSubjects(qText,availableSubjects);
+    const named=hits.length===1?hits[0]:undefined;
+    const useScope = overrideScope ?? (named && named!==context.subjectId?'subject':scope);
+    const useCtx = overrideCtx ?? (named && named!==context.subjectId?{subjectId:named}:context);
+    if(named&&named!==context.subjectId&&!overrideCtx){setContext(useCtx);setScope(useScope);}
     const res = runAskQuery({
       query: qText,
       packs,
@@ -129,8 +155,9 @@ export function AskWorkspace({
 
   // Run initial query automatically if provided and format is already resolved
   useEffect(() => {
-    if (initialQuery && initialQuery.trim().length >= 2 && packs.length > 0 && !activeClosedBookExam) {
+    if (initialQuery && initialQuery.trim().length >= 2 && !activeClosedBookExam) {
       setQuery(initialQuery);
+      if (interpretRequest(initialQuery)) return;
       if (effective.format) {
         executeRetrieval(initialQuery, effective.format);
       } else {
@@ -195,6 +222,7 @@ export function AskWorkspace({
     e.preventDefault();
     const trimmed = query.trim();
     if (trimmed.length < 2) return;
+    if (interpretRequest(trimmed)) return;
 
     if (!effective.format) {
       setPendingQueryForFormat(trimmed);
@@ -220,6 +248,7 @@ export function AskWorkspace({
   const handleFollowUp = (text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
+    if(interpretRequest(trimmed)){setFollowUpInput('');return;}
     const fmt = effective.format ?? 'short';
     const resolved = resolveAskFollowUp({
       followUp: trimmed,
@@ -281,6 +310,7 @@ export function AskWorkspace({
   };
 
   const handleSpillQuestion = (questionText: string, cat: 'missing_material' | 'incorrect_answer', ans?: AskFormattedAnswer) => {
+    if(onFeedback){onFeedback(questionText,cat);return;}
     const pack = ans
       ? activePacks[ans.source.subjectId]
       : context.subjectId
@@ -313,9 +343,9 @@ export function AskWorkspace({
             <span className="badge badge-cobalt" style={{ marginBottom: 6 }}>
               <Icon name="search" size={13} /> spyll. ASK · Offline Knowledge Engine
             </span>
-            <h1 className="page-title">Ask anything from your syllabus.</h1>
+            <h1 className="page-title">Ask your exam syllabus.</h1>
             <p className="page-subtitle">
-              Your questions. Your answers. Your way. Instant verified retrieval — zero external AI needed.
+              Find exam answers and last-minute study plans from the published JAIN Semester 5 library.
             </p>
           </div>
           {!isStress && (
@@ -337,6 +367,7 @@ export function AskWorkspace({
         </div>
       )}
 
+      <div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">No AI model</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. General knowledge and live information are not supported. Study requests stay on your device.</span></div>
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
         <div className="row" style={{ gap: 8 }}>
@@ -345,7 +376,7 @@ export function AskWorkspace({
             className="input"
             style={{ flex: 1 }}
             aria-label="Ask an academic question from your syllabus"
-            placeholder="Ask in plain words (e.g. What is NOIR?, Cronbach alpha formula, Express middleware, CAP theorem)..."
+            placeholder="Exam question or study plan (e.g. 30 minutes for RM Module 1)"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -354,6 +385,7 @@ export function AskWorkspace({
             <span>Ask</span>
           </button>
         </div>
+        <div className="stack-sm"><strong style={{fontSize:'0.82rem'}}>Try these:</strong><div className="row-wrap" style={{gap:6}}>{['I have 30 minutes to prepare Module 1','Make a 1 hour study plan for the whole syllabus','Explain NOIR measurement scales'].map(example=><button type="button" key={example} className="spill-cat-chip" onClick={()=>{setQuery(example);if(!interpretRequest(example))executeRetrieval(example,effective.format??'short')}}>{example}</button>)}</div></div>
 
         {/* Scope & Context Controls */}
         <div className="row-between" style={{ fontSize: '0.82rem' }}>
@@ -384,9 +416,9 @@ export function AskWorkspace({
               }}
             >
               <option value="">Auto / All Downloaded</option>
-              {packs.map((p) => (
-                <option key={p.subject.id} value={p.subject.id}>
-                  {p.subject.code} · {p.subject.shortCode}
+              {availableSubjects.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.code} · {p.shortCode}{!activePacks[p.id]?' (download needed)':''}
                 </option>
               ))}
             </select>
@@ -421,8 +453,11 @@ export function AskWorkspace({
         )}
       </form>
 
+      {studyRequest&&<StudyRequestCard key={studyRequest.query} request={studyRequest} onNavigateAway={onNavigateAway}/>}
+      {outside&&<div className="card stack-sm" role="status"><span className="badge badge-yellow">Outside syllabus scope</span><strong>This is an exam study assistant, not a general AI.</strong><p style={{margin:0}}>Ask about a supported subject or request a study plan using your available time.</p><Link to="/subjects" onClick={onNavigateAway} className="btn btn-secondary btn-sm">Browse supported subjects</Link></div>}
+      {neededSubject&&<div className="card stack-sm"><strong>{availableSubjects.find(s=>s.id===neededSubject)?.name??'Requested subject'} is not downloaded.</strong><span>{isOnline?'Download the published subject pack to search its notes.':'Reconnect to download this subject. Other downloaded subjects cannot answer on its behalf.'}</span>{downloadError&&<span role="alert">{downloadError}</span>}<button type="button" className="btn btn-primary" disabled={!isOnline||downloadBusy} onClick={async()=>{setDownloadBusy(true);setDownloadError('');try{const pack=await downloadSubject(neededSubject);if(pack){const nextCtx={subjectId:neededSubject};const res=runAskQuery({query:submittedQuery,packs:[pack],scope:'subject',context:nextCtx,format:effective.format??'short'});setContext(nextCtx);setScope('subject');setNeededSubject(null);setResponse(res);setSession({previousQuery:submittedQuery,currentAnswer:res.answer??null,context:nextCtx})}}catch{setDownloadError('Download failed. Try again.')}finally{setDownloadBusy(false)}}}>{downloadBusy?'Downloading…':'Download & answer'}</button></div>}
       {/* Answer Preference Prompt ("How would you like your answer?") */}
-      {(pendingQueryForFormat || (!effective.format && !response)) && (
+      {!studyRequest&&!outside&&!neededSubject&&(pendingQueryForFormat || (!effective.format && !response)) && (
         <div className="card card-tint-lavender stack-md">
           <div>
             <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 850 }}>
@@ -460,7 +495,7 @@ export function AskWorkspace({
       )}
 
       {/* Format Switcher Bar (Always available once an answer is open!) */}
-      {effective.format && (response?.status === 'answered' || !isStress) && (
+      {!studyRequest&&!outside&&!neededSubject&&effective.format && (response?.status === 'answered' || !isStress) && (
         <div className="row-wrap" role="group" aria-label="Switch answer format">
           {ASK_FORMAT_OPTIONS.map((opt) => {
             const active = effective.format === opt.id;
@@ -528,7 +563,7 @@ export function AskWorkspace({
             </h2>
             <p style={{ margin: 0, color: 'var(--muted)', fontSize: '0.92rem' }}>
               We couldn&rsquo;t find a reliable grounded answer for &ldquo;{response.sanitizedQuery}&rdquo; in your
-              current scope. We never invent answers when verified material is missing.
+              current scope. This may be outside the published exam syllabus or the relevant pack may not be downloaded. We do not invent answers.
             </p>
           </div>
 
@@ -557,7 +592,7 @@ export function AskWorkspace({
 
           {response.suggestedTopics.length > 0 && (
             <div className="stack-sm">
-              <strong style={{ fontSize: '0.88rem' }}>Related verified topics you can explore:</strong>
+              <strong style={{ fontSize: '0.88rem' }}>Other syllabus topics you can explore:</strong>
               <div className="row-wrap">
                 {response.suggestedTopics.map((t) => (
                   <button

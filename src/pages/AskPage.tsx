@@ -1,6 +1,6 @@
 /**
  * Dedicated ASK Workspace Screen (/ask)
- * "Ask anything from your syllabus. Your questions. Your answers. Your way."
+ * "Exam syllabus questions and time-based revision plans."
  */
 import { useRouter } from '../lib/router';
 import { AskWorkspace } from '../components/AskWorkspace';

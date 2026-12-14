@@ -408,6 +408,8 @@ function getPackIndex(pack: SubjectPack): PackIndexBundle {
 
   // 2. Canonical Questions
   for (const q of pack.questions) {
+    // Objective drill prompts are not authoritative explanatory answers.
+    if(q.type==='mcq') continue;
     const titleNorm = fastNorm(q.question);
     const topic = topicById.get(q.topicId);
     const titleTokens = new Set([
@@ -1014,7 +1016,7 @@ export function runAskQuery(args: {
       }
       score += Math.min(34, aliasScore);
 
-      if (score <= 0) continue;
+      if (score <= 0 || (!exactPhraseMatched && coreMatched===0)) continue;
 
       // Multi-term coverage guard: reject weak coincidental hits on unrelated / out-of-syllabus queries
       if (coreTokens.length >= 2 && !exactPhraseMatched) {
