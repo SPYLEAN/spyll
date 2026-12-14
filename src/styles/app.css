@@ -1770,3 +1770,5 @@ table.spyll-table th {
 [data-mode="stress"] .study-moment,[data-mode="reading"] .study-moment{display:none}
 @media(prefers-reduced-motion:reduce){.launch-tool,.move-art img{transition:none!important;transform:none!important}}
 [data-reduced-motion="true"] .launch-tool,[data-reduced-motion="true"] .move-art img{transition:none!important;transform:none!important}
+
+.route-loading{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:650}.route-loading img{object-fit:contain}.swm-celebration-art{object-fit:contain;display:block;margin:auto}.swm-celebration-copy{font-weight:750;text-align:center;margin:0}[data-mode="stress"] .swm-celebration-art,[data-mode="stress"] .swm-celebration-copy,[data-mode="reading"] .swm-celebration-art,[data-mode="reading"] .swm-celebration-copy,[data-mode="stress"] .route-loading img,[data-mode="reading"] .route-loading img{display:none}.study-moment-retry{color:var(--muted)}

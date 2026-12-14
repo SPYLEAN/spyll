@@ -25,3 +25,29 @@ test('mobile stress mode hides nonessential navigation and restores it on exit',
  const nav=page.getByRole('navigation',{name:'Mobile navigation'});await expect(nav.locator('.mobile-nav-item')).toHaveCount(4);await expect(nav.getByRole('link',{name:'Headers',exact:true})).toBeVisible();
  await page.getByRole('button',{name:'Open menu and mode switcher'}).click();await menu.getByRole('button',{name:'Light',exact:true}).click();await expect(menu.getByRole('link',{name:'Flashcards',exact:true})).toBeVisible();await menu.getByRole('button',{name:'Close menu'}).click();await expect(nav.locator('.mobile-nav-item')).toHaveCount(5);
 });
+
+for(const width of [768,1280,1920]){
+ test('campus edition and illustrated learning moves at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:900});
+  await page.goto('/');
+  await expect(page.getByRole('heading',{name:'Your syllabus. Less serious.'})).toBeVisible();
+  await expect(page.locator('.move-art')).toHaveCount(4);
+  await expect(page.getByRole('heading',{name:'Your campus. Your comeback.'})).toBeVisible();
+  await expect(page.locator('.campus-subject-list a')).toHaveCount(4,{timeout:30000});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.locator('.move-art img').last().scrollIntoViewIfNeeded();
+  await expect.poll(()=>page.locator('.move-art img').evaluateAll(imgs=>imgs.every(i=>(i as HTMLImageElement).complete&&(i as HTMLImageElement).naturalWidth>0))).toBe(true);
+ });
+}
+test('learning personality is visible in light mode but not Reading or Stress mode',async({page})=>{
+ await page.setViewportSize({width:1280,height:900});
+ await page.goto('/subject/rm-22hss203/module/1?depth=full');
+ await expect(page.locator('.study-moment')).toBeVisible({timeout:30000});
+ const modes=page.getByRole('group',{name:'Product display mode'});
+ await modes.getByRole('button',{name:'Reading Mode',exact:true}).click();
+ await expect(page.locator('.study-moment')).toHaveCount(0);
+ await modes.getByRole('button',{name:'Stress Mode',exact:true}).click();
+ await expect(page.locator('.study-moment')).toHaveCount(0);
+ await modes.getByRole('button',{name:'Light',exact:true}).click();
+ await expect(page.locator('.study-moment')).toBeVisible();
+});
