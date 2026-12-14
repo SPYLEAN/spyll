@@ -8,9 +8,9 @@
  */
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { sanitizeSubjectPack, validateSubjectPack, type SubjectPack } from '../../src/schema/contentPack';
-import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
-import { syncPublishedManifest } from '../_lib/manifest';
+import { sanitizeSubjectPack, validateSubjectPack, type SubjectPack } from '../../src/schema/contentPack.js';
+import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth.js';
+import { syncPublishedManifest } from '../_lib/manifest.js';
 
 const MAX_PACK_BYTES = 5 * 1024 * 1024;
 

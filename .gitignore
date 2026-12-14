@@ -24,3 +24,5 @@ ChatGPT Image *.png
 Thumbs.db
 *.log
 .vercel/
+
+.vercel

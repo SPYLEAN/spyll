@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { checkDurableRateLimit, verifyStudioAdminRequest } from '../_lib/auth';
+import { checkDurableRateLimit, verifyStudioAdminRequest } from '../_lib/auth.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown');

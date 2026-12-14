@@ -3,8 +3,8 @@
  * Switches active manifest pointer back to an existing verified immutable version.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
-import { syncPublishedManifest } from '../_lib/manifest';
+import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth.js';
+import { syncPublishedManifest } from '../_lib/manifest.js';
 
 export default async function handler(req: IncomingMessage, res: ServerResponse) {
   if (req.method !== 'POST') {

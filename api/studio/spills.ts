@@ -4,8 +4,8 @@
  * adding internal notes, posting responses, converting submissions, and publishing anonymized changelog updates.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { sanitizeAcademicText } from '../../src/schema/contentPack';
-import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth';
+import { sanitizeAcademicText } from '../../src/schema/contentPack.js';
+import { checkDurableRateLimit, getServerEnv, verifyStudioAdminRequest } from '../_lib/auth.js';
 
 async function readJson(req: IncomingMessage): Promise<Record<string, unknown>> {
   const chunks: Buffer[] = [];

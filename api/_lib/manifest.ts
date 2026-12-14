@@ -3,7 +3,7 @@
  * Reads the live manifest.json from the public packs bucket, updates ONLY the
  * verified subject's active pointer, and writes back with short revalidation cache.
  */
-import type { ContentManifest, ManifestSubjectEntry } from '../../src/schema/contentPack';
+import type { ContentManifest, ManifestSubjectEntry } from '../../src/schema/contentPack.js';
 
 export interface ManifestUpdatePayload {
   subjectId: string;

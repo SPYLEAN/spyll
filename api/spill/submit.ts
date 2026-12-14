@@ -14,8 +14,8 @@ import {
   generateSpillReferenceCode,
   routeSpillCategory,
   validateSpillPayload,
-} from '../../src/schema/spill';
-import { checkDurableRateLimit, getServerEnv } from '../_lib/auth';
+} from '../../src/schema/spill.js';
+import { checkDurableRateLimit, getServerEnv } from '../_lib/auth.js';
 
 const MAX_REQUEST_BYTES = 6 * 1024 * 1024; // Covers up to 2 × 2 MB base64 attachments + JSON
 

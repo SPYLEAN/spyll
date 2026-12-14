@@ -3,7 +3,7 @@
  * Deterministic category routing, validation, sanitization, attachment limits,
  * and analytics aggregation (zero runtime AI).
  */
-import { sanitizeAcademicText } from './contentPack';
+import { sanitizeAcademicText } from './contentPack.js';
 
 export type SpillCategory =
   | 'academic_doubt'
