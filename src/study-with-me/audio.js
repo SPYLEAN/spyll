@@ -60,10 +60,11 @@ export class AmbienceMixer {
     }catch{this.onStatus('Tap sound again to enable audio.');return false;}
   }
   configure(levels,track){
-    this.levels={...levels};this.masterLevel=Number.isFinite(levels.master)?Math.max(0,Math.min(1,levels.master)):1;this.repeat=Boolean(levels.repeat);if(this.master&&this.ctx)this.master.gain.setTargetAtTime(.38*this.masterLevel,this.ctx.currentTime,.08);const old=this.track;this.track=track;
+    this.levels={...levels};this.masterLevel=Number.isFinite(levels.master)?Math.max(0,Math.min(1,levels.master)):1;this.repeat=Boolean(levels.repeat);if(this.master&&this.ctx){this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(.38*this.masterLevel,this.ctx.currentTime);}const old=this.track;this.track=track;
     if(old!==track){this.offset=0;this.files.delete(TRACKS[old]);const pending=this.pending.get(TRACKS[old]);pending?.abort();this.pending.delete(TRACKS[old]);if(this.enabled){this.stopVoice('lofi');this.ensureVoice('lofi');}}
     for(const key of ['lofi','rain','wind']){
-      const voice=this.voices[key];if(voice&&this.ctx)voice.gain.gain.setTargetAtTime(this.levels[key]||0,this.ctx.currentTime,.08);
+      const voice=this.voices[key];if(this.levels[key]<=0){if(key==='lofi'&&voice)this.offset=this.position().elapsed;this.stopVoice(key);const path=key==='lofi'?TRACKS[this.track]:PATHS[key];this.pending.get(path)?.abort();this.pending.delete(path);continue;}
+      if(voice&&this.ctx)voice.gain.gain.setTargetAtTime(this.levels[key],this.ctx.currentTime,.08);
       if(this.enabled&&this.levels[key]>0&&!voice)this.ensureVoice(key);
     }
   }
@@ -86,7 +87,7 @@ export class AmbienceMixer {
     this.onStatus('Sound off. Your timer continues.');
   }
   attach(key,buffer,procedural){
-    if(!this.enabled||!this.ctx||!this.master||(key==='lofi'&&this.musicPaused))return;
+    if(!this.enabled||!this.ctx||!this.master||!(this.levels[key]>0)||(key==='lofi'&&this.musicPaused))return;
     this.stopVoice(key);
     const source=this.ctx.createBufferSource();source.buffer=buffer;source.loop=key!=='lofi'||procedural;
     const gain=this.ctx.createGain();gain.gain.value=0;
@@ -100,7 +101,7 @@ export class AmbienceMixer {
     if(key==='lofi'&&!procedural)source.onended=()=>{if(this.voices.lofi?.source!==source||!this.enabled||this.musicPaused)return;this.stopVoice('lofi');this.offset=0;this.onTrackEnd();};
   }
   ensureVoice(key){
-    if(!this.enabled||!this.ctx||this.voices[key]||(key==='lofi'&&this.musicPaused))return;
+    if(!this.enabled||!this.ctx||this.voices[key]||!(this.levels[key]>0)||(key==='lofi'&&this.musicPaused))return;
     const track=this.track,path=key==='lofi'?TRACKS[track]:PATHS[key],cacheKey=key==='lofi'?key+track:key;
     if(this.files.has(path)){this.attach(key,this.files.get(path),false);return;}
     if(!this.cache.has(cacheKey))this.cache.set(cacheKey,synth(this.ctx,key,track));
@@ -135,7 +136,7 @@ export class AmbienceMixer {
   }
   restart(){this.offset=0;this.stopVoice('lofi');if(this.enabled&&!this.musicPaused)this.ensureVoice('lofi');}
   chime(){
-    if(!this.ctx||this.ctx.state!=='running'||!this.master)return false;
+    if(!this.ctx||this.ctx.state!=='running'||!this.master||!this.masterLevel||!['lofi','rain','wind'].some(k=>this.levels[k]>0))return false;
     const t=this.ctx.currentTime;
     for(const [i,f] of [523.25,659.25,783.99].entries()){
       const osc=this.ctx.createOscillator(),gain=this.ctx.createGain();
