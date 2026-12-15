@@ -35,6 +35,14 @@ jobs:
         env:
           VITE_V2_WELCOME: 'true'
         run: npm run build && npx playwright test tests/e2e/v2-release-welcome.spec.ts --workers=2
+      - name: Retain visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v2-visual-${{ matrix.browser }}
+          path: test-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - if: always()
         run: npm run check:security
   lighthouse:
