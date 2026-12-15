@@ -18,11 +18,16 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
    await guide.getByRole('button',{name:'Next',exact:true}).click();
    await expect(guide.getByRole('heading',{name:'Pick up where you stopped'})).toBeVisible();
+   await expect(guide.locator('.v2-guide-eyebrow')).toContainText('2/3');
    await guide.getByRole('button',{name:'Pause guide'}).click();await expect(guide).toHaveCount(0);
    await page.reload();await expect(guide).toHaveCount(0);
    await page.getByRole('button',{name:'Show me how',exact:true}).click();
    await expect(guide).toBeVisible();await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
    await guide.getByRole('button',{name:'Skip this guide'}).click();await expect(guide).toHaveCount(0);
+   // A dismissed guide is still explicitly replayable, without re-enabling automatic tips.
+   await page.getByRole('button',{name:'Show me how',exact:true}).click();
+   await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
+   await guide.getByRole('button',{name:'Pause guide'}).click();await expect(guide).toHaveCount(0);
   });
  }
  test('route-specific guide, modal safety and viewport positioning',async({page})=>{
@@ -53,6 +58,19 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    const guide=page.getByRole('region',{name:'Lens interactive guide'});await expect(guide).toBeVisible();
    await expect(page.locator('.v2-guide-spot')).toBeVisible();
    const panel=await guide.boundingBox();expect(panel).not.toBeNull();expect(panel!.x).toBeGreaterThanOrEqual(0);expect(panel!.y).toBeGreaterThanOrEqual(0);expect(panel!.x+panel!.width).toBeLessThanOrEqual(width+1);expect(panel!.y+panel!.height).toBeLessThanOrEqual(height+1);
+   // Bounding the panel is insufficient: its scrollport may clip the guide controls.
+   for(const name of ['Pause guide','Focus control','Next','Skip this guide','Turn off guides']){
+    await expect(guide.getByRole('button',{name,exact:true})).toBeInViewport({ratio:1});
+   }
+   if(width===844&&height===390){
+    await expect.poll(async()=>{
+     const spot=await page.locator('.v2-guide-spot').boundingBox(),card=await guide.boundingBox();
+     if(!spot||!card)return false;
+     return spot.x+spot.width<=card.x||card.x+card.width<=spot.x||spot.y+spot.height<=card.y||card.y+card.height<=spot.y;
+    }).toBe(true);
+   }
+   const connector=page.locator('.v2-guide-connector');
+   if(await connector.count()){await expect(connector).toHaveAttribute('aria-hidden','true');expect(await connector.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');}
    await testInfo.attach('guide-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('guide.png')}),contentType:'image/png'});
   });
  }
@@ -61,6 +79,10 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
   const dialog=page.getByRole('dialog',{name:/Welcome to.*spyll.*V2/});
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
-  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Show me around'}).click();await expect(dialog).toHaveCount(0);
+  const guide=page.getByRole('region',{name:'Lens interactive guide'});await expect(guide).toBeVisible();
+  expect(await guide.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  expect(await page.locator('.v2-guide-spot').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  await page.keyboard.press('Escape');await expect(guide).toHaveCount(0);
  });
 });

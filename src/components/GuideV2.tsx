@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
 import {useApp} from '../context/AppContext';
 import {useRouter} from '../lib/router';
-import {guideFor,readGuideMemory,writeGuideMemory,TOUR_EVENT,type GuideMemory} from '../engines/guideV2';
+import {guideFor,readGuideMemory,writeGuideMemory,TOUR_EVENT,takeGuideRequest,type GuideMemory} from '../engines/guideV2';
 import {LensCharacter} from './LensCompanion';
 import './guide-v2.css';
 
@@ -23,29 +23,45 @@ export default function GuideV2(){
  const active=Boolean(allowed&&page&&step&&(manual===page.id||(memory.enabled&&!memory.seen.includes(page.id))));
  const reduced=settings.reducedMotion||settings.mode==='reading'||settings.mode==='stress'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const commit=(fn:(m:GuideMemory)=>GuideMemory)=>setMemory(m=>{const next=fn(m);writeGuideMemory(next);return next});
- useEffect(()=>{const request=(e:Event)=>{const mode=(e as CustomEvent).detail;if(mode==='disable'){setManual('');commit(m=>({...m,enabled:false}));return;}if(mode==='resume'){setManual('');commit(m=>({...m,enabled:true}));return;}if(mode==='enable'){setManual('');commit(m=>({...m,enabled:true,seen:[],positions:{}}));return;}if(page){setManual(page.id);commit(m=>({...m,positions:{...m.positions,[page.id]:0}}));}};
-  window.addEventListener(TOUR_EVENT,request);return()=>window.removeEventListener(TOUR_EVENT,request)
- },[page]);
- useEffect(()=>{setManual('')},[page?.id]);
+ useEffect(()=>{
+  // Retain a replay only on the page where the user explicitly requested it.
+  setManual(previous=>previous===page?.id?previous:'');
+  const request=()=>{
+   const pending=takeGuideRequest();
+   if(!pending)return;
+   if(pending.mode!=='replay'){setManual('');setMemory(readGuideMemory());return;}
+   if(page&&pending.pathname===pathname){
+    setManual(page.id);
+    commit(m=>({...m,positions:{...m.positions,[page.id]:0}}));
+   }
+  };
+  window.addEventListener(TOUR_EVENT,request);
+  request();
+  return()=>window.removeEventListener(TOUR_EVENT,request);
+ },[page,pathname]);
  function finish(next=false){if(!page)return;commit(m=>({...m,seen:[...new Set([...m.seen,page.id])],positions:{...m.positions,[page.id]:0}}));setManual('');if(next&&page.next)navigate(page.next);}
  function move(delta:number){if(!page)return;commit(m=>({...m,positions:{...m.positions,[page.id]:Math.min(page.steps.length-1,Math.max(0,index+delta))}}));}
  const actionRef=useRef(()=>{});actionRef.current=()=>{if(!page)return;if(index<page.steps.length-1)move(1);else finish();};
  useEffect(()=>{
   if(!active||!step)return;
   let frame=0,found=false,previous:HTMLElement|undefined,openedAt=Date.now();
-  const interaction=()=>{if(step.advance)window.setTimeout(()=>actionRef.current(),0)};
+  let interactionTimer:number|undefined;
+  const interaction=()=>{if(step.advance){clearTimeout(interactionTimer);interactionTimer=window.setTimeout(()=>actionRef.current(),0)}};
   function measure(){
    frame=0;
    const vv=window.visualViewport,w=vv?.width??innerWidth,h=vv?.height??innerHeight,top=vv?.offsetTop??0,left=vv?.offsetLeft??0;
    setViewport(v=>v.w===w&&v.h===h&&v.top===top&&v.left===left?v:{w,h,top,left});
-   const modal=Array.from(document.querySelectorAll<HTMLElement>('dialog[open],[aria-modal="true"]:not([hidden])')).some(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
+   const modal=Array.from(document.querySelectorAll<HTMLElement>('dialog[open],[aria-modal="true"]:not([hidden])')).some(el=>!el.closest('[hidden],[aria-hidden="true"],[inert]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
    setBlocked(modal);if(modal){setRect(null);return;}
    const el=visibleTarget(step!.target);
    if(el!==previous){previous?.removeEventListener(step!.advance??'click',interaction);previous=el;targetRef.current=el??null;if(el&&step!.advance)el.addEventListener(step!.advance,interaction,{once:true});}
    if(!el){setRect(null);setMissing(Date.now()-openedAt>1800);return;}
    setMissing(false);
    if(!found){found=true;el.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});}
-   const b=el.getBoundingClientRect(),l=Math.max(left+4,b.left-5),t=Math.max(top+4,b.top-5),r=Math.min(left+w-4,b.right+5),bottom=Math.min(top+h-4,b.bottom+5);
+   // In short landscape viewports annotate the primary action rather than the wide action group.
+   const anchor=step!.id==='desk-actions'&&w>=640&&h<=520
+    ?Array.from(el.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')).find(node=>node.getClientRects().length>0&&getComputedStyle(node).visibility!=='hidden')??el:el;
+   const b=anchor.getBoundingClientRect(),l=Math.max(left+4,b.left-5),t=Math.max(top+4,b.top-5),r=Math.min(left+w-4,b.right+5),bottom=Math.min(top+h-4,b.bottom+5);
    if(r<=l||bottom<=t){setRect(null);return;}
    const next={left:l,top:t,width:r-l,height:bottom-t};
    setRect(old=>old&&Object.keys(next).every(k=>Math.abs(old[k as keyof Rect]-next[k as keyof Rect])<1)?old:next);
@@ -54,31 +70,53 @@ export default function GuideV2(){
   const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-hidden','class']});
   window.addEventListener('scroll',schedule,true);window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);
   const retry=window.setTimeout(schedule,1900);schedule();
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);clearTimeout(retry);previous?.removeEventListener(step.advance??'click',interaction);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('scroll',schedule);targetRef.current=null;};
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);clearTimeout(retry);clearTimeout(interactionTimer);previous?.removeEventListener(step.advance??'click',interaction);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('scroll',schedule);targetRef.current=null;};
  },[active,step,reduced]);
- useLayoutEffect(()=>{const node=panel.current;if(!node||!active||blocked)return;const resize=()=>setPanelH(node.getBoundingClientRect().height);resize();const ob=new ResizeObserver(resize);ob.observe(node);return()=>ob.disconnect()},[active,blocked,step]);
+ useLayoutEffect(()=>{const node=panel.current;if(!node||!active||blocked)return;const resize=()=>setPanelH(Math.max(node.getBoundingClientRect().height,node.scrollHeight+node.offsetHeight-node.clientHeight));resize();const ob=new ResizeObserver(resize);ob.observe(node);return()=>ob.disconnect()},[active,blocked,step]);
  useEffect(()=>{if(!active||blocked)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){setManual('');commit(m=>({...m,enabled:false}));}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[active,blocked]);
  if(!active||!page||!step||blocked)return null;
- const pad=12,width=Math.max(100,Math.min(360,viewport.w-2*pad)),safeTop=viewport.top+pad,safeBottom=viewport.top+viewport.h-(viewport.w<768?78:16);
- const fullHeight=Math.max(80,safeBottom-safeTop),below=rect?Math.max(0,safeBottom-rect.top-rect.height-pad):fullHeight,above=rect?Math.max(0,rect.top-pad-safeTop):0;
- const roomRight=rect?viewport.left+viewport.w-pad-rect.left-rect.width-pad:0,roomLeft=rect?rect.left-viewport.left-2*pad:0;
- const side=viewport.w>=768&&rect&&(roomRight>=width||roomLeft>=width);
+ const pad=12,gap=18,safeTop=viewport.top+pad,safeBottom=viewport.top+viewport.h-(viewport.w<768?78:16);
+ const fullHeight=Math.max(80,safeBottom-safeTop);
+ const below=rect?Math.max(0,safeBottom-rect.top-rect.height-gap):fullHeight,above=rect?Math.max(0,rect.top-gap-safeTop):0;
+ const roomRight=rect?viewport.left+viewport.w-pad-rect.left-rect.width-gap:0,roomLeft=rect?rect.left-viewport.left-pad-gap:0;
+ // A narrower side annotation is preferable to covering the feature in landscape.
+ const side=Boolean(rect&&viewport.w>=640&&Math.max(roomRight,roomLeft)>=268);
+ const onRight=roomRight>=roomLeft;
+ const width=Math.min(viewport.w-2*pad,side?Math.min(340,Math.max(roomRight,roomLeft)):340);
  const useBelow=below>=panelH||below>=above;
  const available=side?fullHeight:Math.max(below,above);
- const maxHeight=available>=140?Math.min(fullHeight,available):Math.min(fullHeight,Math.max(100,viewport.h*.42));
+ const maxHeight=Math.min(fullHeight,Math.max(available,panelH));
  const actualHeight=Math.min(panelH,maxHeight);
- const left=side&&rect?(roomRight>=width?rect.left+rect.width+pad:rect.left-width-pad):Math.max(viewport.left+pad,Math.min(viewport.left+viewport.w-width-pad,rect?rect.left+rect.width/2-width/2:viewport.left+viewport.w-width-pad));
- const desiredTop=side&&rect?rect.top:!rect?safeTop:useBelow?rect.top+rect.height+pad:rect.top-actualHeight-pad;
- const top=Math.max(safeTop,Math.min(safeBottom-actualHeight,desiredTop));
+ const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+ const left=side&&rect?(onRight?rect.left+rect.width+gap:rect.left-width-gap):clamp(rect?rect.left+rect.width/2-width/2:viewport.left+viewport.w-width-pad,viewport.left+pad,viewport.left+viewport.w-width-pad);
+ const desiredTop=side&&rect?rect.top+rect.height/2-actualHeight/2:!rect?safeTop:useBelow?rect.top+rect.height+gap:rect.top-actualHeight-gap;
+ const top=clamp(desiredTop,safeTop,safeBottom-actualHeight);
  const panelStyle:CSSProperties={left,top,width,maxHeight};
+ // Connect the closest edges only when separated. Never draw through content.
+ let connector:{x1:number;y1:number;x2:number;y2:number}|null=null;
+ if(rect){
+  if(left>=rect.left+rect.width+4||left+width<=rect.left-4){
+   const right=left>=rect.left+rect.width+4;
+   const y=clamp(rect.top+rect.height/2,top+12,top+actualHeight-12);
+   connector={x1:right?rect.left+rect.width:rect.left,y1:clamp(y,rect.top,rect.top+rect.height),x2:right?left:left+width,y2:y};
+  }else if(top>=rect.top+rect.height+4||top+actualHeight<=rect.top-4){
+   const down=top>=rect.top+rect.height+4;
+   const x=clamp(rect.left+rect.width/2,left+12,left+width-12);
+   connector={x1:clamp(x,rect.left,rect.left+rect.width),y1:down?rect.top+rect.height:rect.top,x2:x,y2:down?top:top+actualHeight};
+  }
+ }
  return <div className="v2-guide-layer" data-reduced={reduced}>
- {rect&&<div className="v2-guide-spot" style={rect} aria-hidden="true"/>}
+ {rect&&<div key={step.id} className="v2-guide-spot" style={rect} aria-hidden="true"/>}
+ {connector&&<svg key={'line-'+step.id} className="v2-guide-connector" aria-hidden="true" focusable="false" width="100%" height="100%">
+  <path d={`M ${connector.x1} ${connector.y1} L ${connector.x2} ${connector.y2}`} pathLength={1}/>
+  <circle cx={connector.x1} cy={connector.y1} r={3}/>
+ </svg>}
  <section ref={panel} className="v2-guide-panel" style={panelStyle} role="region" aria-label="Lens interactive guide">
-  <div className="v2-guide-head"><LensCharacter size={52} mood="guide"/><div><span className="signature-eyebrow">LENS GUIDE · {index+1}/{page.steps.length}</span><h2>{step.title}</h2></div><button className="btn btn-secondary btn-sm" type="button" aria-label="Pause guide" onClick={()=>{setManual('');commit(m=>({...m,enabled:false}))}}>×</button></div>
-  <p aria-live="polite">{step.body}</p>
+  <div className="v2-guide-head"><LensCharacter size={36} mood="guide"/><div><span className="v2-guide-eyebrow">LENS GUIDE <span>· {index+1}/{page.steps.length}</span></span><h2 key={step.id}>{step.title}</h2></div><button className="btn btn-secondary btn-sm" type="button" aria-label="Pause guide" onClick={()=>{setManual('');commit(m=>({...m,enabled:false}))}}>×</button></div>
+  <div className="v2-guide-description" aria-live="polite" aria-atomic="true"><p key={step.id}>{step.body}</p></div>
   {!rect&&<small>{missing?'This control is not available on this screen yet. You can skip this step.':'Finding the control…'}</small>}
   <div className="v2-guide-progress" aria-hidden="true">{page.steps.map((x,i)=><span key={x.id} data-active={i<=index}/>)}</div>
-  <div className="row-wrap"><button type="button" className="btn btn-secondary btn-sm" disabled={index===0} onClick={()=>move(-1)}>Back</button>{rect&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>{const el=targetRef.current;if(!el)return;const selector='button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]';const focusable=el.matches(selector)?el:el.querySelector<HTMLElement>(selector);(focusable??el).focus({preventScroll:true})}}>Focus control</button>}<button type="button" className="btn btn-primary btn-sm" onClick={()=>index===page.steps.length-1?finish(Boolean(page.next)):move(1)}>{index===page.steps.length-1?(page.next?'Next feature':'Finish'):'Next'}</button>{index===page.steps.length-1&&page.next&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>finish()}>Finish here</button>}</div>
+  <div className="row-wrap v2-guide-actions"><button type="button" className="btn btn-secondary btn-sm" disabled={index===0} onClick={()=>move(-1)}>Back</button>{rect&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>{const el=targetRef.current;if(!el)return;const selector='button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]';const focusable=el.matches(selector)?el:el.querySelector<HTMLElement>(selector);(focusable??el).focus({preventScroll:true})}}>Focus control</button>}<button type="button" className="btn btn-primary btn-sm" onClick={()=>index===page.steps.length-1?finish(Boolean(page.next)):move(1)}>{index===page.steps.length-1?(page.next?'Next feature':'Finish'):'Next'}</button>{index===page.steps.length-1&&page.next&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>finish()}>Finish here</button>}</div>
   <div className="row-between"><button type="button" className="v2-guide-text" onClick={()=>finish()}>Skip this guide</button><button type="button" className="v2-guide-text" onClick={()=>{setManual('');commit(m=>({...m,enabled:false}))}}>Turn off guides</button></div>
  </section></div>
 }

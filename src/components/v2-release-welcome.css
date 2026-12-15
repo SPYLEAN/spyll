@@ -5,3 +5,6 @@
 @media(max-width:520px){.v2-welcome-top,.v2-welcome-footer{padding:10px 12px}.v2-welcome-scroll{padding:12px;gap:10px}.v2-welcome-copy h1{font-size:clamp(2rem,9vw,2.75rem)}.v2-welcome-art{height:104px;min-height:104px}.v2-welcome-footer .v2-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.v2-actions .btn{padding:8px 6px;white-space:normal;min-width:0;font-size:.82rem}.v2-note{font-size:.7rem;line-height:1.25}.v2-welcome-top .signature-eyebrow{font-size:.65rem}}
 @media(max-height:520px){.v2-welcome-art{height:84px;min-height:84px}.v2-mascot svg{width:76px;height:76px}.v2-note{display:none}}
 @media(prefers-reduced-motion:reduce){.v2-welcome[open] .v2-welcome-copy,.v2-welcome[open] .v2-highlights article{animation:none!important}}.v2-welcome[data-reduced=true] .v2-welcome-copy,.v2-welcome[data-reduced=true] .v2-highlights article{animation:none!important}
+
+/* Landscape intro: the artwork should not displace the heading above the fixed actions. */
+@media(max-height:520px) and (min-width:521px){.v2-welcome-top,.v2-welcome-footer{padding:8px 18px}.v2-welcome-scroll{padding:8px 18px;gap:8px}.v2-welcome-art{height:56px;min-height:56px}.v2-mascot svg{width:52px;height:52px}.v2-welcome-copy h1{font-size:clamp(2rem,5vw,2.6rem);line-height:1;margin:4px 0}.v2-welcome-copy p{font-size:.9rem}}

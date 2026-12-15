@@ -53,4 +53,16 @@ export function guideFor(path:string,search:string,subject:string):GuidePage|nul
 export function parseGuideMemory(raw:string|null):GuideMemory{try{const x=JSON.parse(raw??'null');return {enabled:x?.enabled===true,seen:Array.isArray(x?.seen)?x.seen.filter((v:unknown)=>typeof v==='string').slice(0,100):[],positions:x?.positions&&typeof x.positions==='object'&&!Array.isArray(x.positions)?Object.fromEntries(Object.entries(x.positions).filter(([,v])=>Number.isInteger(v)&&Number(v)>=0&&Number(v)<20)): {}} as GuideMemory}catch{return {enabled:false,seen:[],positions:{}}}}
 export function readGuideMemory(){try{return parseGuideMemory(localStorage.getItem(GUIDE_KEY))}catch{return parseGuideMemory(null)}}
 export function writeGuideMemory(value:GuideMemory){try{localStorage.setItem(GUIDE_KEY,JSON.stringify(value))}catch{}}
-export function requestGuide(mode:'replay'|'enable'|'disable'|'resume'='replay'){window.dispatchEvent(new CustomEvent(TOUR_EVENT,{detail:mode}));}
+export type GuideRequestMode='replay'|'enable'|'disable'|'resume';
+type GuideRequest={mode:GuideRequestMode;pathname:string};
+// The shell can request guidance before the lazily imported host mounts.
+// Keep the last request in module memory until the host explicitly consumes it.
+let pendingRequest:GuideRequest|null=null;
+export function takeGuideRequest():GuideRequest|null{const request=pendingRequest;pendingRequest=null;return request;}
+export function requestGuide(mode:GuideRequestMode='replay'){
+ const current=readGuideMemory();
+ if(mode==='enable')writeGuideMemory({enabled:true,seen:[],positions:{}});
+ else if(mode==='disable'||mode==='resume')writeGuideMemory({...current,enabled:mode==='resume'});
+ pendingRequest={mode,pathname:window.location.pathname};
+ window.dispatchEvent(new CustomEvent(TOUR_EVENT,{detail:mode}));
+}

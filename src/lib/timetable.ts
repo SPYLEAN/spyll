@@ -20,13 +20,17 @@ export interface ExamScheduleStatus {
 
 const IST_TIMEZONE = 'Asia/Kolkata';
 // Intl formatter construction is expensive on low-end phones. Reuse instances across renders.
-const dateKeyFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:IST_TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'});
-const dateFormatter=new Intl.DateTimeFormat('en-IN',{timeZone:IST_TIMEZONE,weekday:'short',day:'numeric',month:'short',year:'numeric'});
-const timeFormatter=new Intl.DateTimeFormat('en-IN',{timeZone:IST_TIMEZONE,hour:'numeric',minute:'2-digit',hour12:true});
-const hourFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:IST_TIMEZONE,hour:'2-digit',hour12:false});
+let dateKeyFormatter:Intl.DateTimeFormat|undefined;
+const getDateKeyFormatter=()=>(dateKeyFormatter??=new Intl.DateTimeFormat('en-CA',{timeZone:IST_TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'}));
+let dateFormatter:Intl.DateTimeFormat|undefined;
+const getDateFormatter=()=>(dateFormatter??=new Intl.DateTimeFormat('en-IN',{timeZone:IST_TIMEZONE,weekday:'short',day:'numeric',month:'short',year:'numeric'}));
+let timeFormatter:Intl.DateTimeFormat|undefined;
+const getTimeFormatter=()=>(timeFormatter??=new Intl.DateTimeFormat('en-IN',{timeZone:IST_TIMEZONE,hour:'numeric',minute:'2-digit',hour12:true}));
+let hourFormatter:Intl.DateTimeFormat|undefined;
+const getHourFormatter=()=>(hourFormatter??=new Intl.DateTimeFormat('en-GB',{timeZone:IST_TIMEZONE,hour:'2-digit',hour12:false}));
 
 function istDateKey(date: Date): string {
-  const parts = dateKeyFormatter.formatToParts(date);
+  const parts = getDateKeyFormatter().formatToParts(date);
   const y = parts.find((p) => p.type === 'year')?.value ?? '2026';
   const m = parts.find((p) => p.type === 'month')?.value ?? '12';
   const d = parts.find((p) => p.type === 'day')?.value ?? '14';
@@ -41,12 +45,12 @@ function daysBetweenKeys(fromKey: string, toKey: string): number {
 
 export function formatExamDateIst(iso: string): string {
   const d = new Date(iso);
-  return dateFormatter.format(d);
+  return getDateFormatter().format(d);
 }
 
 export function formatExamTimeIst(iso: string): string {
   const d = new Date(iso);
-  return timeFormatter.format(d)
+  return getTimeFormatter().format(d)
     .toUpperCase();
 }
 
@@ -150,7 +154,7 @@ export function getNextPriorityExam(
 }
 
 export function getDynamicGreeting(now: Date = new Date()): string {
-  const hourStr = hourFormatter.format(now);
+  const hourStr = getHourFormatter().format(now);
   const h = Number(hourStr);
   if (h < 12) return 'Good morning';
   if (h < 17) return 'Good afternoon';

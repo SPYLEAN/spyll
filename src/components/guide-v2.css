@@ -2,3 +2,35 @@
 .v2-inline-guide{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--surface);font-size:.85rem}.v2-inline-guide .row>div{min-width:0}.v2-inline-guide p{overflow-wrap:anywhere}.v2-inline-guide .btn{min-height:36px}
 
 .v2-guide-panel{scrollbar-gutter:stable;touch-action:pan-y}.v2-guide-panel .btn{white-space:normal;min-width:0}.v2-guide-head h2{overflow-wrap:anywhere}.v2-guide-spot{transition:none}.v2-inline-guide .btn{min-height:44px}@media(max-width:360px){.v2-guide-panel .btn{padding:7px 9px;font-size:.8rem}.v2-guide-head .btn{min-width:44px}.v2-guide-panel .row-wrap{flex-wrap:wrap}}
+
+/* Short viewports: keep guide actions visible without reducing touch targets. */
+@media(max-height:600px){.v2-guide-panel{gap:5px;padding:8px}.v2-guide-head{grid-template-columns:36px minmax(0,1fr) auto;gap:6px}.v2-guide-head svg{width:36px;height:36px}.v2-guide-head h2{margin:2px 0}.v2-guide-panel p{line-height:1.35}.v2-guide-panel .btn,.v2-guide-text{min-height:44px}.v2-guide-text{padding:4px 2px}}
+
+/* Annotation coach marks: subtle, local, and purposefully finite motion. */
+.v2-guide-spot{border-color:#7197ff;box-shadow:0 0 0 9999px rgba(11,19,43,.18),0 0 0 3px rgba(105,145,255,.26);animation:guide-spot-in .24s ease-out both}
+.v2-guide-connector{position:fixed;inset:0;pointer-events:none;overflow:visible;z-index:1;color:#7197ff}
+.v2-guide-connector path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:0;animation:guide-line-in .22s ease-out both}
+.v2-guide-connector circle{fill:currentColor}
+.v2-guide-panel{z-index:2;border-radius:16px;border-top:2px solid #7197ff;padding:12px;gap:8px;box-shadow:0 8px 30px #101c4533;animation:guide-annotation-in .18s ease-out both;box-sizing:border-box}
+.v2-guide-head{grid-template-columns:36px minmax(0,1fr) auto;gap:8px}
+.v2-guide-head svg{width:36px;height:36px}
+.v2-guide-eyebrow{display:block;font-size:.65rem;font-weight:800;letter-spacing:.09em;color:var(--text)}
+.v2-guide-eyebrow span{font-weight:600;color:var(--muted);letter-spacing:0}
+.v2-guide-head h2{font-size:1rem;line-height:1.2;margin:3px 0 0}
+.v2-guide-head h2,.v2-guide-description p{animation:guide-copy-in .18s ease-out both}
+.v2-guide-description{min-width:0}
+.v2-guide-description p{font-size:.86rem;line-height:1.4;overflow-wrap:anywhere}
+.v2-guide-progress{gap:3px}
+.v2-guide-progress span{height:3px;transition:background-color .16s ease-out}
+.v2-guide-actions{display:flex;align-items:center;gap:6px}
+.v2-guide-actions .btn-primary{margin-inline-start:auto}
+.v2-guide-panel .btn,.v2-guide-panel .v2-guide-text{min-height:44px}
+.v2-guide-head .btn{min-width:44px}
+.v2-guide-text{padding:4px 2px}
+@keyframes guide-spot-in{from{opacity:.55}to{opacity:1}}
+@keyframes guide-line-in{from{stroke-dashoffset:1;opacity:.5}to{stroke-dashoffset:0;opacity:1}}
+@keyframes guide-annotation-in{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes guide-copy-in{from{opacity:.45;transform:translateY(2px)}to{opacity:1;transform:none}}
+@media(max-height:600px){.v2-guide-panel{padding:8px;gap:5px}.v2-guide-head h2{margin-top:2px}.v2-guide-description p{line-height:1.35}}
+@media(max-width:360px){.v2-guide-panel{padding:8px;gap:5px}.v2-guide-head{gap:5px}.v2-guide-actions .btn{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.v2-guide-layer *{animation:none!important;transition:none!important}}

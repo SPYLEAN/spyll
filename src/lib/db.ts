@@ -154,8 +154,10 @@ export interface ClutchTask {
   skipped: boolean;
 }
 
+export interface StudyReadingPosition { packVersion:string; anchor:string; offset:number; openSections:string[] }
+
 export interface ClutchPlan {
-  studySpace?: { name:string; objective:string; packVersion:string; updatedAt:string; elapsedSeconds:number; activeTaskId?:string };
+  studySpace?: { name:string; objective:string; packVersion:string; updatedAt:string; elapsedSeconds:number; activeTaskId?:string; focusMinutes?:number; readingPositions?:Record<string,StudyReadingPosition> };
   id: string;
   subjectId: string;
   moduleNumber?: number;
@@ -514,46 +516,76 @@ export function validateBackupPayload(raw: unknown): { valid: boolean; error?: s
   if (obj.schemaVersion !== 'spyll.backup.v1') {
     return { valid: false, error: `Unsupported backup schemaVersion: ${String(obj.schemaVersion)}` };
   }
-  if (!obj.settings || !obj.progress || !Array.isArray(obj.attempts) || !Array.isArray(obj.mistakes)) {
-    return { valid: false, error: 'Backup payload is missing required sections (settings, progress, attempts, mistakes).' };
+  const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==='object'&&!Array.isArray(v);
+  const keyed=(v:unknown,key:string)=>Array.isArray(v)&&v.every(row=>record(row)&&typeof row[key]==='string'&&String(row[key]).trim().length>0);
+  if (!record(obj.settings)||!record(obj.progress)||!keyed(obj.attempts,'id')||!keyed(obj.mistakes,'id')) {
+    return { valid:false,error:'Backup is missing valid settings, progress, attempts or mistakes.' };
   }
-  if(obj.clutchPlans!==undefined&&(!Array.isArray(obj.clutchPlans)||obj.clutchPlans.some(p=>p?.studySpace&&!validStudySpace(p))))return {valid:false,error:'Backup contains an invalid study space.'};
+  for(const key of Object.keys(EMPTY_PROGRESS)){
+    const value=(obj.progress as Record<string,unknown>)[key];
+    if(value!==undefined&&(!record(value)||Object.keys(value).some(k=>['__proto__','constructor','prototype'].includes(k))))return {valid:false,error:'Invalid backup progress map: '+key};
+    if(value!==undefined&&key!=='customFlashcards'&&Object.values(value as Record<string,unknown>).some(v=>typeof v!=='string'))return {valid:false,error:'Invalid backup progress values: '+key};
+    if(value!==undefined&&key==='customFlashcards'&&Object.values(value as Record<string,unknown>).some(v=>!Array.isArray(v)))return {valid:false,error:'Invalid custom flashcards.'};
+  }
+  if(obj.flashcards!==undefined&&!keyed(obj.flashcards,'cardId'))return {valid:false,error:'Invalid flashcard progress.'};
+  if(obj.clutchPlans!==undefined&&(!keyed(obj.clutchPlans,'id')||obj.clutchPlans.some(p=>!Array.isArray(p.tasks)||(p.studySpace&&!validStudySpace(p)))))return {valid:false,error:'Backup contains an invalid study plan.'};
   return { valid: true, data: obj as SpyllBackupPayload };
 }
 
 export async function importLocalBackup(raw: unknown, mode: 'replace' | 'merge' = 'replace'): Promise<void> {
   const check = validateBackupPayload(raw);
-  if (!check.valid || !check.data) {
-    throw new Error(check.error ?? 'Invalid backup payload.');
-  }
+  if (!check.valid || !check.data) throw new Error(check.error ?? 'Invalid backup payload.');
   const data = check.data;
-
-  if (mode === 'replace') {
-    await Promise.all([
-      txClear(STORES.attempts),
-      txClear(STORES.mistakes),
-      txClear(STORES.flashcards),
-      txClear(STORES.clutchPlans),
-    ]);
-    await saveSettings({ ...DEFAULT_SETTINGS, ...data.settings });
-    await saveProgress({ ...EMPTY_PROGRESS, ...data.progress });
-  } else {
-    const existing = await loadProgress();
-    await saveProgress({
-      studiedTopicIds: { ...existing.studiedTopicIds, ...data.progress.studiedTopicIds },
-      masteredQuestionIds: { ...existing.masteredQuestionIds, ...data.progress.masteredQuestionIds },
-      bookmarkedQuestionIds: { ...existing.bookmarkedQuestionIds, ...data.progress.bookmarkedQuestionIds },
-      bookmarkedTopicIds: { ...existing.bookmarkedTopicIds, ...data.progress.bookmarkedTopicIds },
-      topicNotes: { ...existing.topicNotes, ...data.progress.topicNotes },
-      activePackVersions: { ...existing.activePackVersions, ...data.progress.activePackVersions },
-      deferredPackUpdates: { ...existing.deferredPackUpdates, ...data.progress.deferredPackUpdates },
-    });
-  }
-
-  for (const a of data.attempts) await saveAttempt(a);
-  for (const m of data.mistakes) await saveMistake(m);
-  for (const fc of data.flashcards || []) await saveFlashcardProgress(fc);
-  for (const cp of data.clutchPlans || []) await saveClutchPlan(cp);
+  const settings={...DEFAULT_SETTINGS,...data.settings};
+  const db=await openSpyllDb();
+  const names=[STORES.meta,STORES.attempts,STORES.mistakes,STORES.flashcards,STORES.clutchPlans];
+  // A single transaction ensures a failed write cannot destroy existing progress.
+  await new Promise<void>((resolve,reject)=>{
+    const tx=db.transaction(names,'readwrite');
+    tx.oncomplete=()=>resolve();
+    tx.onerror=()=>reject(tx.error??Error('Backup restoration failed.'));
+    tx.onabort=()=>reject(tx.error??Error('Backup restoration aborted; existing progress preserved.'));
+    const abort=(error:unknown)=>{try{tx.abort()}catch{/* already aborted */}reject(error)};
+    const write=(progress:StudentProgressState)=>{
+      try{
+        if(mode==='replace'){
+          for(const name of names.slice(1))tx.objectStore(name).clear();
+          tx.objectStore(STORES.meta).put({key:'settings',value:settings});
+        }
+        tx.objectStore(STORES.meta).put({key:'progress',value:progress});
+        for(const a of data.attempts)tx.objectStore(STORES.attempts).put(a);
+        for(const m of data.mistakes)tx.objectStore(STORES.mistakes).put(m);
+        for(const fc of data.flashcards??[])tx.objectStore(STORES.flashcards).put(fc);
+        for(const cp of data.clutchPlans??[])tx.objectStore(STORES.clutchPlans).put(cp);
+      }catch(error){abort(error)}
+    };
+    if(mode==='replace')write({...EMPTY_PROGRESS,...data.progress});
+    else{
+      const request=tx.objectStore(STORES.meta).get('progress');
+      request.onsuccess=()=>{
+        try{
+          const old={...EMPTY_PROGRESS,...request.result?.value} as StudentProgressState;
+          const p=data.progress;
+          write({
+            studiedTopicIds:{...old.studiedTopicIds,...p.studiedTopicIds},
+            masteredQuestionIds:{...old.masteredQuestionIds,...p.masteredQuestionIds},
+            bookmarkedQuestionIds:{...old.bookmarkedQuestionIds,...p.bookmarkedQuestionIds},
+            bookmarkedTopicIds:{...old.bookmarkedTopicIds,...p.bookmarkedTopicIds},
+            topicNotes:{...old.topicNotes,...p.topicNotes},
+            activePackVersions:{...old.activePackVersions,...p.activePackVersions},
+            deferredPackUpdates:{...old.deferredPackUpdates,...p.deferredPackUpdates},
+            customFlashcards:{...old.customFlashcards,...p.customFlashcards},
+            bookmarkedAskIds:{...old.bookmarkedAskIds,...p.bookmarkedAskIds},
+          });
+        }catch(error){abort(error)}
+      };
+    }
+  });
+  if(mode==='replace')try{
+    localStorage.setItem('spyll.mode',settings.mode);
+    localStorage.setItem('spyll.readingFontSize',settings.readingFontSize);
+    localStorage.setItem('spyll.reducedMotion',String(settings.reducedMotion));
+  }catch{/* IndexedDB remains authoritative */}
 }
 
 export async function clearAllStudentData(keepPacks = true): Promise<void> {
