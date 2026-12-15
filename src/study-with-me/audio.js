@@ -45,7 +45,7 @@ function synth(ctx,channel,track=0){
 }
 export class AmbienceMixer {
   constructor(onStatus=()=>{}){
-    this.onStatus=onStatus;this.ctx=null;this.master=null;this.voices={};this.cache=new Map();this.files=new Map();this.pending=new Map();this.generation=0;this.enabled=false;this.levels={...DEFAULTS};this.track=0;this.musicPaused=false;this.offset=0;this.masterLevel=1;this.repeat=false;this.onTrackEnd=()=>{};
+    this.onStatus=onStatus;this.ctx=null;this.master=null;this.voices={};this.cache=new Map();this.files=new Map();this.pending=new Map();this.chimes=new Set();this.generation=0;this.enabled=false;this.levels={...DEFAULTS};this.track=0;this.musicPaused=false;this.offset=0;this.masterLevel=1;this.repeat=false;this.onTrackEnd=()=>{};
   }
   async unlock(){
     try{
@@ -60,7 +60,7 @@ export class AmbienceMixer {
     }catch{this.onStatus('Tap sound again to enable audio.');return false;}
   }
   configure(levels,track){
-    this.levels={...levels};this.masterLevel=Number.isFinite(levels.master)?Math.max(0,Math.min(1,levels.master)):1;this.repeat=Boolean(levels.repeat);if(this.master&&this.ctx){this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(.38*this.masterLevel,this.ctx.currentTime);}const old=this.track;this.track=track;
+    this.levels={...levels};this.masterLevel=Number.isFinite(levels.master)?Math.max(0,Math.min(1,levels.master)):1;this.repeat=Boolean(levels.repeat);if(this.master&&this.ctx){this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(.38*this.masterLevel,this.ctx.currentTime);}if(!this.masterLevel||!['lofi','rain','wind'].some(k=>this.levels[k]>0))this.stopChimes();const old=this.track;this.track=track;
     if(old!==track){this.offset=0;this.files.delete(TRACKS[old]);const pending=this.pending.get(TRACKS[old]);pending?.abort();this.pending.delete(TRACKS[old]);if(this.enabled){this.stopVoice('lofi');this.ensureVoice('lofi');}}
     for(const key of ['lofi','rain','wind']){
       const voice=this.voices[key];if(this.levels[key]<=0){if(key==='lofi'&&voice)this.offset=this.position().elapsed;this.stopVoice(key);const path=key==='lofi'?TRACKS[this.track]:PATHS[key];this.pending.get(path)?.abort();this.pending.delete(path);continue;}
@@ -79,8 +79,9 @@ export class AmbienceMixer {
     try{v.source.onended=null;v.source.stop();v.source.disconnect();v.filter?.disconnect();v.gain.disconnect();}catch{}
     delete this.voices[key];
   }
+  stopChimes(){for(const v of this.chimes){try{v.osc.onended=null;v.osc.stop();v.osc.disconnect();v.gain.disconnect();}catch{}}this.chimes.clear();}
   disable(){
-    this.offset=this.position().elapsed;this.enabled=false;this.generation++;
+    this.stopChimes();this.offset=this.position().elapsed;this.enabled=false;this.generation++;
     for(const key of Object.keys(this.voices))this.stopVoice(key);
     for(const controller of this.pending.values())controller.abort();
     this.pending.clear();
@@ -127,7 +128,7 @@ export class AmbienceMixer {
     const raw=v&&this.ctx?v.offset+Math.max(0,this.ctx.currentTime-v.started):this.offset;
     return {elapsed:duration?(v?.procedural?raw%duration:Math.min(raw,duration)):0,duration,fallback:Boolean(v?.procedural)};
   }
-  pauseMusic(){this.offset=this.position().elapsed;this.musicPaused=true;this.stopVoice('lofi');}
+  pauseMusic(){this.offset=this.position().elapsed;this.musicPaused=true;this.stopVoice('lofi');const path=TRACKS[this.track];this.pending.get(path)?.abort();this.pending.delete(path);}
   resumeMusic(){this.musicPaused=false;if(this.enabled)this.ensureVoice('lofi');}
   seek(seconds){
     const {duration}=this.position();if(!duration||!Number.isFinite(seconds))return;
@@ -136,14 +137,14 @@ export class AmbienceMixer {
   }
   restart(){this.offset=0;this.stopVoice('lofi');if(this.enabled&&!this.musicPaused)this.ensureVoice('lofi');}
   chime(){
-    if(!this.ctx||this.ctx.state!=='running'||!this.master||!this.masterLevel||!['lofi','rain','wind'].some(k=>this.levels[k]>0))return false;
+    if(!this.enabled||!this.ctx||this.ctx.state!=='running'||!this.master||!this.masterLevel||!['lofi','rain','wind'].some(k=>this.levels[k]>0))return false;
     const t=this.ctx.currentTime;
     for(const [i,f] of [523.25,659.25,783.99].entries()){
       const osc=this.ctx.createOscillator(),gain=this.ctx.createGain();
       osc.type='sine';osc.frequency.value=f;gain.gain.setValueAtTime(0,t+i*.13);
       gain.gain.linearRampToValueAtTime(.11,t+i*.13+.08);gain.gain.exponentialRampToValueAtTime(.001,t+i*.13+2.4);
       osc.connect(gain);gain.connect(this.master);osc.start(t+i*.13);osc.stop(t+i*.13+2.45);
-      osc.onended=()=>{osc.disconnect();gain.disconnect();};
+      const voice={osc,gain};this.chimes.add(voice);osc.onended=()=>{this.chimes.delete(voice);osc.disconnect();gain.disconnect();};
     }return true;
   }
   destroy(){this.disable();const ctx=this.ctx;this.ctx=null;this.master=null;if(ctx)ctx.close().catch(()=>{});}
