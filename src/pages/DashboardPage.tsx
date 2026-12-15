@@ -192,6 +192,7 @@ export default function DashboardPage() {
   return (
     <div className="stack-lg signature-desk">
       <LensWelcome/>
+      <Link to="/study-spaces" className="card card-tint-blue row-between"><div><strong>My Study Spaces</strong><p className="page-subtitle" style={{margin:0}}>Create a plan with Lens or continue where you left off.</p></div><Icon name="arrow-right" size={20}/></Link>
       <Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>RM December 2026 · Exam review</strong><p className="page-subtitle" style={{margin:0}}>Compare model answers and estimate marks after the exam.</p></div><Icon name="arrow-right" size={20}/></Link>
       {/* Signature study desk */}
       <div className="signature-hero">
