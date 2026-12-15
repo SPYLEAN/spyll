@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {useEffect,useState} from 'react';
 import {Link} from '../lib/router';
 import {LensCharacter} from './LensCompanion';
 import {openStudyHelp} from './SpillLauncher';
@@ -10,8 +10,13 @@ const steps=[
  {title:'Spyll your doubts.',body:'Tap Lens whenever you are stuck. Ask about the syllabus, follow up, or paste your own notes.',to:'/ask',action:'Meet Lens'},
 ] as const;
 export function LensWelcome(){
+ if(import.meta.env.VITE_V2_WELCOME==='true')return null;
+ return <LegacyLensWelcome/>;
+}
+function LegacyLensWelcome(){
  const [show,setShow]=useState(()=>{try{return localStorage.getItem(KEY)!=='done'}catch{return true}});
  const [step,setStep]=useState(0);
+ useEffect(()=>{const replay=()=>{setStep(0);setShow(true)};window.addEventListener('spyll:guide-replay',replay);return()=>window.removeEventListener('spyll:guide-replay',replay)},[]);
  const finish=()=>{setShow(false);try{localStorage.setItem(KEY,'done')}catch{}};
  if(!show)return <button type="button" className="btn btn-secondary btn-sm lens-guide-replay" onClick={()=>{setStep(0);setShow(true)}}>How to use spyll.</button>;
  const item=steps[step]!;

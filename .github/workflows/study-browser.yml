@@ -2,7 +2,7 @@ name: Study browser verification
 on:
   pull_request:
   push:
-    branches: [master]
+    branches: [master, feature/v2-final-release]
   workflow_dispatch:
 permissions:
   contents: read
@@ -30,7 +30,19 @@ jobs:
       - run: npm ci
       - run: npm run validate:packs && npm test && npm run build
       - run: npx playwright install --with-deps ${{ matrix.browser }}
-      - run: npx playwright test tests/e2e/floating-radio.spec.ts tests/e2e/quick-headers-ask.spec.ts tests/e2e/signature-experience.spec.ts tests/e2e/modal-focus.spec.ts tests/e2e/mobile-launch.spec.ts --workers=2
+      - run: npx playwright test tests/e2e/floating-radio.spec.ts tests/e2e/quick-headers-ask.spec.ts tests/e2e/signature-experience.spec.ts tests/e2e/modal-focus.spec.ts tests/e2e/mobile-launch.spec.ts tests/e2e/v2-study-workspaces.spec.ts tests/e2e/education-ux.spec.ts tests/e2e/paper-review.spec.ts --workers=2
+      - name: Verify release-enabled welcome and contextual walkthrough
+        env:
+          VITE_V2_WELCOME: 'true'
+        run: npm run build && npx playwright test tests/e2e/v2-release-welcome.spec.ts --workers=2
+      - name: Retain visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: v2-visual-${{ matrix.browser }}
+          path: test-results/**/*.png
+          if-no-files-found: ignore
+          retention-days: 7
       - if: always()
         run: npm run check:security
   lighthouse:
@@ -57,3 +69,11 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/ > /dev/null
           node scripts/quality-lighthouse.mjs
+      - name: Retain Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: lighthouse-quality-reports
+          path: quality-reports/*.json
+          if-no-files-found: ignore
+          retention-days: 7

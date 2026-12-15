@@ -11,6 +11,7 @@ import { Link, useRouter } from '../lib/router';
 import { Icon, type IconName } from './Icon';
 import { ModeSwitcher } from './ModeSwitcher';
 import { Wordmark } from './Wordmark';
+import {requestGuide} from '../engines/guideV2';
 import {LensCharacter} from './LensCompanion';
 import { openStudyHelp } from './SpillLauncher';
 
@@ -51,6 +52,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     { to: '/subjects', label: 'Subjects', icon: 'library', essential: true },
     { to: headersTo, label: 'Headers Only', icon: 'file', essential: true },
     { to: mocksTo, label: 'Mock Exams', icon: 'graduation', essential: true },
+    { to: '/study-spaces', label: 'My Study Spaces', icon: 'book', essential: true },
     { to: '/clutch', label: 'Clutch Planner', icon: 'bolt', essential: true },
     { to: '/loop', label: 'Mistake Loop', icon: 'loop', badgeCount: unresolvedMistakes, essential: true },
     { to: '/mistakes', label: 'Mistake Vault', icon: 'target', essential: false },
@@ -110,7 +112,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         )}
 
         <nav className="sidebar-nav">
-          <div className="sidebar-section-label">{isStress ? 'Focus Path' : 'Study OS'}</div>
+          <div className="sidebar-section-label">{isStress ? 'Focus Path' : 'Study tools'}</div>
           {visiblePrimary.filter(item=>item.label!=='Headers Only'&&item.label!=='Mock Exams').map((item) => (
             <Link
               key={item.to}
@@ -245,6 +247,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ModeSwitcher />
           </div>
 
+          {import.meta.env.VITE_V2_WELCOME==='true'&&!isExamRoute&&!isClosedBookExamActive&&<div className="row" style={{justifyContent:'flex-end',marginBottom:8}}><button type="button" className="btn btn-secondary btn-sm" onClick={()=>requestGuide()}>Show me how</button></div>}
           {children}
         </main>
       </div>

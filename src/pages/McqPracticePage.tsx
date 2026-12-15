@@ -1,3 +1,4 @@
+import './education-ux.css';
 import {StudyMoment} from '../components/StudyMoment';
 /** Offline-first, source-labeled objective practice using the existing pinned exam engine. */
 import { useState } from 'react';
@@ -56,12 +57,13 @@ function QuizSetup({pack}: {pack: SubjectPack}) {
     </div>
     <section className="card stack-md">
       <h2 style={{margin:0,fontSize:'1.15rem'}}>Choose your practice scope</h2>
-      <div className="grid-3">
+      <div className="stack-sm">
         <div><label className="label" htmlFor="quiz-module">Module</label><select id="quiz-module" className="select" value={module} onChange={e=>{setModule(e.target.value);setTopic('all');}}><option value="all">All modules · Mixed</option>{pack.modules.map(m=><option key={m.id} value={String(m.number)}>M{m.number}: {m.title}</option>)}</select></div>
+      </div>
+      <details className="education-disclosure"><summary>More practice filters{topic!=='all'||difficulty!=='all'||wrongOnly?' · Active':''}</summary><div className="stack-sm">
         <div><label className="label" htmlFor="quiz-topic">Topic</label><select id="quiz-topic" className="select" value={topic} onChange={e=>setTopic(e.target.value)}><option value="all">All topics</option>{topics.map(t=><option key={t.id} value={t.id}>{t.title}</option>)}</select></div>
         <div><label className="label" htmlFor="quiz-difficulty">Difficulty</label><select id="quiz-difficulty" className="select" value={difficulty} onChange={e=>setDifficulty(e.target.value as typeof difficulty)}><option value="all">Mixed difficulty</option><option value="easy">Foundation</option><option value="medium">Intermediate</option><option value="hard">Advanced</option></select></div>
-      </div>
-      <label className="row"><input type="checkbox" checked={wrongOnly} onChange={e=>setWrongOnly(e.target.checked)}/> Mistakes only (unresolved)</label>
+      <label className="row"><input type="checkbox" checked={wrongOnly} onChange={e=>setWrongOnly(e.target.checked)}/> Mistakes only (unresolved)</label></div></details>
       <div className="label">Number of questions</div>
       <div className="row-wrap">{SIZES.map(n=><button key={n} type="button" className={`btn btn-sm ${count===n?'btn-primary':'btn-secondary'}`} aria-pressed={count===n} onClick={()=>setCount(n)}>{n}</button>)}<button type="button" className="btn btn-sm btn-soft" onClick={()=>setSeed((s)=>(s+104729)%1000000)}>New mix</button></div>
       <div className="card card-compact card-tint-mint row-between"><strong>{paper.questions.length} of {eligible.length} matching questions selected</strong><span>{mode==='timed'?`${config.durationMinutes} min`:'Untimed · instant explanations'}</span></div>

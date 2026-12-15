@@ -115,7 +115,7 @@ export function SpillLauncher() {
         title="Talk to Lens"
         onClick={() => setOpen(true)}
       >
-        <span aria-hidden="true" className="lens-launcher-character"><LensCharacter size={76}/></span>
+        <span aria-hidden="true" className="lens-launcher-character"><LensCharacter size={76} mood={open?'listening':minimised?'resting':'idle'}/></span>
         <span style={{ letterSpacing: '-0.03em' }}>
           <span className="lens-launcher-title">spyll<span className="spill-launcher-dot">.</span> LENS</span>
         </span>

@@ -20,6 +20,7 @@ import {TopicRequest} from '../components/TopicRequest';
 import {TopicWatch} from '../components/TopicWatch';
 import {getRapidSheet} from '../lib/rapidSheets';
 import { triggerAskDrawer } from '../lib/askSpillBridge';
+import './education-ux.css';
 
 type StudyDepth = 'zero' | 'full' | 'quick' | 'rapid' | 'headers' | 'formulas' | 'important';
 
@@ -137,38 +138,13 @@ export default function ModuleReaderPage({
         const noteValue = progress.topicNotes[activeTopic.id] ?? '';
 
         return (
-          <div className="stack-md mobile-reader">
-            {/* Top Module Switcher Bar */}
-            <div className="row-between reader-module-bar">
-              <div className="row-wrap reader-module-tabs">
-                <Link to={`/subject/${pack.subject.id}`} className="badge badge-outline">
-                  ← {pack.subject.shortCode}
-                </Link>
-                {pack.modules.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    aria-pressed={m.number===mod.number}
-                    className={`btn btn-sm ${m.number === mod.number ? 'btn-primary' : 'btn-secondary'}`}
-                    onClick={() => {
-                      setSelectedTopicId(null);
-                      navigate(`/subject/${pack.subject.id}/module/${m.number}?depth=${depth}`);
-                    }}
-                  >
-                    M{m.number}
-                  </button>
-                ))}
-              </div>
-              <button
-                type="button"
-                className="btn btn-sm btn-secondary reader-outline-toggle"
-                onClick={() => setShowOutline((v) => !v)}
-              >
-                {showOutline ? 'Hide topics' : 'Show topics'}
-              </button>
+          <div className="stack-md mobile-reader education-reader">
+            <nav className="education-breadcrumb" aria-label="Study location"><Link to="/subjects">Subjects</Link><span aria-hidden="true">/</span><Link to={`/subject/${pack.subject.id}`}>{pack.subject.shortCode}</Link><span aria-hidden="true">/</span><span aria-current="page">Module {mod.number}</span></nav>
+            <div className="card card-compact education-module-nav">
+              <div><label className="label" htmlFor="reader-module-select">Module</label><select id="reader-module-select" className="select" value={mod.number} onChange={e=>{setSelectedTopicId(null);navigate(`/subject/${pack.subject.id}/module/${e.target.value}?depth=${depth}`)}}>{pack.modules.map(m=><option key={m.id} value={m.number}>Module {m.number}: {m.title}</option>)}</select></div>
+              <div className="row-wrap"><button type="button" className="btn btn-secondary btn-sm" disabled={mod.number===pack.modules[0]?.number} onClick={()=>navigate(`/subject/${pack.subject.id}/module/${mod.number-1}?depth=${depth}`)}>Previous module</button><button type="button" className="btn btn-secondary btn-sm" disabled={mod.number===pack.modules[pack.modules.length-1]?.number} onClick={()=>navigate(`/subject/${pack.subject.id}/module/${mod.number+1}?depth=${depth}`)}>Next module</button></div>
             </div>
-
-            <div className="mobile-reader-heading"><strong>{pack.subject.shortCode} · Module {mod.number}</strong><span>{mod.title}</span></div>
+            <h2 className="education-module-title">{mod.title}</h2>
             <div className="reader-fast-actions">
               <button type="button" className="btn btn-primary" aria-haspopup="dialog" onClick={()=>headersDialog.current?.showModal()}><Icon name="library" size={16}/> Headers only</button>
               <button type="button" className="btn btn-secondary" onClick={()=>selectDepth('rapid',activeTopic.id)}>One-page notes</button>
@@ -190,23 +166,15 @@ export default function ModuleReaderPage({
                 </div>
               </div>
             </dialog>
-            {/* Study Depth Tabs */}
-            <div className="tabs reader-depth-tabs" role="tablist" aria-label="Study preparation depth">
-              {DEPTHS.map((d) => (
-                <button
-                  key={d.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={depth === d.id}
-                  className={`tab-btn${depth === d.id ? ' active' : ''}`}
-                  onClick={() => selectDepth(d.id, activeTopic.id)}
-                >
-                  {d.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="reader-depth-picker"><label className="label" htmlFor="mobile-study-depth">Study style</label><select id="mobile-study-depth" className="select" value={depth} onChange={e=>selectDepth(e.target.value as StudyDepth,activeTopic.id)}><optgroup label="Learn">{DEPTHS.filter(d=>['zero','full'].includes(d.id)).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</optgroup><optgroup label="Revise">{DEPTHS.filter(d=>['quick','rapid','headers','formulas'].includes(d.id)).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</optgroup><optgroup label="Practice"><option value="important">Important Questions</option></optgroup></select></div>
+            <section className="card card-compact stack-sm education-study-style" aria-label="Learning modes and tools">
+              <div className="education-mode-buttons" role="group" aria-label="Choose learning mode">
+                <button type="button" className={`btn ${['zero','full'].includes(depth)?'btn-primary':'btn-secondary'}`} aria-pressed={['zero','full'].includes(depth)} onClick={()=>selectDepth('zero',activeTopic.id)}>Learn</button>
+                <button type="button" className={`btn ${['quick','rapid','headers','formulas'].includes(depth)?'btn-primary':'btn-secondary'}`} aria-pressed={['quick','rapid','headers','formulas'].includes(depth)} onClick={()=>selectDepth('quick',activeTopic.id)}>Revise</button>
+                <button type="button" className={`btn ${depth==='important'?'btn-primary':'btn-secondary'}`} aria-pressed={depth==='important'} onClick={()=>selectDepth('important',activeTopic.id)}>Practise</button>
+              </div>
+              <div className="row-between"><small>Current: {DEPTHS.find(d=>d.id===depth)?.label}</small>{['zero','full','quick'].includes(depth)&&<button type="button" className="btn btn-secondary btn-sm education-outline-button" aria-expanded={showOutline} onClick={()=>setShowOutline(v=>!v)}>{showOutline?'Hide topics':'Show topics'}</button>}</div>
+              <details className="education-disclosure"><summary>All study styles &amp; tools</summary><div className="stack-sm"><label className="label" htmlFor="mobile-study-depth">Study style</label><select id="mobile-study-depth" className="select" value={depth} onChange={e=>selectDepth(e.target.value as StudyDepth,activeTopic.id)}><optgroup label="Learn">{DEPTHS.filter(d=>['zero','full'].includes(d.id)).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</optgroup><optgroup label="Revise">{DEPTHS.filter(d=>['quick','rapid','headers','formulas'].includes(d.id)).map(d=><option key={d.id} value={d.id}>{d.label}</option>)}</optgroup><optgroup label="Practice"><option value="important">Important Questions</option></optgroup></select><div className="row-wrap"><Link to={`/subject/${pack.subject.id}/quiz`} className="btn btn-secondary btn-sm">MCQ practice</Link><Link to={`/flashcards?subject=${pack.subject.id}`} className="btn btn-secondary btn-sm">Flashcards</Link><Link to={`/subject/${pack.subject.id}/bank?mod=${mod.number}`} className="btn btn-secondary btn-sm">Question bank</Link></div></div></details>
+            </section>
             {(depth === 'zero' || depth === 'full' || depth === 'quick') && (
               <div className="card card-compact reader-topic-picker">
                 <label className="label" htmlFor="decode-topic">Module {mod.number} · Choose a topic</label>
@@ -606,7 +574,7 @@ export default function ModuleReaderPage({
                   </div>
 
                   {(depth==='zero'||depth==='full')&&settings.mode!=='stress'&&<TopicWatch key={activeTopic.id} subject={pack.subject.name} topicId={activeTopic.id} title={activeTopic.title} online={isOnline}/>}
-                  <TopicRequest key={activeTopic.id} subjectId={pack.subject.id} moduleNumber={mod.number} topicTitle={activeTopic.title}/>
+                  <details className="education-disclosure"><summary>Request missing study material</summary><TopicRequest key={activeTopic.id} subjectId={pack.subject.id} moduleNumber={mod.number} topicTitle={activeTopic.title}/></details>
                   {/* Personal Offline Study Note */}
                   <div style={{ borderTop: '1px solid var(--border)', paddingTop: 14 }}>
                     <label className="label" htmlFor="topic-note">

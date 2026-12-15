@@ -12,9 +12,12 @@ const GlobalSearchModal = lazy(()=>import('./components/GlobalSearchModal').then
 import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
+const GuideV2 = lazy(() => import('./components/GuideV2'));
+const V2ReleaseWelcome = lazy(() => import('./components/V2ReleaseWelcome'));
+const StudySpacesPage = lazy(() => import('./pages/StudySpacesPage'));
 const PaperReviewPage = lazy(() => import('./pages/PaperReviewPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
-const LandingPage = lazy(() => import('./pages/LandingPage'));
+import LandingPage from './pages/LandingPage';
 const MockLibraryPage = lazy(() => import('./pages/MockLibraryPage'));
 const HeadersPage = lazy(() => import('./pages/HeadersPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -94,6 +97,8 @@ function AppRoutes() {
 
   if (pathname === '/dashboard') {
     page = <DashboardPage />;
+  } else if (pathname === '/study-spaces') {
+    page = <StudySpacesPage />;
   } else if (pathname === '/review/rm-dec-2026') {
     page = <PaperReviewPage />;
   } else if (pathname === '/mocks') {
@@ -147,6 +152,14 @@ function AppRoutes() {
   );
 }
 
+function ReleaseExperience(){
+ const {pathname}=useRouter();
+ const {ready}=useApp();
+ const publicRoute=pathname==='/'||pathname==='/index.html'||pathname==='/roadmap';
+ if(import.meta.env.VITE_V2_WELCOME!=='true'||!ready)return null;
+ return <><Suspense fallback={null}><V2ReleaseWelcome/></Suspense>{!publicRoute&&!pathname.startsWith('/studio')&&<Suspense fallback={null}><GuideV2/></Suspense>}</>;
+}
+
 export default function App() {
   return (
     <RouterProvider>
@@ -154,6 +167,7 @@ export default function App() {
         <AppRoutes />
         <SpillLauncher />
         <WorkspaceTools />
+        <ReleaseExperience/>
       </AppProvider>
     </RouterProvider>
   );

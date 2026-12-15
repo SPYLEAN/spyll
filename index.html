@@ -19,6 +19,11 @@
     <script>
       (function () {
         try {
+          if (location.pathname === '/' || location.pathname === '/index.html') {
+            var hero = document.createElement('link');
+            hero.rel = 'preload'; hero.as = 'image'; hero.href = '/assets/mascots/spyll-hero-mascot-books.svg';
+            document.head.appendChild(hero);
+          }
           var mode = localStorage.getItem('spyll.mode');
           if (mode === 'light' || mode === 'dark' || mode === 'reading' || mode === 'stress') {
             document.documentElement.setAttribute('data-mode', mode);

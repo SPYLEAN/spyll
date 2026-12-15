@@ -28,6 +28,9 @@ import { triggerSpillPrefill } from '../lib/askSpillBridge';
 import { Icon } from './Icon';
 import { clearlyOutsideSyllabus, mentionedSubjects, parseStudyRequest, type StudyRequest } from '../engines/studyIntent';
 import { StudyRequestCard } from './StudyRequestCard';
+import { StudyResult } from './StudyResult';
+import { ShortlistCard } from './ShortlistCard';
+import { parseShortlist,type ShortlistIntent } from '../engines/shortlistIntent';
 
 const STUDY_MODES: Array<{ id: StudyMode; label: string; desc: string }> = [
   { id: 'standard', label: 'Standard', desc: 'Uses your saved format' },
@@ -41,6 +44,7 @@ export function AskWorkspace({
   initialContext,
   compact = false,
   quickAssistant = false,
+  visible = true,
   onFeedback,
   onNavigateAway,
 }: {
@@ -48,6 +52,7 @@ export function AskWorkspace({
   initialContext?: AskContext;
   compact?: boolean;
   quickAssistant?: boolean;
+  visible?: boolean;
   onFeedback?: (question:string, category:'missing_material'|'incorrect_answer')=>void;
   onNavigateAway?: () => void;
 }) {
@@ -94,6 +99,8 @@ export function AskWorkspace({
   const [flashcardSavedId, setFlashcardSavedId] = useState<string | null>(null);
   const [stressExpanded, setStressExpanded] = useState(false);
   const [studyRequest,setStudyRequest]=useState<StudyRequest|null>(null);
+  const [shortlist,setShortlist]=useState<ShortlistIntent|null>(null);
+  const [resultNonce,setResultNonce]=useState(0);
   const [outside,setOutside]=useState(false);
   const [neededSubject,setNeededSubject]=useState<string|null>(null);
   const [downloadBusy,setDownloadBusy]=useState(false);
@@ -133,11 +140,12 @@ export function AskWorkspace({
 
   const interpretRequest=(qText:string,ctx:AskContext=context)=>{
     const plan=parseStudyRequest(qText,availableSubjects,ctx);
+    const short=plan?null:parseShortlist(qText,availableSubjects,ctx);
     const out=clearlyOutsideSyllabus(qText);
     const hits=mentionedSubjects(qText,availableSubjects);
     const missing=!isOnline?(hits.length===1&&!activePacks[hits[0]!] ? hits[0]! : ctx.subjectId&&!activePacks[ctx.subjectId]&&!hits.length?ctx.subjectId:null):null;
-    setStudyRequest(plan);setOutside(out);setNeededSubject(plan||out?null:missing);setDownloadError('');
-    if(plan||out||missing){requestRef.current?.abort();setRetrievalBusy(false);setRetrievalError('');setCoverageNotice('');lastSearch.current=null;setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);setSession({previousQuery:qText,currentAnswer:null,context:ctx});return true;}
+    setStudyRequest(plan);setShortlist(short);setOutside(out);setNeededSubject(plan||short||out?null:missing);setDownloadError('');
+    if(plan||short||out||missing){setResultNonce(n=>n+1);requestRef.current?.abort();setRetrievalBusy(false);setRetrievalError('');setCoverageNotice('');lastSearch.current=null;setSubmittedQuery(qText);setResponse(null);setPendingQueryForFormat(null);setSession({previousQuery:qText,currentAnswer:null,context:ctx});return true;}
     return false;
   };
 
@@ -180,7 +188,7 @@ export function AskWorkspace({
       if(controller.signal.aborted)return;
       const res=runAskQuery({query:qText,packs:candidates,scope:useScope,context:useCtx,format:targetFormat});
       lastSearch.current={query:qText,packs:candidates,scope:useScope,context:useCtx};
-      setResponse(res);
+      setResponse(res);setResultNonce(n=>n+1);
       recordTurn(qText,res.answer);
       setSession({previousQuery:qText,currentAnswer:res.answer??null,context:useCtx});
     }catch{
@@ -295,7 +303,7 @@ export function AskWorkspace({
       const ans=resolved.response.answer;
       lastSearch.current=ans?{query:ans.canonicalTitle,packs,scope:'subject',context:{subjectId:ans.source.subjectId,moduleNumber:ans.source.moduleNumber,topicId:ans.source.topicId}}:null;
       setSubmittedQuery(trimmed);
-      setResponse(resolved.response);
+      setResponse(resolved.response);setResultNonce(n=>n+1);
       recordTurn(trimmed,resolved.response.answer);
       setQuery('');
       setFollowUpNote(resolved.note ?? null);
@@ -405,7 +413,7 @@ export function AskWorkspace({
         </div>
       )}
 
-      {!compact&&!quickAssistant&&<div className="card card-tint-blue row" style={{alignItems:'center',gap:12}}><LensCharacter/><div style={{minWidth:0}}><span className="signature-eyebrow">SPYLL. / LENS V1</span><h2 style={{margin:'4px 0',fontSize:'1.15rem'}}>A little focus changes everything.</h2><p className="page-subtitle" style={{margin:0}}>Ask a syllabus question, then try “explain simply” or “give me an example”. No per-question AI API calls. Download your subjects to use Lens offline.</p></div></div>}
+      {!compact&&!quickAssistant&&<div className="card card-tint-blue row" style={{alignItems:'center',gap:12}}><LensCharacter mood={retrievalBusy?'searching':response?.status==='answered'||studyRequest||shortlist?'explaining':query.trim()?'listening':'idle'}/><div style={{minWidth:0}}><span className="signature-eyebrow">SPYLL. / LENS V1</span><h2 style={{margin:'4px 0',fontSize:'1.15rem'}}>A little focus changes everything.</h2><p className="page-subtitle" style={{margin:0}}>Ask a syllabus question, then try “explain simply” or “give me an example”. No per-question AI API calls. Download your subjects to use Lens offline.</p></div></div>}
       {!quickAssistant&&<div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. spyll. Lens uses an on-device learned topic classifier, contextual follow-ups and source-backed retrieval. It does not generate new academic claims. General knowledge is not supported.</span></div>}
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
@@ -415,7 +423,7 @@ export function AskWorkspace({
             className="input"
             style={{ flex: 1 }}
             aria-label="Ask an academic question from your syllabus"
-            placeholder="Ask any syllabus doubt…"
+            placeholder="Ask a doubt or make a study plan…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -424,7 +432,7 @@ export function AskWorkspace({
             <span>{retrievalBusy?'Searching…':'Ask'}</span>
           </button>
         </div>
-        {!quickAssistant&&<div className="stack-sm"><strong style={{fontSize:'0.82rem'}}>Try these:</strong><div className="row-wrap" style={{gap:6}}>{['I have 30 minutes to prepare Module 1','Make a 1 hour study plan for the whole syllabus','Explain NOIR measurement scales'].map(example=><button type="button" key={example} className="spill-cat-chip" onClick={()=>{setQuery(example);if(!interpretRequest(example))executeRetrieval(example,effective.format??'short')}}>{example}</button>)}</div></div>}
+        {(!quickAssistant||!submittedQuery)&&<div className="stack-sm"><strong style={{fontSize:'0.82rem'}}>Try these:</strong><div className="row-wrap" style={{gap:6}}>{['I have 30 minutes to prepare Module 1','Make a 1 hour study plan for the whole syllabus','Explain NOIR measurement scales'].map(example=><button type="button" key={example} className="spill-cat-chip" onClick={()=>{setQuery(example);if(!interpretRequest(example))executeRetrieval(example,effective.format??'short')}}>{example}</button>)}</div></div>}
 
         {/* Scope & Context Controls */}
         <details className="ask-options"><summary>Search options · subject and scope</summary>
@@ -473,16 +481,17 @@ export function AskWorkspace({
 
         </details>
         {coverageNotice&&<p role="status" style={{margin:0,color:'var(--muted)',fontSize:'.8rem'}}>{coverageNotice}</p>}
-        {retrievalBusy&&<p role="status" aria-live="polite" style={{margin:0}}>Verifying and searching syllabus evidence…</p>}
+        {(compact||quickAssistant)&&import.meta.env.VITE_V2_WELCOME==='true'&&<div className="row" style={{gap:8}}><LensCharacter size={38} mood={retrievalBusy?'searching':response?.status==='answered'||studyRequest||shortlist?'explaining':query.trim()?'listening':'idle'}/><small className="page-subtitle">{retrievalBusy?'Checking syllabus sources':studyRequest?'Your plan is ready':shortlist?'Your shortlist is ready':response?.status==='answered'?'Answer ready to explore':query.trim()?'Ready when you are':'Ask a doubt or build a study plan'}</small></div>}{retrievalBusy&&<p role="status" aria-live="polite" style={{margin:0}}>Verifying and searching syllabus evidence…</p>}
         {retrievalError&&<p role="alert" className="notice-box warning">{retrievalError}</p>}
       </form>
 
       {!compact&&!quickAssistant&&<><LensHistory history={history} onClear={()=>setHistory([])} onRestore={setHistory} onReopen={turn=>{setQuery(turn.title);setContext(turn.context);setScope('subject');void executeRetrieval(turn.title,effective.format??'short','subject',turn.context);}}/>{memoryNotice&&<p role="status">{memoryNotice}</p>}</>}
-      {studyRequest&&<StudyRequestCard key={studyRequest.query} request={studyRequest} onNavigateAway={onNavigateAway}/>}
+      {studyRequest&&<StudyResult title="Your study plan" active={visible} resultKey={'plan:'+resultNonce}><StudyRequestCard key={studyRequest.query} request={studyRequest} onNavigateAway={onNavigateAway}/></StudyResult>}
+      {shortlist&&<StudyResult title="Your question shortlist" active={visible} resultKey={'shortlist:'+resultNonce}><ShortlistCard key={shortlist.query} intent={shortlist} onNavigateAway={onNavigateAway}/></StudyResult>}
       {outside&&<div className="card stack-sm" role="status"><span className="badge badge-yellow">Outside syllabus scope</span><strong>This is an exam study assistant, not a general AI.</strong><p style={{margin:0}}>Ask about a supported subject or request a study plan using your available time.</p><Link to="/subjects" onClick={onNavigateAway} className="btn btn-secondary btn-sm">Browse supported subjects</Link></div>}
       {neededSubject&&<div className="card stack-sm"><strong>{availableSubjects.find(s=>s.id===neededSubject)?.name??'Requested subject'} is not downloaded.</strong><span>{isOnline?'Download the published subject pack to search its notes.':'Reconnect to download this subject. Other downloaded subjects cannot answer on its behalf.'}</span>{downloadError&&<span role="alert">{downloadError}</span>}<button type="button" className="btn btn-primary" disabled={!isOnline||downloadBusy} onClick={async()=>{setDownloadBusy(true);setDownloadError('');try{const pack=await downloadSubject(neededSubject);if(pack){const nextCtx={subjectId:neededSubject};const res=runAskQuery({query:submittedQuery,packs:[pack],scope:'subject',context:nextCtx,format:effective.format??'short'});setContext(nextCtx);setScope('subject');setNeededSubject(null);setResponse(res);setSession({previousQuery:submittedQuery,currentAnswer:res.answer??null,context:nextCtx})}}catch{setDownloadError('Download failed. Try again.')}finally{setDownloadBusy(false)}}}>{downloadBusy?'Downloading…':'Download & answer'}</button></div>}
       {/* Answer Preference Prompt ("How would you like your answer?") */}
-      {!studyRequest&&!outside&&!neededSubject&&(pendingQueryForFormat || (!effective.format && !response)) && (
+      {!studyRequest&&!shortlist&&!outside&&!neededSubject&&(pendingQueryForFormat || (!effective.format && !response)) && (
         <div className="card card-tint-lavender stack-md">
           <div>
             <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 850 }}>
@@ -520,7 +529,7 @@ export function AskWorkspace({
       )}
 
       {/* Format Switcher Bar (Always available once an answer is open!) */}
-      {!studyRequest&&!outside&&!neededSubject&&effective.format && (response?.status === 'answered' || !isStress) && (
+      {!quickAssistant&&!studyRequest&&!shortlist&&!outside&&!neededSubject&&effective.format && (response?.status === 'answered' || !isStress) && (
         <div className="stack-sm"><div className="ask-format-picker"><label className="label" htmlFor="ask-format">Answer style</label><select id="ask-format" className="select" value={effective.format} onChange={e=>{const fmt=e.target.value as AskAnswerFormat;setExplicitFormat(fmt);updateSettings({askPreferredFormat:fmt})}}>{ASK_FORMAT_OPTIONS.map(opt=><option key={opt.id} value={opt.id}>{opt.label}</option>)}</select></div><div className="row-wrap ask-format-chips" role="group" aria-label="Switch answer format">
           {ASK_FORMAT_OPTIONS.map((opt) => {
             const active = effective.format === opt.id;
@@ -640,6 +649,7 @@ export function AskWorkspace({
 
       {/* Grounded Answer Card */}
       {response?.status === 'answered' && currentAns && (
+        <StudyResult title="Your academic answer" enabled={quickAssistant} active={visible} resultKey={'answer:'+resultNonce}>
         <article className="card stack-md">
           <div className="row-between">
             <div className="row-wrap" style={{ gap: 6 }}>
@@ -674,6 +684,7 @@ export function AskWorkspace({
           </div>
 
           {response.lensEvidence&&<p className="notice-box info" style={{margin:0,fontSize:'.82rem'}}>spyll. Lens matched the source topic: <strong>{response.lensEvidence.title}</strong>. The answer below comes from the course library, not generated text.</p>}
+          {quickAssistant&&<label className="stack-sm">Answer style<select className="select" value={effective.format??'short'} onChange={e=>setExplicitFormat(e.target.value as AskAnswerFormat)}>{ASK_FORMAT_OPTIONS.map(opt=><option key={opt.id} value={opt.id}>{opt.label}</option>)}</select></label>}
           <h2 style={{ margin: 0, fontSize: '1.22rem', fontWeight: 850, lineHeight: 1.3 }}>
             {currentAns.canonicalTitle}
           </h2>
@@ -936,6 +947,7 @@ export function AskWorkspace({
             </div>
           )}
         </article>
+        </StudyResult>
       )}
     </div>
   );

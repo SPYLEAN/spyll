@@ -11,8 +11,11 @@ import type { AskAnswerFormat, ReadingFontSize, StudyMode } from '../lib/db';
 import { ModeSwitcher } from '../components/ModeSwitcher';
 import { StreamSelector } from '../components/StreamSelector';
 import { Icon } from '../components/Icon';
+import {requestGuide} from '../engines/guideV2';
+import {useRouter} from '../lib/router';
 
 export default function SettingsPage() {
+  const {navigate}=useRouter();
   const { settings, updateSettings, exportBackup, importBackup, resetProgress } = useApp();
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const [message, setMessage] = useState<string | null>(null);
@@ -68,6 +71,7 @@ export default function SettingsPage() {
       {message && <div className="notice-box success">{message}</div>}
       {error && <div className="notice-box warning">{error}</div>}
 
+      {import.meta.env.VITE_V2_WELCOME==='true'&&<section className="card stack-sm"><h2 style={{margin:0,fontSize:'1.1rem'}}>Lens walkthrough</h2><p className="page-subtitle">Replay guidance, resume unfinished tips, or turn them off. Study progress is never affected.</p><div className="row-wrap"><button type="button" className="btn btn-primary btn-sm" onClick={()=>{requestGuide('enable');navigate('/dashboard')}}>Restart full tour</button><button type="button" className="btn btn-secondary btn-sm" onClick={()=>requestGuide('resume')}>Resume automatic guides</button><button type="button" className="btn btn-secondary btn-sm" onClick={()=>requestGuide('disable')}>Disable automatic guides</button></div></section>}
       {/* Cohort & Elective Stream */}
       <div className="card stack-md">
         <div>

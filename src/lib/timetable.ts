@@ -19,14 +19,14 @@ export interface ExamScheduleStatus {
 }
 
 const IST_TIMEZONE = 'Asia/Kolkata';
+// Intl formatter construction is expensive on low-end phones. Reuse instances across renders.
+const dateKeyFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:IST_TIMEZONE,year:'numeric',month:'2-digit',day:'2-digit'});
+const dateFormatter=new Intl.DateTimeFormat('en-IN',{timeZone:IST_TIMEZONE,weekday:'short',day:'numeric',month:'short',year:'numeric'});
+const timeFormatter=new Intl.DateTimeFormat('en-IN',{timeZone:IST_TIMEZONE,hour:'numeric',minute:'2-digit',hour12:true});
+const hourFormatter=new Intl.DateTimeFormat('en-GB',{timeZone:IST_TIMEZONE,hour:'2-digit',hour12:false});
 
 function istDateKey(date: Date): string {
-  const parts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: IST_TIMEZONE,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(date);
+  const parts = dateKeyFormatter.formatToParts(date);
   const y = parts.find((p) => p.type === 'year')?.value ?? '2026';
   const m = parts.find((p) => p.type === 'month')?.value ?? '12';
   const d = parts.find((p) => p.type === 'day')?.value ?? '14';
@@ -41,24 +41,12 @@ function daysBetweenKeys(fromKey: string, toKey: string): number {
 
 export function formatExamDateIst(iso: string): string {
   const d = new Date(iso);
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: IST_TIMEZONE,
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  }).format(d);
+  return dateFormatter.format(d);
 }
 
 export function formatExamTimeIst(iso: string): string {
   const d = new Date(iso);
-  return new Intl.DateTimeFormat('en-IN', {
-    timeZone: IST_TIMEZONE,
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  })
-    .format(d)
+  return timeFormatter.format(d)
     .toUpperCase();
 }
 
@@ -162,11 +150,7 @@ export function getNextPriorityExam(
 }
 
 export function getDynamicGreeting(now: Date = new Date()): string {
-  const hourStr = new Intl.DateTimeFormat('en-GB', {
-    timeZone: IST_TIMEZONE,
-    hour: '2-digit',
-    hour12: false,
-  }).format(now);
+  const hourStr = hourFormatter.format(now);
   const h = Number(hourStr);
   if (h < 12) return 'Good morning';
   if (h < 17) return 'Good afternoon';

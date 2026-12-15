@@ -29,6 +29,7 @@ export default function DashboardPage() {
     attempts,
     mistakes,
     flashcardProgress,
+    clutchPlans,
   } = useApp();
 
   const [showMobileExtras,setShowMobileExtras]=useState(false);
@@ -55,6 +56,7 @@ export default function DashboardPage() {
     );
   }, [nextPack, progress, attempts, mistakes, flashcardProgress]);
 
+  const latestSpace=clutchPlans.filter(p=>p.studySpace&&p.tasks.some(t=>!t.completed)).sort((a,b)=>(b.studySpace?.updatedAt??'').localeCompare(a.studySpace?.updatedAt??''))[0];
   const activeExamAttempt = attempts.find((a) => a.phase === 'in_progress');
   const unresolvedCount = mistakes.filter((m) => m.status !== 'mastered').length;
   const isStress = settings.mode === 'stress';
@@ -192,6 +194,7 @@ export default function DashboardPage() {
   return (
     <div className="stack-lg signature-desk">
       <LensWelcome/>
+      <section className="card card-tint-blue stack-sm" aria-label="My Study Spaces"><div className="row-between"><strong>My Study Spaces</strong><Link to="/study-spaces" className="btn btn-secondary btn-sm">View all</Link></div>{latestSpace?<><span>{latestSpace.studySpace?.name} · {latestSpace.tasks.filter(t=>t.completed).length}/{latestSpace.tasks.length} steps done</span><Link to={'/study-spaces?id='+encodeURIComponent(latestSpace.id)} className="btn btn-primary">Continue studying</Link></>:<><p className="page-subtitle" style={{margin:0}}>Create a plan with Lens and continue whenever you're ready.</p><Link to="/study-spaces" className="btn btn-secondary btn-sm">Open study spaces</Link></>}</section>
       <Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>RM December 2026 · Exam review</strong><p className="page-subtitle" style={{margin:0}}>Compare model answers and estimate marks after the exam.</p></div><Icon name="arrow-right" size={20}/></Link>
       {/* Signature study desk */}
       <div className="signature-hero">

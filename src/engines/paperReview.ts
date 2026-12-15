@@ -10,12 +10,15 @@ export function selectedQuestion(group:ReviewGroup,state:ReviewState){return gro
 export function pointAward(q:ReviewQuestion,p:ReviewPoint,state:ReviewState){const n=state.awards[q.id+':'+p.id];return Number.isFinite(n)?Math.max(0,Math.min(p.marks,n!)):0;}
 export function questionAward(q:ReviewQuestion,state:ReviewState){return Math.min(q.marks,q.points.reduce((sum,p)=>sum+pointAward(q,p,state),0));}
 export function reviewScore(paper:ReviewPaper,state:ReviewState){return Math.min(paper.maxMarks,paper.groups.reduce((sum,g)=>{const q=selectedQuestion(g,state);return sum+(q?questionAward(q,state):0);},0));}
-export function validateReviewPaper(p:ReviewPaper){
+export function validateReviewPaper(value:unknown):value is ReviewPaper{
+ if(!value||typeof value!=='object')return false;
+ const p=value as ReviewPaper;
+ if(typeof p.id!=='string'||typeof p.subjectId!=='string'||typeof p.title!=='string'||typeof p.examDate!=='string'||typeof p.releaseAt!=='string'||!Array.isArray(p.groups))return false;
  const ids=new Set<string>(),groups=new Set<string>();
  if(!p.groups.length||!Number.isFinite(Date.parse(p.releaseAt))||!Number.isFinite(p.maxMarks)||p.maxMarks<=0)return false;
  let total=0;
- for(const g of p.groups){if(groups.has(g.id)||!g.options.length||g.options.length>2)return false;groups.add(g.id);const marks=g.options[0]!.marks;total+=marks;
- for(const q of g.options){if(ids.has(q.id)||q.marks!==marks||!q.question.trim()||!q.answer.trim()||!Number.isFinite(q.marks)||q.marks<=0)return false;ids.add(q.id);const points=new Set<string>();let sum=0;for(const pt of q.points){if(points.has(pt.id)||!pt.text.trim()||!Number.isFinite(pt.marks)||pt.marks<=0)return false;points.add(pt.id);sum+=pt.marks;}if(Math.abs(sum-q.marks)>1e-8)return false;}}
+ for(const g of p.groups){if(!g||typeof g.id!=='string'||!['A','B','C'].includes(g.part)||groups.has(g.id)||!Array.isArray(g.options)||!g.options.length||g.options.length>2||!g.options[0])return false;groups.add(g.id);const marks=g.options[0]!.marks;total+=marks;
+ for(const q of g.options){if(!q||typeof q.id!=='string'||typeof q.label!=='string'||typeof q.question!=='string'||typeof q.answer!=='string'||!Array.isArray(q.points)||ids.has(q.id)||q.marks!==marks||!q.question.trim()||!q.answer.trim()||!Number.isFinite(q.marks)||q.marks<=0)return false;ids.add(q.id);const points=new Set<string>();let sum=0;for(const pt of q.points){if(!pt||typeof pt.id!=='string'||typeof pt.text!=='string'||points.has(pt.id)||!pt.text.trim()||!Number.isFinite(pt.marks)||pt.marks<=0)return false;points.add(pt.id);sum+=pt.marks;}if(Math.abs(sum-q.marks)>1e-8)return false;}}
  return total===p.maxMarks;
 }
 export function readReviewState(raw:string|null):ReviewState{try{const data=JSON.parse(raw??'null');if(!data||typeof data!=='object')return EMPTY_REVIEW;return {choices:Object.fromEntries(Object.entries(data.choices??{}).filter(([,v])=>typeof v==='string')),awards:Object.fromEntries(Object.entries(data.awards??{}).filter(([,v])=>typeof v==='number'&&Number.isFinite(v)))} as ReviewState;}catch{return EMPTY_REVIEW;}}

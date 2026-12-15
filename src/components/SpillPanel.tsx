@@ -408,31 +408,33 @@ export default function SpillPanel({
             <button type="button" className={`tab-btn${tab === 'study'?' active':''}`} onClick={()=>setTab('study')}>Ask Lens</button>
             <button
               type="button"
-              className={`tab-btn${tab === 'compose' ? ' active' : ''}`}
+              className={`tab-btn${tab !== 'study' ? ' active' : ''}`}
               onClick={() => setTab('compose')}
             >
               Send feedback
             </button>
+          </div>
+          {tab!=='study'&&<div className="row-wrap" aria-label="Feedback tools" style={{paddingBottom:10}}>
             <button
               type="button"
-              className={`tab-btn${tab === 'status' ? ' active' : ''}`}
+              className={`btn btn-sm ${tab === 'status' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setTab('status')}
             >
               Drafts & Status{queuedDrafts.length > 0 ? ` (${queuedDrafts.length})` : ''}
             </button>
             <button
               type="button"
-              className={`tab-btn${tab === 'changelog' ? ' active' : ''}`}
+              className={`btn btn-sm ${tab === 'changelog' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setTab('changelog')}
             >
               You spilled. We built.
             </button>
-          </div>
+          </div>}
         </div>
 
         {/* Body */}
         <div className="spill-body">
-          <div hidden={tab!=='study'} className="lens-dock-study stack-md"><div className="lens-dock-intro"><LensCharacter size={142}/><div><span className="signature-eyebrow">SPYLL. / LENS</span><h3>Empty your brain. Find your focus.</h3><p>Ask your syllabus or spill your own notes. I’ll find the relevant material without inventing facts.</p></div></div><AskWorkspace compact quickAssistant initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/><LensNotes/><details className="card card-compact"><summary>Request missing course material</summary><TopicRequest key={autoContext.subjectId??'all'} compact subjectId={autoContext.subjectId} moduleNumber={autoContext.moduleNumber}/></details></div>
+          <div hidden={tab!=='study'} className="lens-dock-study stack-md"><div className="lens-dock-intro"><LensCharacter size={142}/><div><span className="signature-eyebrow">SPYLL. / LENS</span><h3>Empty your brain. Find your focus.</h3><p>Ask your syllabus or spill your own notes. I’ll find the relevant material without inventing facts.</p></div></div><AskWorkspace compact quickAssistant visible={visible&&tab==='study'} initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/><LensNotes/><details className="card card-compact"><summary>Request missing course material</summary><TopicRequest key={autoContext.subjectId??'all'} compact subjectId={autoContext.subjectId} moduleNumber={autoContext.moduleNumber}/></details></div>
           {tab === 'compose' && (
             <>
               {deliveredRecord ? (

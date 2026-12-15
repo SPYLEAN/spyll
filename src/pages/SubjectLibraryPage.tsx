@@ -8,20 +8,24 @@ import { Link } from '../lib/router';
 import { computeExamStatus, filterSubjectsByStream } from '../lib/timetable';
 import { Icon } from '../components/Icon';
 import { StreamSelector } from '../components/StreamSelector';
+import {publishedCatalogue} from '../lib/publishedCatalogue';
+import './education-ux.css';
 
 export default function SubjectLibraryPage() {
   const { manifest, settings, activePacks, downloads, downloadSubject, isOnline } = useApp();
   const [showArchive, setShowArchive] = useState(false);
+  const [search,setSearch]=useState('');
+  const [allStreams,setAllStreams]=useState(false);
 
-  const subjects = manifest?.subjects ?? [];
-  const visibleSubjects = filterSubjectsByStream(subjects, settings.electiveChoice);
+  const subjects = manifest?.subjects ?? publishedCatalogue.subjects;
+  const visibleSubjects = (allStreams?subjects:filterSubjectsByStream(subjects, settings.electiveChoice)).filter(s=>[s.name,s.code,s.shortCode].join(' ').toLowerCase().includes(search.trim().toLowerCase())).slice().sort((a,b)=>Number(computeExamStatus(a.examStartIso,a.examEndIso).status==='completed')-Number(computeExamStatus(b.examStartIso,b.examEndIso).status==='completed')||a.examStartIso.localeCompare(b.examStartIso));
   const completedArchive = manifest?.completedArchive ?? [];
 
   return (
-    <div className="stack-lg">
+    <div className="stack-lg education-library">
       <div className="page-header">
         <div>
-          <h1 className="page-title">Subject Library</h1>
+          <h1 className="page-title">Choose a subject</h1>
           <p className="page-subtitle">
             JAIN University · B.Tech CSE / CSETWO · Semester V · December 2026 Regular Examinations
           </p>
@@ -32,17 +36,17 @@ export default function SubjectLibraryPage() {
         </Link>
       </div>
 
-      <div className="card card-compact row-between">
-        <div>
-          <div style={{ fontWeight: 700, fontSize: '0.94rem' }}>Your Elective Stream</div>
-          <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>
-            Choose your Dec 18 elective so only your relevant timetable appears as active priority.
-          </div>
-        </div>
-        <StreamSelector />
-      </div>
+      <section className="card card-compact stack-sm">
+        <label className="label" htmlFor="subject-search">Find your subject</label>
+        <input id="subject-search" type="search" className="input" placeholder="Search by subject name or code" value={search} onChange={e=>setSearch(e.target.value)}/>
+        <details className="education-disclosure"><summary>Elective &amp; subject options{allStreams?' · All streams':''}</summary>
+          <div className="stack-sm"><p className="page-subtitle">Choose your elective for relevant exam priorities.</p><StreamSelector/><label className="row"><input type="checkbox" checked={allStreams} onChange={e=>setAllStreams(e.target.checked)}/> Show all elective streams</label></div>
+        </details>
+      </section>
+      <p className="page-subtitle" role="status">{visibleSubjects.length} subjects available{search.trim()?' matching your search':''}.</p>
+      {!visibleSubjects.length&&<div className="card stack-sm"><strong>No subjects found</strong><button className="btn btn-secondary" type="button" onClick={()=>{setSearch('');setAllStreams(true)}}>Show all subjects</button></div>}
 
-      <div className="grid-2">
+      <div className="education-module-list">
         {visibleSubjects.map((s) => {
           const st = computeExamStatus(s.examStartIso, s.examEndIso);
           const installed = activePacks[s.id];
@@ -57,7 +61,7 @@ export default function SubjectLibraryPage() {
               : 'card-tint-blue';
 
           return (
-            <div key={s.id} className={`card ${tint} stack-md`}>
+            <div key={s.id} className={`card ${tint} stack-md education-module-card`}>
               <div className="row-between">
                 <div className="row-wrap" style={{ gap: 6 }}>
                   <span className="badge badge-cobalt">{s.code}</span>
@@ -99,9 +103,7 @@ export default function SubjectLibraryPage() {
                     <span>Open Subject</span>
                     <Icon name="arrow-right" size={15} />
                   </Link>
-                  <Link to={`/subject/${s.id}/exam/new`} className="btn btn-secondary btn-sm">
-                    Mock Exam
-                  </Link>
+
                 </div>
                 {installed ? (
                   <span className="badge badge-mint">
@@ -118,6 +120,7 @@ export default function SubjectLibraryPage() {
                   </button>
                 )}
               </div>
+              <details className="education-disclosure"><summary>More subject tools</summary><div className="education-secondary"><Link to={`/mocks?subject=${s.id}`} className="btn btn-secondary btn-sm">Mock papers</Link><Link to={`/subject/${s.id}/exam/new`} className="btn btn-secondary btn-sm">Create mock exam</Link><Link to={`/headers?subject=${s.id}`} className="btn btn-secondary btn-sm">Headers Only</Link></div></details>
             </div>
           );
         })}
