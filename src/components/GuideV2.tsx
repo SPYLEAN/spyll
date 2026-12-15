@@ -1,7 +1,7 @@
 import {useEffect,useLayoutEffect,useMemo,useRef,useState,type CSSProperties} from 'react';
 import {useApp} from '../context/AppContext';
 import {useRouter} from '../lib/router';
-import {guideFor,readGuideMemory,writeGuideMemory,TOUR_EVENT,type GuideMemory} from '../engines/guideV2';
+import {guideFor,readGuideMemory,writeGuideMemory,TOUR_EVENT,takeGuideRequest,type GuideMemory} from '../engines/guideV2';
 import {LensCharacter} from './LensCompanion';
 import './guide-v2.css';
 
@@ -23,22 +23,35 @@ export default function GuideV2(){
  const active=Boolean(allowed&&page&&step&&(manual===page.id||(memory.enabled&&!memory.seen.includes(page.id))));
  const reduced=settings.reducedMotion||settings.mode==='reading'||settings.mode==='stress'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const commit=(fn:(m:GuideMemory)=>GuideMemory)=>setMemory(m=>{const next=fn(m);writeGuideMemory(next);return next});
- useEffect(()=>{const request=(e:Event)=>{const mode=(e as CustomEvent).detail;if(mode==='disable'){setManual('');commit(m=>({...m,enabled:false}));return;}if(mode==='resume'){setManual('');commit(m=>({...m,enabled:true}));return;}if(mode==='enable'){setManual('');commit(m=>({...m,enabled:true,seen:[],positions:{}}));return;}if(page){setManual(page.id);commit(m=>({...m,positions:{...m.positions,[page.id]:0}}));}};
-  window.addEventListener(TOUR_EVENT,request);return()=>window.removeEventListener(TOUR_EVENT,request)
- },[page]);
- useEffect(()=>{setManual('')},[page?.id]);
+ useEffect(()=>{
+  // Retain a replay only on the page where the user explicitly requested it.
+  setManual(previous=>previous===page?.id?previous:'');
+  const request=()=>{
+   const pending=takeGuideRequest();
+   if(!pending)return;
+   if(pending.mode!=='replay'){setManual('');setMemory(readGuideMemory());return;}
+   if(page&&pending.pathname===pathname){
+    setManual(page.id);
+    commit(m=>({...m,positions:{...m.positions,[page.id]:0}}));
+   }
+  };
+  window.addEventListener(TOUR_EVENT,request);
+  request();
+  return()=>window.removeEventListener(TOUR_EVENT,request);
+ },[page,pathname]);
  function finish(next=false){if(!page)return;commit(m=>({...m,seen:[...new Set([...m.seen,page.id])],positions:{...m.positions,[page.id]:0}}));setManual('');if(next&&page.next)navigate(page.next);}
  function move(delta:number){if(!page)return;commit(m=>({...m,positions:{...m.positions,[page.id]:Math.min(page.steps.length-1,Math.max(0,index+delta))}}));}
  const actionRef=useRef(()=>{});actionRef.current=()=>{if(!page)return;if(index<page.steps.length-1)move(1);else finish();};
  useEffect(()=>{
   if(!active||!step)return;
   let frame=0,found=false,previous:HTMLElement|undefined,openedAt=Date.now();
-  const interaction=()=>{if(step.advance)window.setTimeout(()=>actionRef.current(),0)};
+  let interactionTimer:number|undefined;
+  const interaction=()=>{if(step.advance){clearTimeout(interactionTimer);interactionTimer=window.setTimeout(()=>actionRef.current(),0)}};
   function measure(){
    frame=0;
    const vv=window.visualViewport,w=vv?.width??innerWidth,h=vv?.height??innerHeight,top=vv?.offsetTop??0,left=vv?.offsetLeft??0;
    setViewport(v=>v.w===w&&v.h===h&&v.top===top&&v.left===left?v:{w,h,top,left});
-   const modal=Array.from(document.querySelectorAll<HTMLElement>('dialog[open],[aria-modal="true"]:not([hidden])')).some(el=>el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
+   const modal=Array.from(document.querySelectorAll<HTMLElement>('dialog[open],[aria-modal="true"]:not([hidden])')).some(el=>!el.closest('[hidden],[aria-hidden="true"],[inert]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
    setBlocked(modal);if(modal){setRect(null);return;}
    const el=visibleTarget(step!.target);
    if(el!==previous){previous?.removeEventListener(step!.advance??'click',interaction);previous=el;targetRef.current=el??null;if(el&&step!.advance)el.addEventListener(step!.advance,interaction,{once:true});}
@@ -54,7 +67,7 @@ export default function GuideV2(){
   const observer=new MutationObserver(schedule);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','hidden','aria-hidden','class']});
   window.addEventListener('scroll',schedule,true);window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);
   const retry=window.setTimeout(schedule,1900);schedule();
-  return()=>{observer.disconnect();cancelAnimationFrame(frame);clearTimeout(retry);previous?.removeEventListener(step.advance??'click',interaction);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('scroll',schedule);targetRef.current=null;};
+  return()=>{observer.disconnect();cancelAnimationFrame(frame);clearTimeout(retry);clearTimeout(interactionTimer);previous?.removeEventListener(step.advance??'click',interaction);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('scroll',schedule);targetRef.current=null;};
  },[active,step,reduced]);
  useLayoutEffect(()=>{const node=panel.current;if(!node||!active||blocked)return;const resize=()=>setPanelH(node.getBoundingClientRect().height);resize();const ob=new ResizeObserver(resize);ob.observe(node);return()=>ob.disconnect()},[active,blocked,step]);
  useEffect(()=>{if(!active||blocked)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){setManual('');commit(m=>({...m,enabled:false}));}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[active,blocked]);
