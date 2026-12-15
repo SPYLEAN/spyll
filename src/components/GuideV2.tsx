@@ -59,11 +59,18 @@ export default function GuideV2(){
  useLayoutEffect(()=>{const node=panel.current;if(!node||!active||blocked)return;const resize=()=>setPanelH(node.getBoundingClientRect().height);resize();const ob=new ResizeObserver(resize);ob.observe(node);return()=>ob.disconnect()},[active,blocked,step]);
  useEffect(()=>{if(!active||blocked)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){setManual('');commit(m=>({...m,enabled:false}));}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[active,blocked]);
  if(!active||!page||!step||blocked)return null;
- const pad=12,width=Math.min(360,viewport.w-2*pad),safeBottom=viewport.top+viewport.h-(viewport.w<768?78:16);
- const left=Math.max(viewport.left+pad,Math.min(viewport.left+viewport.w-width-pad,rect?rect.left+rect.width/2-width/2:viewport.left+viewport.w-width-pad));
- const below=rect?rect.top+rect.height+12:viewport.top+pad,above=rect?rect.top-panelH-12:viewport.top+pad;
- const top=Math.max(viewport.top+pad,Math.min(safeBottom-panelH,below+panelH<=safeBottom?below:above>=viewport.top+pad?above:safeBottom-panelH));
- const panelStyle:CSSProperties={left,top,width,maxHeight:Math.max(100,safeBottom-viewport.top-16)};
+ const pad=12,width=Math.max(100,Math.min(360,viewport.w-2*pad)),safeTop=viewport.top+pad,safeBottom=viewport.top+viewport.h-(viewport.w<768?78:16);
+ const fullHeight=Math.max(80,safeBottom-safeTop),below=rect?Math.max(0,safeBottom-rect.top-rect.height-pad):fullHeight,above=rect?Math.max(0,rect.top-pad-safeTop):0;
+ const roomRight=rect?viewport.left+viewport.w-pad-rect.left-rect.width-pad:0,roomLeft=rect?rect.left-viewport.left-2*pad:0;
+ const side=viewport.w>=768&&rect&&(roomRight>=width||roomLeft>=width);
+ const useBelow=below>=panelH||below>=above;
+ const available=side?fullHeight:Math.max(below,above);
+ const maxHeight=available>=140?Math.min(fullHeight,available):Math.min(fullHeight,Math.max(100,viewport.h*.42));
+ const actualHeight=Math.min(panelH,maxHeight);
+ const left=side&&rect?(roomRight>=width?rect.left+rect.width+pad:rect.left-width-pad):Math.max(viewport.left+pad,Math.min(viewport.left+viewport.w-width-pad,rect?rect.left+rect.width/2-width/2:viewport.left+viewport.w-width-pad));
+ const desiredTop=side&&rect?rect.top:!rect?safeTop:useBelow?rect.top+rect.height+pad:rect.top-actualHeight-pad;
+ const top=Math.max(safeTop,Math.min(safeBottom-actualHeight,desiredTop));
+ const panelStyle:CSSProperties={left,top,width,maxHeight};
  return <div className="v2-guide-layer" data-reduced={reduced}>
  {rect&&<div className="v2-guide-spot" style={rect} aria-hidden="true"/>}
  <section ref={panel} className="v2-guide-panel" style={panelStyle} role="region" aria-label="Lens interactive guide">
