@@ -46,6 +46,7 @@ export default function SettingsPage() {
     setError(null);
     setMessage(null);
     try {
+      if(file.size>32*1024*1024)throw Error('Backup exceeds the 32 MB import limit. Existing progress was not changed.');
       const text = await file.text();
       const parsed: unknown = JSON.parse(text);
       await importBackup(parsed, importMode);
@@ -68,8 +69,8 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {message && <div className="notice-box success">{message}</div>}
-      {error && <div className="notice-box warning">{error}</div>}
+      {message && <div className="notice-box success" role="status">{message}</div>}
+      {error && <div className="notice-box warning" role="alert">{error}</div>}
 
       {import.meta.env.VITE_V2_WELCOME==='true'&&<section className="card stack-sm"><h2 style={{margin:0,fontSize:'1.1rem'}}>Lens walkthrough</h2><p className="page-subtitle">Replay guidance, resume unfinished tips, or turn them off. Study progress is never affected.</p><div className="row-wrap"><button type="button" className="btn btn-primary btn-sm" onClick={()=>{requestGuide('enable');navigate('/dashboard')}}>Restart full tour</button><button type="button" className="btn btn-secondary btn-sm" onClick={()=>requestGuide('resume')}>Resume automatic guides</button><button type="button" className="btn btn-secondary btn-sm" onClick={()=>requestGuide('disable')}>Disable automatic guides</button></div></section>}
       {/* Cohort & Elective Stream */}
