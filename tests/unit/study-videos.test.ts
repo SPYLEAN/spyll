@@ -20,5 +20,5 @@ it('covers every published syllabus topic with exactly one selected resource',()
  expect(all.size).toBe(166);
  expect(youtube.length+external.length).toBe(all.size);
  expect(new Set([...youtube,...external])).toEqual(all);
- for(const v of Object.values(STUDY_EXTERNAL_VIDEOS)){const u=new URL(v.url);expect(u.protocol).toBe('https:');expect(['nptel.ac.in','www.nptel.ac.in','ebooks.inflibnet.ac.in','www.ateal.ca','neo4j.com']).toContain(u.hostname);expect(v.focus.trim()).not.toBe('');}
+ for(const v of Object.values(STUDY_EXTERNAL_VIDEOS)){const u=new URL(v.url);expect(u.protocol).toBe('https:');expect(['nptel.ac.in','www.nptel.ac.in','ebooks.inflibnet.ac.in','www.ateal.ca','neo4j.com','ed.ted.com','www.mindtools.com']).toContain(u.hostname);expect(v.focus.trim()).not.toBe('');}
 });
