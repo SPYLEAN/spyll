@@ -18,6 +18,7 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
    await guide.getByRole('button',{name:'Next',exact:true}).click();
    await expect(guide.getByRole('heading',{name:'Pick up where you stopped'})).toBeVisible();
+   await expect(guide.locator('.v2-guide-eyebrow')).toContainText('2/3');
    await guide.getByRole('button',{name:'Pause guide'}).click();await expect(guide).toHaveCount(0);
    await page.reload();await expect(guide).toHaveCount(0);
    await page.getByRole('button',{name:'Show me how',exact:true}).click();
@@ -61,6 +62,8 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    for(const name of ['Pause guide','Focus control','Next','Skip this guide','Turn off guides']){
     await expect(guide.getByRole('button',{name,exact:true})).toBeInViewport({ratio:1});
    }
+   const connector=page.locator('.v2-guide-connector');
+   if(await connector.count()){await expect(connector).toHaveAttribute('aria-hidden','true');expect(await connector.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');}
    await testInfo.attach('guide-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('guide.png')}),contentType:'image/png'});
   });
  }
@@ -69,6 +72,10 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
   const dialog=page.getByRole('dialog',{name:/Welcome to.*spyll.*V2/});
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
-  await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
+  await dialog.getByRole('button',{name:'Show me around'}).click();await expect(dialog).toHaveCount(0);
+  const guide=page.getByRole('region',{name:'Lens interactive guide'});await expect(guide).toBeVisible();
+  expect(await guide.evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  expect(await page.locator('.v2-guide-spot').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+  await page.keyboard.press('Escape');await expect(guide).toHaveCount(0);
  });
 });
