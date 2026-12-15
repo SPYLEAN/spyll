@@ -109,6 +109,7 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
               </div>
             </div>
 
+            {pack.subject.id==='rm-22hss203'&&<Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>December 2026 exam review</strong><p className="page-subtitle" style={{margin:0}}>Post-exam model answers and self-marking.</p></div><Icon name="arrow-right" size={20}/></Link>}
             <TopicRequest key={pack.subject.id} subjectId={pack.subject.id}/>
             {/* Content Provenance & Source Errata Warnings */}
             <div className="notice-box info">
