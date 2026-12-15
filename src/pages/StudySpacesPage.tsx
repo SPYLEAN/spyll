@@ -6,7 +6,7 @@ import {formatReadableAnswerText} from '../lib/formatAnswer';
 import './study-spaces.css';
 export default function StudySpacesPage(){
  const {clutchPlans,ready,attempts,removeClutchPlan,upsertClutchPlan,manifest}=useApp();
- const {params,navigate}=useRouter();
+ const {params}=useRouter();
  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
  const spaces=clutchPlans.filter(p=>p.studySpace).sort((a,b)=>(b.studySpace?.updatedAt??'').localeCompare(a.studySpace?.updatedAt??''));
  const active=spaces.find(p=>p.id===params.get('id'));
