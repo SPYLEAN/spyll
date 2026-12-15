@@ -135,3 +135,5 @@
 }
 
 .swm-sound-options{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:10px;min-width:0}.swm-sound-options summary{font-weight:800;cursor:pointer;min-height:44px;display:list-item;padding:10px 2px}.swm-sound-options[open]{display:grid;gap:10px}.swm-sound-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.swm-sound-channel{grid-template-columns:minmax(0,1fr) auto auto}.swm-sound-channel .swm-button{min-width:54px}.swm-sound-channel input{grid-column:1/-1}.swm-sound-options select{width:100%}
+
+.swm-guide-inline{border:1px solid var(--border);border-radius:12px;padding:10px 12px;color:var(--text);font-size:.85rem;background:var(--surface)}.swm-guide-inline summary{cursor:pointer;min-height:36px;font-weight:700}.swm-guide-inline p{margin:5px 0;line-height:1.45}
