@@ -27,6 +27,31 @@ jobs:
       - name: Audit all dependencies (high and critical)
         if: always()
         run: npm audit --audit-level=high
+  dependency-upgrade-candidate:
+    if: github.head_ref == 'feature/v2-integration-dec15'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Resolve proposed patched test tooling in isolated runner
+        run: npm install --save-dev --save-exact vitest@5.1.2 --ignore-scripts
+      - name: Verify candidate audit and compatibility
+        run: npm audit --audit-level=high && npm audit --omit=dev --audit-level=moderate && npm run validate:packs && npm test && npm run build
+      - name: Retain candidate package and lockfile for review
+        if: success()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: patched-dependency-candidate
+          path: |
+            package.json
+            package-lock.json
+          retention-days: 7
   browser:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -65,6 +90,12 @@ jobs:
   lighthouse:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        welcome: ['false','true']
+    env:
+      VITE_V2_WELCOME: ${{ matrix.welcome }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -90,7 +121,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: lighthouse-quality-reports
+          name: lighthouse-quality-reports-${{ matrix.welcome }}
           path: quality-reports/*.json
           if-no-files-found: ignore
           retention-days: 7
