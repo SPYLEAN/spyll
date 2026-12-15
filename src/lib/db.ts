@@ -4,6 +4,7 @@
  * mistake vault, SM-2 flashcard states, personal notes, Clutch schedules, and Studio drafts.
  * Includes full JSON Backup Export & Validated Import + safe storage error reporting.
  */
+import {validStudySpace} from '../engines/studySpaces';
 import type { ContentManifest, ElectiveChoice, FlashcardItem, SubjectPack } from '../schema/contentPack';
 
 export type ProductMode = 'light' | 'dark' | 'reading' | 'stress';
@@ -458,6 +459,12 @@ export async function saveClutchPlan(plan: ClutchPlan): Promise<void> {
   await txPut(STORES.clutchPlans, plan);
 }
 
+export async function saveStudySpacesAtomically(plans:ClutchPlan[]):Promise<void>{
+ if(!plans.length||!plans.every(validStudySpace))throw Error('Invalid study space backup');
+ const db=await openSpyllDb();
+ await new Promise<void>((resolve,reject)=>{const tx=db.transaction(STORES.clutchPlans,'readwrite');tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error??Error('Study space import failed'));tx.onabort=()=>reject(tx.error??Error('Study space import aborted'));for(const plan of plans)tx.objectStore(STORES.clutchPlans).add(plan);});
+}
+
 export async function getAllClutchPlans(): Promise<ClutchPlan[]> {
   const all = await txGetAll<ClutchPlan>(STORES.clutchPlans);
   return all.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
@@ -510,6 +517,7 @@ export function validateBackupPayload(raw: unknown): { valid: boolean; error?: s
   if (!obj.settings || !obj.progress || !Array.isArray(obj.attempts) || !Array.isArray(obj.mistakes)) {
     return { valid: false, error: 'Backup payload is missing required sections (settings, progress, attempts, mistakes).' };
   }
+  if(obj.clutchPlans!==undefined&&(!Array.isArray(obj.clutchPlans)||obj.clutchPlans.some(p=>p?.studySpace&&!validStudySpace(p))))return {valid:false,error:'Backup contains an invalid study space.'};
   return { valid: true, data: obj as SpyllBackupPayload };
 }
 
