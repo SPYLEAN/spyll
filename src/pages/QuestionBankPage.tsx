@@ -11,6 +11,7 @@ import { makeMistakeId } from '../engines/loopEngine';
 import type { QuestionOrigin } from '../schema/contentPack';
 import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
+import './education-ux.css';
 
 const ORIGIN_LABELS: Record<QuestionOrigin, string> = {
   past_paper: 'Past End-Sem',
@@ -89,7 +90,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                 </div>
                 <h1 className="page-title">{pack.subject.name} — Question Bank</h1>
                 <p className="page-subtitle">
-                  Deduplicated bank with transparent provenance badges and structured rubrics.
+                  Find questions by module or marks. Open a model answer to compare your work.
                 </p>
               </div>
               <div className="row-wrap">
@@ -99,7 +100,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                 </Link>
                 <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-primary btn-sm">
                   <Icon name="graduation" size={16} />
-                  <span>Generate Mock Paper</span>
+                  <span>Create mock exam</span>
                 </Link>
               </div>
             </div>
@@ -146,8 +147,8 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
 
               </div>
 
-              <button type="button" className="btn btn-sm btn-secondary mobile-filter-toggle" aria-expanded={advancedFilters} aria-controls="question-extra-filters" onClick={()=>setAdvancedFilters(v=>!v)}>{advancedFilters?'Fewer filters':'More filters'}{(originFilter!=='all'||typeFilter!=='all'||numericOnly||bookmarkedOnly)?' · active':''}</button>
-              <div id="question-extra-filters" className={`stack-sm question-extra-filters${advancedFilters?' filters-open':''}`}>
+              <button type="button" className="btn btn-sm btn-secondary education-filter-toggle" aria-expanded={advancedFilters} aria-controls="question-extra-filters" onClick={()=>setAdvancedFilters(v=>!v)}>{advancedFilters?'Fewer filters':'More filters'}{(originFilter!=='all'||typeFilter!=='all'||numericOnly||bookmarkedOnly)?' · active':''}</button>
+              <div id="question-extra-filters" className={`stack-sm question-extra-filters education-filter-panel${advancedFilters?' filters-open':''}`}>
               <div className="row-wrap">
                 <select
                   className="select"
@@ -188,7 +189,7 @@ export default function QuestionBankPage({ subjectId }: { subjectId: string }) {
                 </div>
               </div>
               </div>
-              <div className="row-between question-filter-status"><span role="status">Showing {visible.length} of {filtered.length} matching questions</span><button type="button" className="btn btn-sm btn-secondary mobile-clear-filters" onClick={()=>{setModFilter('all');setMarksFilter('all');setTypeFilter('all');setOriginFilter('all');setSearch('');setNumericOnly(false);setBookmarkedOnly(false);setPageLimit(25)}}>Reset</button></div>
+              <div className="row-between question-filter-status"><span role="status">Showing {visible.length} of {filtered.length} matching questions</span><button type="button" className="btn btn-sm btn-secondary education-filter-toggle" onClick={()=>{setModFilter('all');setMarksFilter('all');setTypeFilter('all');setOriginFilter('all');setSearch('');setNumericOnly(false);setBookmarkedOnly(false);setPageLimit(25)}}>Reset</button></div>
             </div>
 
             {/* Question List */}
