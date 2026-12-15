@@ -23,6 +23,10 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await page.getByRole('button',{name:'Show me how',exact:true}).click();
    await expect(guide).toBeVisible();await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
    await guide.getByRole('button',{name:'Skip this guide'}).click();await expect(guide).toHaveCount(0);
+   // A dismissed guide is still explicitly replayable, without re-enabling automatic tips.
+   await page.getByRole('button',{name:'Show me how',exact:true}).click();
+   await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
+   await guide.getByRole('button',{name:'Pause guide'}).click();await expect(guide).toHaveCount(0);
   });
  }
  test('route-specific guide, modal safety and viewport positioning',async({page})=>{
