@@ -154,6 +154,7 @@ export interface ClutchTask {
 }
 
 export interface ClutchPlan {
+  studySpace?: { name:string; objective:string; packVersion:string; updatedAt:string; elapsedSeconds:number; activeTaskId?:string };
   id: string;
   subjectId: string;
   moduleNumber?: number;
