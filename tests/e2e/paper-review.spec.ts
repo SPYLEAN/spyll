@@ -47,3 +47,34 @@ for(const width of [320,390,1280]){
   await page.reload();await expect(score).toHaveText('2.5 / 100');
  });
 }
+
+for(const width of [320,390,1280]){
+ test('illustrated numerical answers and optional learning resources '+width,async({page},testInfo)=>{
+  await page.setViewportSize({width,height:844});
+  await page.clock.install({time:new Date('2026-12-15T12:01:00+05:30')});
+  await page.goto('/review/rm-dec-2026');
+  await expect(page.locator('.paper-review-score strong')).toHaveText('0 / 100');
+  const expected=[['1e','8'],['6a','47.14%'],['7a','1.80'],['7b','3.2 hours'],['13b','11.67 min'],['13a','3']] as const;
+  for(const [label,result] of expected){
+   const summary=page.locator('.paper-review summary').filter({hasText:new RegExp('^'+label+'\\.')});
+   await summary.click();
+   const solution=page.getByRole('region',{name:'Illustrated solution '+label,exact:true});
+   await expect(solution).toBeVisible();
+   await expect(solution.locator('.rm-result strong').filter({hasText:new RegExp('^'+result.replace('.','\\.')+'$')}).first()).toBeVisible();
+   await expect(solution.getByRole('link').first()).toHaveAttribute('href',/^https:\/\//);
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+   if(label==='7b'){
+    await expect(solution.getByRole('img',{name:/screen time and sleep scatterplot/i})).toBeVisible();
+    await expect(solution.getByRole('table')).toBeVisible();
+    await solution.getByRole('img').scrollIntoViewIfNeeded();
+    await page.screenshot({path:testInfo.outputPath('rm-regression.png'),animations:'disabled'});
+   }
+   if(label==='13b'){
+    await expect(solution.getByRole('img',{name:'Grouped test time frequency histogram'})).toBeVisible();
+    await expect(solution.getByRole('table')).toBeVisible();
+    await expect(solution.locator('.rm-result strong')).toHaveText(['27.8 min','28.57 min','31.25 min','11.67 min']);
+   }
+   await summary.click();
+  }
+ });
+}
