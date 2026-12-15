@@ -18,24 +18,27 @@ const highlights=[
 function seen(){try{return localStorage.getItem(V2_WELCOME_KEY)==='1'}catch{return false}}
 export default function V2ReleaseWelcome(){
  const {ready,attempts,settings}=useApp();
- const {pathname,navigate}=useRouter();
- const [requested,setRequested]=useState(()=>{try{return !seen()||sessionStorage.getItem('spyll.release.v2.replay')==='1'}catch{return !seen()}});
+ const {pathname,search,navigate}=useRouter();
+ const replayRequested=new URLSearchParams(search).get('welcome')==='replay';
+ const [requested,setRequested]=useState(()=>!seen());
+ const show=requested||replayRequested;
  const dialog=useRef<HTMLDialogElement>(null);
  const allowed=ready&&!pathname.startsWith('/exam/')&&!pathname.startsWith('/studio')&&!attempts.some(a=>a.timed&&a.phase==='in_progress');
  useEffect(()=>{const replay=()=>setRequested(true);window.addEventListener('spyll:v2-replay',replay);return()=>window.removeEventListener('spyll:v2-replay',replay)},[]);
  useEffect(()=>{
   const node=dialog.current;
-  if(!requested||!allowed||!node)return;
+  if(!show||!allowed||!node)return;
   let timer:number|undefined;
-  const present=()=>{if(document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')){timer=window.setTimeout(present,400);return;}try{node.showModal()}catch{setRequested(false)}};
+  const present=()=>{if(!node.isConnected||node.open)return;const blocker=Array.from(document.querySelectorAll<HTMLElement>('dialog[open],[aria-modal="true"]')).some(el=>el!==node&&!el.closest('[hidden],[aria-hidden="true"],[inert]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');if(blocker){timer=window.setTimeout(present,150);return;}try{node.showModal()}catch{timer=window.setTimeout(present,150)}};
   const frame=requestAnimationFrame(present);
   return()=>{cancelAnimationFrame(frame);if(timer!==undefined)clearTimeout(timer);if(node.open)node.close()};
- },[requested,allowed,pathname]);
- function finish(tour:boolean){try{sessionStorage.removeItem('spyll.release.v2.replay');localStorage.setItem(V2_WELCOME_KEY,'1');}catch{}
+ },[show,allowed,pathname]);
+ function finish(tour:boolean){try{localStorage.setItem(V2_WELCOME_KEY,'1');}catch{}
   dialog.current?.close();setRequested(false);
+  if(replayRequested&&!tour){const params=new URLSearchParams(search);params.delete('welcome');navigate(pathname+(params.size?'?'+params.toString():''),{replace:true})}
   if(tour){writeGuideMemory({...readGuideMemory(),enabled:true,seen:[],positions:{}});requestGuide('enable');navigate('/dashboard')}
  }
- if(!allowed||!requested)return null;
+ if(!allowed||!show)return null;
  return <dialog ref={dialog} className="v2-welcome" aria-labelledby="v2-welcome-title" data-reduced={settings.reducedMotion||settings.mode==='reading'||settings.mode==='stress'} onCancel={e=>{e.preventDefault();finish(false)}}>
   <div className="v2-welcome-inner">
    <header className="v2-welcome-top"><span className="signature-eyebrow">SPYLL. / RELEASE 02</span><button type="button" className="btn btn-secondary btn-sm v2-skip" onClick={()=>finish(false)}>Skip intro</button></header>
