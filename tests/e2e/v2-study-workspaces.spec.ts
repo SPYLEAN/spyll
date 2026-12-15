@@ -55,3 +55,39 @@ test('Lens dock opens the existing verified answer in a dedicated popup',async({
  await expect(popup.getByText('Source Reference & Verification')).toBeVisible();
  await popup.getByRole('button',{name:'Back to chat'}).click();await expect(popup).not.toBeVisible();
 });
+
+for(const width of [390,1280]){
+ test('edit a saved space and resume its reading position at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});await page.goto('/ask');
+  await page.getByRole('searchbox',{name:'Ask an academic question from your syllabus'}).fill('I have 30 minutes to revise Research Methodology Module 1');
+  await page.getByRole('search').getByRole('button',{name:'Ask',exact:true}).click();
+  await page.getByRole('dialog',{name:'Your study plan'}).getByRole('button',{name:'Save & start studying'}).click({timeout:30000});
+  await expect(page).toHaveURL(/\/study-spaces\?id=space-/);
+  await page.getByRole('checkbox').first().check();
+  await page.getByRole('button',{name:'Edit study space',exact:true}).click();
+  await page.getByLabel('Space name',{exact:true}).fill('RM focused revision');
+  await page.getByLabel('Study objective',{exact:true}).fill('Review definitions with examples');
+  await page.getByLabel('Focus duration (minutes)',{exact:true}).fill('15');
+  await page.getByRole('button',{name:'Save changes',exact:true}).click();
+  await expect(page.getByRole('heading',{name:'RM focused revision',exact:true})).toBeVisible();
+  await expect(page.getByRole('timer')).toHaveText('15:00 remaining');
+  await expect(page.getByText('Plan budget: 30 min · Focus duration: 15 min')).toBeVisible();
+  await expect(page.getByRole('checkbox').first()).toBeChecked();
+  await expect(page.getByText('Progress saved on this device',{exact:true})).toBeVisible();
+  const detail=page.locator('.space-material details[data-reading-key="explanation"]');
+  await detail.locator('summary').click();
+  await expect(detail).toHaveAttribute('open','');
+  await detail.evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  // Wait on actual persistence, not a fixed delay.
+  await expect.poll(async()=>await page.evaluate(async()=>{
+   const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('spyll-academic-os');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});
+   try{const rows=await new Promise<any[]>((resolve,reject)=>{const r=db.transaction('clutchPlans').objectStore('clutchPlans').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return rows.some(p=>Object.values(p.studySpace?.readingPositions??{}).some((v:any)=>v.openSections?.includes('explanation')))}finally{db.close()}
+  })).toBe(true);
+  await page.reload();
+  await expect(page.getByRole('heading',{name:'RM focused revision',exact:true})).toBeVisible();
+  await expect(detail).toHaveAttribute('open','');
+  await expect(page.getByRole('timer')).toHaveText('15:00 remaining');
+  await expect(page.getByRole('checkbox').first()).toBeChecked();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ });
+}
