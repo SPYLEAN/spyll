@@ -1,0 +1,20 @@
+import {test,expect} from '@playwright/test';
+const fixture={id:'rm-dec-2026',subjectId:'rm-22hss203',title:'Synthetic review fixture',examDate:'15 December 2026',releaseAt:'2026-12-15T12:00:00+05:30',maxMarks:100,groups:Array.from({length:10},(_,i)=>({id:'Fixture '+(i+1),part:'C',options:['a','b'].map(letter=>({id:'fixture-'+i+letter,label:'Fixture '+(i+1)+letter,question:'Synthetic question for UI testing only',marks:10,answer:'Synthetic model answer, not an exam question.',points:[{id:'p',text:'Synthetic marking point',marks:10}]}))}))};
+test('review remains closed before the scheduled examination ends',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-15T11:59:00+05:30')});
+ let requested=false;await page.route('**/content/reviews/rm-dec-2026.json',async route=>{requested=true;await route.fulfill({json:fixture})});
+ await page.goto('/review/rm-dec-2026');await expect(page.getByRole('heading',{name:'Review opens after the exam'})).toBeVisible();expect(requested).toBe(false);
+});
+test('post-exam review supports OR selection, partial marks and persistence',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-15T12:01:00+05:30')});
+ await page.route('**/content/reviews/rm-dec-2026.json',route=>route.fulfill({json:fixture}));
+ await page.goto('/review/rm-dec-2026');
+ const score=page.locator('.paper-review-score strong');await expect(score).toHaveText('0 / 100');
+ await page.getByRole('radio',{name:'Fixture 1a',exact:true}).check();
+ await page.getByText('Fixture 1a. Synthetic question for UI testing only',{exact:true}).click();
+ const a=page.getByRole('combobox',{name:'Fixture 1a Synthetic marking point awarded marks'});await a.selectOption('6.5');await expect(score).toHaveText('6.5 / 100');
+ await page.getByRole('radio',{name:'Fixture 1b',exact:true}).check();await expect(score).toHaveText('0 / 100');await expect(a).toBeDisabled();
+ await page.getByText('Fixture 1b. Synthetic question for UI testing only',{exact:true}).click();
+ await page.getByRole('combobox',{name:'Fixture 1b Synthetic marking point awarded marks'}).selectOption('4');await expect(score).toHaveText('4 / 100');
+ await page.reload();await expect(score).toHaveText('4 / 100');
+});
