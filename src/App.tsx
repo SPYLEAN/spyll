@@ -60,7 +60,7 @@ function WorkspaceTools(){
  const [visited,setVisited]=useState(workspace);
  const attempted=useRef(new Set<string>());
  useEffect(()=>{if(workspace)setVisited(true)},[workspace]);
- const targetId=ready&&manifest?(getNextPriorityExam(manifest.subjects,settings.electiveChoice)?.id??manifest.subjects[0]?.id):undefined;
+ const targetId=pathname==='/dashboard'&&isOnline&&ready&&manifest?(getNextPriorityExam(manifest.subjects,settings.electiveChoice)?.id??manifest.subjects[0]?.id):undefined;
  const shouldWarm=pathname==='/dashboard'&&isOnline&&Boolean(targetId&&!activePacks[targetId]&&!downloads[targetId]);
  useEffect(()=>{
    if(!shouldWarm||!targetId||attempted.current.has(targetId))return;
