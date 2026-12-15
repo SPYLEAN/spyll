@@ -2,3 +2,6 @@
 .v2-inline-guide{border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--surface);font-size:.85rem}.v2-inline-guide .row>div{min-width:0}.v2-inline-guide p{overflow-wrap:anywhere}.v2-inline-guide .btn{min-height:36px}
 
 .v2-guide-panel{scrollbar-gutter:stable;touch-action:pan-y}.v2-guide-panel .btn{white-space:normal;min-width:0}.v2-guide-head h2{overflow-wrap:anywhere}.v2-guide-spot{transition:none}.v2-inline-guide .btn{min-height:44px}@media(max-width:360px){.v2-guide-panel .btn{padding:7px 9px;font-size:.8rem}.v2-guide-head .btn{min-width:44px}.v2-guide-panel .row-wrap{flex-wrap:wrap}}
+
+/* Short viewports: keep guide actions visible without reducing touch targets. */
+@media(max-height:600px){.v2-guide-panel{gap:5px;padding:8px}.v2-guide-head{grid-template-columns:36px minmax(0,1fr) auto;gap:6px}.v2-guide-head svg{width:36px;height:36px}.v2-guide-head h2{margin:2px 0}.v2-guide-panel p{line-height:1.35}.v2-guide-panel .btn,.v2-guide-text{min-height:44px}.v2-guide-text{padding:4px 2px}}

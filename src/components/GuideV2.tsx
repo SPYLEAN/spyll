@@ -69,7 +69,7 @@ export default function GuideV2(){
   const retry=window.setTimeout(schedule,1900);schedule();
   return()=>{observer.disconnect();cancelAnimationFrame(frame);clearTimeout(retry);clearTimeout(interactionTimer);previous?.removeEventListener(step.advance??'click',interaction);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('resize',schedule);window.visualViewport?.removeEventListener('scroll',schedule);targetRef.current=null;};
  },[active,step,reduced]);
- useLayoutEffect(()=>{const node=panel.current;if(!node||!active||blocked)return;const resize=()=>setPanelH(node.getBoundingClientRect().height);resize();const ob=new ResizeObserver(resize);ob.observe(node);return()=>ob.disconnect()},[active,blocked,step]);
+ useLayoutEffect(()=>{const node=panel.current;if(!node||!active||blocked)return;const resize=()=>setPanelH(Math.max(node.getBoundingClientRect().height,node.scrollHeight+node.offsetHeight-node.clientHeight));resize();const ob=new ResizeObserver(resize);ob.observe(node);return()=>ob.disconnect()},[active,blocked,step]);
  useEffect(()=>{if(!active||blocked)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!e.defaultPrevented){setManual('');commit(m=>({...m,enabled:false}));}};window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[active,blocked]);
  if(!active||!page||!step||blocked)return null;
  const pad=12,width=Math.max(100,Math.min(360,viewport.w-2*pad)),safeTop=viewport.top+pad,safeBottom=viewport.top+viewport.h-(viewport.w<768?78:16);
@@ -78,7 +78,8 @@ export default function GuideV2(){
  const side=viewport.w>=768&&rect&&(roomRight>=width||roomLeft>=width);
  const useBelow=below>=panelH||below>=above;
  const available=side?fullHeight:Math.max(below,above);
- const maxHeight=available>=140?Math.min(fullHeight,available):Math.min(fullHeight,Math.max(100,viewport.h*.42));
+ // Prefer the full set of guide controls over a non-overlapping but clipped panel.
+ const maxHeight=Math.min(fullHeight,Math.max(available,panelH));
  const actualHeight=Math.min(panelH,maxHeight);
  const left=side&&rect?(roomRight>=width?rect.left+rect.width+pad:rect.left-width-pad):Math.max(viewport.left+pad,Math.min(viewport.left+viewport.w-width-pad,rect?rect.left+rect.width/2-width/2:viewport.left+viewport.w-width-pad));
  const desiredTop=side&&rect?rect.top:!rect?safeTop:useBelow?rect.top+rect.height+pad:rect.top-actualHeight-pad;

@@ -57,6 +57,10 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    const guide=page.getByRole('region',{name:'Lens interactive guide'});await expect(guide).toBeVisible();
    await expect(page.locator('.v2-guide-spot')).toBeVisible();
    const panel=await guide.boundingBox();expect(panel).not.toBeNull();expect(panel!.x).toBeGreaterThanOrEqual(0);expect(panel!.y).toBeGreaterThanOrEqual(0);expect(panel!.x+panel!.width).toBeLessThanOrEqual(width+1);expect(panel!.y+panel!.height).toBeLessThanOrEqual(height+1);
+   // Bounding the panel is insufficient: its scrollport may clip the guide controls.
+   for(const name of ['Pause guide','Focus control','Next','Skip this guide','Turn off guides']){
+    await expect(guide.getByRole('button',{name,exact:true})).toBeInViewport({ratio:1});
+   }
    await testInfo.attach('guide-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('guide.png')}),contentType:'image/png'});
   });
  }
