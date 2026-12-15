@@ -23,7 +23,7 @@ export default function GuideV2(){
  const active=Boolean(allowed&&page&&step&&(manual===page.id||(memory.enabled&&!memory.seen.includes(page.id))));
  const reduced=settings.reducedMotion||settings.mode==='reading'||settings.mode==='stress'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  const commit=(fn:(m:GuideMemory)=>GuideMemory)=>setMemory(m=>{const next=fn(m);writeGuideMemory(next);return next});
- useEffect(()=>{const request=(e:Event)=>{const mode=(e as CustomEvent).detail;if(mode==='disable'){setManual('');commit(m=>({...m,enabled:false}));return;}if(mode==='enable'){setManual('');commit(m=>({...m,enabled:true,seen:[],positions:{}}));return;}if(page){setManual(page.id);commit(m=>({...m,positions:{...m.positions,[page.id]:0}}));}};
+ useEffect(()=>{const request=(e:Event)=>{const mode=(e as CustomEvent).detail;if(mode==='disable'){setManual('');commit(m=>({...m,enabled:false}));return;}if(mode==='resume'){setManual('');commit(m=>({...m,enabled:true}));return;}if(mode==='enable'){setManual('');commit(m=>({...m,enabled:true,seen:[],positions:{}}));return;}if(page){setManual(page.id);commit(m=>({...m,positions:{...m.positions,[page.id]:0}}));}};
   window.addEventListener(TOUR_EVENT,request);return()=>window.removeEventListener(TOUR_EVENT,request)
  },[page]);
  useEffect(()=>{setManual('')},[page?.id]);
@@ -44,7 +44,7 @@ export default function GuideV2(){
    if(el!==previous){previous?.removeEventListener(step!.advance??'click',interaction);previous=el;targetRef.current=el??null;if(el&&step!.advance)el.addEventListener(step!.advance,interaction,{once:true});}
    if(!el){setRect(null);setMissing(Date.now()-openedAt>1800);return;}
    setMissing(false);
-   if(!found){found=true;el.scrollIntoView({block:'center',inline:'nearest',behavior:reduced?'instant':'auto'});}
+   if(!found){found=true;el.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});}
    const b=el.getBoundingClientRect(),l=Math.max(left+4,b.left-5),t=Math.max(top+4,b.top-5),r=Math.min(left+w-4,b.right+5),bottom=Math.min(top+h-4,b.bottom+5);
    if(r<=l||bottom<=t){setRect(null);return;}
    const next={left:l,top:t,width:r-l,height:bottom-t};
@@ -71,7 +71,7 @@ export default function GuideV2(){
   <p aria-live="polite">{step.body}</p>
   {!rect&&<small>{missing?'This control is not available on this screen yet. You can skip this step.':'Finding the control…'}</small>}
   <div className="v2-guide-progress" aria-hidden="true">{page.steps.map((x,i)=><span key={x.id} data-active={i<=index}/>)}</div>
-  <div className="row-wrap"><button type="button" className="btn btn-secondary btn-sm" disabled={index===0} onClick={()=>move(-1)}>Back</button>{rect&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>targetRef.current?.focus({preventScroll:true})}>Focus control</button>}<button type="button" className="btn btn-primary btn-sm" onClick={()=>index===page.steps.length-1?finish(Boolean(page.next)):move(1)}>{index===page.steps.length-1?(page.next?'Next feature':'Finish'):'Next'}</button></div>
+  <div className="row-wrap"><button type="button" className="btn btn-secondary btn-sm" disabled={index===0} onClick={()=>move(-1)}>Back</button>{rect&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>{const el=targetRef.current;if(!el)return;const selector='button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),summary,[tabindex="0"]';const focusable=el.matches(selector)?el:el.querySelector<HTMLElement>(selector);(focusable??el).focus({preventScroll:true})}}>Focus control</button>}<button type="button" className="btn btn-primary btn-sm" onClick={()=>index===page.steps.length-1?finish(Boolean(page.next)):move(1)}>{index===page.steps.length-1?(page.next?'Next feature':'Finish'):'Next'}</button>{index===page.steps.length-1&&page.next&&<button type="button" className="btn btn-secondary btn-sm" onClick={()=>finish()}>Finish here</button>}</div>
   <div className="row-between"><button type="button" className="v2-guide-text" onClick={()=>finish()}>Skip this guide</button><button type="button" className="v2-guide-text" onClick={()=>{setManual('');commit(m=>({...m,enabled:false}))}}>Turn off guides</button></div>
  </section></div>
 }
