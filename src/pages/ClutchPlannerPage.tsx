@@ -29,7 +29,7 @@ export default function ClutchPlannerPage() {
   useEffect(()=>{const sid=params.get('subject');if(sid)setSubjectId(sid);const mins=Number(params.get('mins'));if(mins>0)setBudgetMinutes(Math.max(1,Math.min(2880,mins)));const n=Number(params.get('mod'));setModuleNumber(n>=1&&n<=5?n:undefined);setSkippedIds(new Set())},[params]);
 
   const savedPlan = useMemo(
-    () => clutchPlans.find((p) => p.subjectId === pack?.subject.id && p.budgetMinutes === budgetMinutes && p.moduleNumber === moduleNumber),
+    () => clutchPlans.find((p) => !p.studySpace && p.subjectId === pack?.subject.id && p.budgetMinutes === budgetMinutes && p.moduleNumber === moduleNumber),
     [clutchPlans, pack?.subject.id, budgetMinutes, moduleNumber]
   );
 
