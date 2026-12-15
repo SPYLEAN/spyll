@@ -413,7 +413,7 @@ export function AskWorkspace({
         </div>
       )}
 
-      {!compact&&!quickAssistant&&<div className="card card-tint-blue row" style={{alignItems:'center',gap:12}}><LensCharacter/><div style={{minWidth:0}}><span className="signature-eyebrow">SPYLL. / LENS V1</span><h2 style={{margin:'4px 0',fontSize:'1.15rem'}}>A little focus changes everything.</h2><p className="page-subtitle" style={{margin:0}}>Ask a syllabus question, then try “explain simply” or “give me an example”. No per-question AI API calls. Download your subjects to use Lens offline.</p></div></div>}
+      {!compact&&!quickAssistant&&<div className="card card-tint-blue row" style={{alignItems:'center',gap:12}}><LensCharacter mood={retrievalBusy?'searching':response?.status==='answered'||studyRequest||shortlist?'explaining':query.trim()?'listening':'idle'}/><div style={{minWidth:0}}><span className="signature-eyebrow">SPYLL. / LENS V1</span><h2 style={{margin:'4px 0',fontSize:'1.15rem'}}>A little focus changes everything.</h2><p className="page-subtitle" style={{margin:0}}>Ask a syllabus question, then try “explain simply” or “give me an example”. No per-question AI API calls. Download your subjects to use Lens offline.</p></div></div>}
       {!quickAssistant&&<div className="card card-compact stack-sm" style={{fontSize:'0.84rem'}}><div className="row-wrap"><span className="badge badge-cobalt">Exam syllabus only</span><span className="badge badge-mint">spyll. Knowledge Engine</span><span className="badge badge-outline">Offline-ready</span></div><strong>JAIN University · B.Tech CSE · Year 3 · Semester 5</strong><span style={{color:'var(--muted)'}}>Research Methodology · BCST · Back End Programming · NoSQL</span><span>Ask about available notes, question banks and model answers, or request a time-based revision plan. Answers come from the published course library, with source and version. spyll. Lens uses an on-device learned topic classifier, contextual follow-ups and source-backed retrieval. It does not generate new academic claims. General knowledge is not supported.</span></div>}
       {/* Search Form */}
       <form className="card card-compact stack-sm" onSubmit={handleSubmitQuestion} role="search">
@@ -481,7 +481,7 @@ export function AskWorkspace({
 
         </details>
         {coverageNotice&&<p role="status" style={{margin:0,color:'var(--muted)',fontSize:'.8rem'}}>{coverageNotice}</p>}
-        {retrievalBusy&&<p role="status" aria-live="polite" style={{margin:0}}>Verifying and searching syllabus evidence…</p>}
+        {(compact||quickAssistant)&&import.meta.env.VITE_V2_WELCOME==='true'&&<div className="row" style={{gap:8}}><LensCharacter size={38} mood={retrievalBusy?'searching':response?.status==='answered'||studyRequest||shortlist?'explaining':query.trim()?'listening':'idle'}/><small className="page-subtitle">{retrievalBusy?'Checking syllabus sources':studyRequest?'Your plan is ready':shortlist?'Your shortlist is ready':response?.status==='answered'?'Answer ready to explore':query.trim()?'Ready when you are':'Ask a doubt or build a study plan'}</small></div>}{retrievalBusy&&<p role="status" aria-live="polite" style={{margin:0}}>Verifying and searching syllabus evidence…</p>}
         {retrievalError&&<p role="alert" className="notice-box warning">{retrievalError}</p>}
       </form>
 
