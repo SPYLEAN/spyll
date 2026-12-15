@@ -12,6 +12,7 @@ const GlobalSearchModal = lazy(()=>import('./components/GlobalSearchModal').then
 import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
+const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const MockLibraryPage = lazy(() => import('./pages/MockLibraryPage'));
 const HeadersPage = lazy(() => import('./pages/HeadersPage'));
@@ -51,7 +52,7 @@ function RouteLoader() {
 function WorkspaceTools(){
  const {pathname}=useRouter();
  const {searchOpen,ready,manifest,settings,activePacks,isOnline,downloads,downloadSubject}=useApp();
- const workspace=pathname!=='/'&&pathname!=='/index.html'&&!pathname.startsWith('/studio');
+ const workspace=pathname!=='/'&&pathname!=='/index.html'&&pathname!=='/roadmap'&&!pathname.startsWith('/studio');
  const [visited,setVisited]=useState(workspace);
  const attempted=useRef(new Set<string>());
  useEffect(()=>{if(workspace)setVisited(true)},[workspace]);
@@ -77,6 +78,7 @@ function WorkspaceTools(){
 function AppRoutes() {
   const { pathname } = useRouter();
 
+  if(pathname==='/roadmap')return <Suspense fallback={<RouteLoader/>}><RoadmapPage/></Suspense>;
   // Standalone editorial landing page
   if (pathname === '/' || pathname === '/index.html') {
     return (
