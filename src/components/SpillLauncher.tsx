@@ -6,6 +6,7 @@
  * - Auto-retries queued offline drafts cleanly when connectivity returns (duplicate-safe).
  */
 import { Suspense, lazy, useEffect, useState } from 'react';
+import {LensCharacter} from './LensCompanion';
 import { useApp } from '../context/AppContext';
 import { useRouter } from '../lib/router';
 import { getQueuedSpills, submitSpillToBackend } from '../lib/spillStore';
@@ -37,9 +38,11 @@ export function SpillBubbleIcon({ size = 19 }: { size?: number }) {
 }
 
 export function SpillLauncher() {
-  const { isOnline } = useApp();
+  const { isOnline,attempts } = useApp();
   const { pathname } = useRouter();
   const [open, setOpen] = useState(false);
+  const [visited,setVisited]=useState(false);
+  const [minimised,setMinimised]=useState(false);
   const [queuedCount, setQueuedCount] = useState(0);
   const [prefill, setPrefill] = useState<SpillPrefillRequest | null>(null);
 
@@ -55,12 +58,14 @@ export function SpillLauncher() {
   const isActiveExamRoute =
     pathname.startsWith('/exam/') && !pathname.endsWith('/results');
   const isStudioRoute = pathname === '/studio' || pathname.startsWith('/studio/');
-  const panelVisible = open && !isActiveExamRoute && !isStudioRoute;
+  const locked=attempts.some(a=>a.phase==='in_progress'&&a.timed);
+  const panelVisible = open && !isActiveExamRoute && !isStudioRoute && !locked;
+  useEffect(()=>{if(open)setVisited(true)},[open]);
   useEffect(()=>{
     window.dispatchEvent(new CustomEvent('spyll:study-help-state',{detail:panelVisible}));
     return()=>{window.dispatchEvent(new CustomEvent('spyll:study-help-state',{detail:false}));};
   },[panelVisible,pathname]);
-  useEffect(()=>{if(isActiveExamRoute||isStudioRoute){setOpen(false);setPrefill(null)}},[isActiveExamRoute,isStudioRoute]);
+  useEffect(()=>{if(isActiveExamRoute||isStudioRoute||locked){setOpen(false);setPrefill(null);setVisited(false)}},[isActiveExamRoute,isStudioRoute,locked]);
 
   const refreshQueueCount = () => {
     getQueuedSpills()
@@ -95,7 +100,7 @@ export function SpillLauncher() {
     };
   }, [isOnline]);
 
-  if (isActiveExamRoute || isStudioRoute) {
+  if (isActiveExamRoute || isStudioRoute || locked) {
     return null;
   }
 
@@ -103,14 +108,16 @@ export function SpillLauncher() {
     <>
       <button
         type="button"
-        className={`spill-launcher${pathname === '/' || pathname === '/index.html' ? ' spill-landing-launcher' : ' spill-desktop-launcher'}`}
+        className={`spill-launcher${pathname === '/' || pathname === '/index.html' ? ' spill-landing-launcher' : ' spill-desktop-launcher'}${minimised?' lens-dock-minimised':''}`}
         aria-label="Open spyll. study help and feedback panel"
         aria-expanded={open}
+        aria-haspopup="dialog"
+        title="Talk to Lens"
         onClick={() => setOpen(true)}
       >
-        <img className="spill-launcher-mascot" src="/assets/mascots/spyll-chat-bubble-v1.webp" alt="" aria-hidden="true" width={48} height={48} />
+        <span aria-hidden="true" className="lens-launcher-character"><LensCharacter size={76}/></span>
         <span style={{ letterSpacing: '-0.03em' }}>
-          spyll<span className="spill-launcher-dot">.</span>
+          <span className="lens-launcher-title">spyll<span className="spill-launcher-dot">.</span> LENS</span>
         </span>
         {queuedCount > 0 && (
           <span className="spill-launcher-badge" title={`${queuedCount} unsent draft(s)`}>
@@ -119,12 +126,14 @@ export function SpillLauncher() {
         )}
       </button>
 
-      {open && (
+      {(open||visited) && (
         <Suspense fallback={null}>
           <SpillPanel
             prefill={prefill}
+            visible={panelVisible}
             onClose={() => {
               setOpen(false);
+              setMinimised(true);
               setPrefill(null);
               refreshQueueCount();
             }}

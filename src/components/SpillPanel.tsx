@@ -38,16 +38,20 @@ import { Icon } from './Icon';
 import { SpillBubbleIcon } from './SpillLauncher';
 import { AskWorkspace } from './AskWorkspace';
 import {TopicRequest} from './TopicRequest';
+import {LensCharacter} from './LensCompanion';
+import {LensNotes} from './LensNotes';
 import type { SpillPrefillRequest } from '../lib/askSpillBridge';
 
 const DRAFT_STORAGE_KEY = 'spyll.spill.activeDraft';
 
 export default function SpillPanel({
   prefill,
+  visible = true,
   onClose,
   onQueueChanged,
 }: {
   prefill?: SpillPrefillRequest | null;
+  visible?: boolean;
   onClose: () => void;
   onQueueChanged: () => void;
 }) {
@@ -147,7 +151,7 @@ export default function SpillPanel({
     }
   }, [clientSubmissionId, category, message, isAnonymous, contactInfo, projectBrief, deliveredRecord]);
 
-  const modalRef=useModalFocus(true,onClose);
+  const modalRef=useModalFocus(visible,onClose);
 
   const refreshLocalLists = async () => {
     const [q, h, ch] = await Promise.all([
@@ -358,11 +362,12 @@ export default function SpillPanel({
     else setLookupError(res.error);
   };
 
-  const mascotSrc = '/assets/mascots/spyll-chat-bubble-v1.webp';
 
   return (
     <div
-      className="spill-backdrop"
+      className="spill-backdrop lens-dock-backdrop"
+      hidden={!visible}
+      aria-hidden={!visible}
       ref={modalRef}
       tabIndex={-1}
       role="dialog"
@@ -372,22 +377,22 @@ export default function SpillPanel({
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="spill-panel">
+      <div className="spill-panel lens-dock-panel">
         {/* Header */}
         <div className="spill-header">
           <div className="row" style={{ alignItems: 'center', gap: 12 }}>
-            <img src={mascotSrc} alt="" aria-hidden="true" width={42} height={42} />
+            <LensCharacter size={48}/>
             <div>
               <div className="row" style={{ gap: 6 }}>
                 <span className="badge badge-pink" style={{ fontWeight: 800, letterSpacing: '-0.02em' }}>
                   <SpillBubbleIcon size={13} /> spyll.
                 </span>
                 <span style={{ fontSize: '0.76rem', color: 'var(--muted)', fontWeight: 650 }}>
-                  Your exam study companion
+                  Your independent study companion
                 </span>
               </div>
               <h2 style={{ margin: '4px 0 0', fontSize: '1.3rem', fontWeight: 850, letterSpacing: '-0.02em' }}>
-                What&rsquo;s on your mind?
+                Spyll it to Lens.
               </h2>
             </div>
           </div>
@@ -400,7 +405,7 @@ export default function SpillPanel({
         {/* Navigation Tabs inside SPILL */}
         <div style={{ padding: '10px 20px 0', borderBottom: '1px solid var(--border)' }}>
           <div className="tabs" style={{ borderBottom: 'none', paddingBottom: 10 }}>
-            <button type="button" className={`tab-btn${tab === 'study'?' active':''}`} onClick={()=>setTab('study')}>Study help</button>
+            <button type="button" className={`tab-btn${tab === 'study'?' active':''}`} onClick={()=>setTab('study')}>Ask Lens</button>
             <button
               type="button"
               className={`tab-btn${tab === 'compose' ? ' active' : ''}`}
@@ -427,7 +432,7 @@ export default function SpillPanel({
 
         {/* Body */}
         <div className="spill-body">
-          {tab==='study'&&<><TopicRequest key={autoContext.subjectId??'all'} compact subjectId={autoContext.subjectId} moduleNumber={autoContext.moduleNumber}/><AskWorkspace compact quickAssistant initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/></>}
+          <div hidden={tab!=='study'} className="lens-dock-study stack-md"><div className="lens-dock-intro"><LensCharacter size={142}/><div><span className="signature-eyebrow">SPYLL. / LENS</span><h3>Empty your brain. Find your focus.</h3><p>Ask your syllabus or spill your own notes. I’ll find the relevant material without inventing facts.</p></div></div><AskWorkspace compact quickAssistant initialContext={{subjectId:autoContext.subjectId,moduleNumber:autoContext.moduleNumber}} onNavigateAway={onClose} onFeedback={(question,cat)=>{setCategory(cat);setMessage(question);setDeliveredRecord(null);setUndeliveredNotice(null);setTab('compose')}}/><LensNotes/><details className="card card-compact"><summary>Request missing course material</summary><TopicRequest key={autoContext.subjectId??'all'} compact subjectId={autoContext.subjectId} moduleNumber={autoContext.moduleNumber}/></details></div>
           {tab === 'compose' && (
             <>
               {deliveredRecord ? (
