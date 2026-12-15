@@ -67,9 +67,16 @@ for (const name of FORBIDDEN_PUBLIC_ARTIFACTS) {
   }
 }
 
+if (!fs.existsSync(vercelPath))errors.push('Missing vercel.json');
 if (fs.existsSync(vercelPath)) {
   const vercel = JSON.parse(fs.readFileSync(vercelPath, 'utf8'));
   const headersJson = JSON.stringify(vercel.headers ?? []);
+  const globalHeaders=new Map((vercel.headers??[]).find(r=>r.source==='/(.*)')?.headers?.map(h=>[h.key.toLowerCase(),h.value])??[]);
+  for(const [key,value] of [['x-content-type-options','nosniff'],['x-frame-options','DENY'],['referrer-policy','strict-origin-when-cross-origin'],['permissions-policy','camera=(), microphone=(), geolocation=()']]){
+    if(globalHeaders.get(key)!==value)errors.push('Missing or incorrect global header: '+key);
+  }
+  const apiHeaders=(vercel.headers??[]).find(r=>r.source==='/api/(.*)')?.headers??[];
+  if(!apiHeaders.some(h=>h.key.toLowerCase()==='cache-control'&&h.value.includes('no-store')))errors.push('API responses must not be stored by caches.');
   for (const h of ['X-Content-Type-Options', 'X-Frame-Options', 'Referrer-Policy']) {
     if (!headersJson.includes(h)) {
       errors.push(`Missing recommended security header "${h}" in vercel.json`);
