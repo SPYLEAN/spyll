@@ -12,6 +12,7 @@ const GlobalSearchModal = lazy(()=>import('./components/GlobalSearchModal').then
 import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
+const V2ReleaseWelcome = lazy(() => import('./components/V2ReleaseWelcome'));
 const PaperReviewPage = lazy(() => import('./pages/PaperReviewPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -154,6 +155,7 @@ export default function App() {
         <AppRoutes />
         <SpillLauncher />
         <WorkspaceTools />
+        {import.meta.env.VITE_V2_WELCOME==='true'&&<Suspense fallback={null}><V2ReleaseWelcome/></Suspense>}
       </AppProvider>
     </RouterProvider>
   );
