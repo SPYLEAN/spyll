@@ -79,3 +79,22 @@ test('cloud motion is decorative, optional and does not intercept navigation',as
  await page.getByRole('link',{name:'Enter study desk'}).click();
  await expect(page).toHaveURL(/\/dashboard$/);
 });
+
+test('mobile landing links to roadmap and study guide is dismissible',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/');
+ await page.getByRole('link',{name:'See what’s coming soon ↗'}).click();
+ await expect(page).toHaveURL(/\/roadmap$/);
+ await expect(page.getByRole('heading',{name:/Here’s what.*we’re cooking/})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.getByRole('link',{name:'Study now'}).click();
+ const guide=page.getByRole('region',{name:'Getting started with spyll'});
+ await expect(guide).toBeVisible();await guide.getByRole('button',{name:'Next',exact:true}).click();
+ await expect(guide.getByRole('heading',{name:'Revise in minutes.'})).toBeVisible();
+ await guide.getByRole('button',{name:'Skip guide'}).click();
+ await expect(guide).toHaveCount(0);
+ await expect(page.getByRole('navigation',{name:'Essential study tools'})).toBeVisible();
+ await page.getByRole('button',{name:'More study tools & progress'}).click();
+ await expect(page.getByRole('heading',{name:'Your Upcoming Examinations'})).toBeVisible();
+ await page.reload();await expect(guide).toHaveCount(0);
+ await page.getByRole('button',{name:'How to use spyll.'}).click();await expect(guide).toBeVisible();
+});
