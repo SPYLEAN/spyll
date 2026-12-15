@@ -19,7 +19,7 @@ export default function SubjectLibraryPage() {
 
   const subjects = manifest?.subjects ?? publishedCatalogue.subjects;
   const visibleSubjects = (allStreams?subjects:filterSubjectsByStream(subjects, settings.electiveChoice)).filter(s=>[s.name,s.code,s.shortCode].join(' ').toLowerCase().includes(search.trim().toLowerCase())).slice().sort((a,b)=>Number(computeExamStatus(a.examStartIso,a.examEndIso).status==='completed')-Number(computeExamStatus(b.examStartIso,b.examEndIso).status==='completed')||a.examStartIso.localeCompare(b.examStartIso));
-  const completedArchive = manifest?.completedArchive ?? publishedCatalogue.completedArchive;
+  const completedArchive = manifest?.completedArchive ?? [];
 
   return (
     <div className="stack-lg education-library">
