@@ -408,26 +408,28 @@ export default function SpillPanel({
             <button type="button" className={`tab-btn${tab === 'study'?' active':''}`} onClick={()=>setTab('study')}>Ask Lens</button>
             <button
               type="button"
-              className={`tab-btn${tab === 'compose' ? ' active' : ''}`}
+              className={`tab-btn${tab !== 'study' ? ' active' : ''}`}
               onClick={() => setTab('compose')}
             >
               Send feedback
             </button>
+          </div>
+          {tab!=='study'&&<div className="row-wrap" aria-label="Feedback tools" style={{paddingBottom:10}}>
             <button
               type="button"
-              className={`tab-btn${tab === 'status' ? ' active' : ''}`}
+              className={`btn btn-sm ${tab === 'status' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setTab('status')}
             >
               Drafts & Status{queuedDrafts.length > 0 ? ` (${queuedDrafts.length})` : ''}
             </button>
             <button
               type="button"
-              className={`tab-btn${tab === 'changelog' ? ' active' : ''}`}
+              className={`btn btn-sm ${tab === 'changelog' ? 'btn-primary' : 'btn-secondary'}`}
               onClick={() => setTab('changelog')}
             >
               You spilled. We built.
             </button>
-          </div>
+          </div>}
         </div>
 
         {/* Body */}
