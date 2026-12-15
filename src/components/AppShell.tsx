@@ -11,6 +11,7 @@ import { Link, useRouter } from '../lib/router';
 import { Icon, type IconName } from './Icon';
 import { ModeSwitcher } from './ModeSwitcher';
 import { Wordmark } from './Wordmark';
+import {LensCharacter} from './LensCompanion';
 import { openStudyHelp } from './SpillLauncher';
 
 interface NavItem {
@@ -46,7 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const primaryNav: NavItem[] = [
     { to: '/dashboard', label: 'Dashboard', icon: 'home', essential: true },
-    { to: '/ask', label: 'Ask Syllabus', icon: 'search', essential: true },
+    { to: '/ask', label: 'Ask Lens', icon: 'search', essential: true },
     { to: '/subjects', label: 'Subjects', icon: 'library', essential: true },
     { to: headersTo, label: 'Headers Only', icon: 'file', essential: true },
     { to: mocksTo, label: 'Mock Exams', icon: 'graduation', essential: true },
@@ -259,8 +260,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span>Subjects</span>
         </Link>
         {isStress ? <Link to={headersTo} className={`mobile-nav-item${isActive('/headers')?' active':''}`} ariaCurrent={isActive('/headers')?'page':undefined}><Icon name="file" size={20}/><span>Headers</span></Link> : <button type="button" className={`mobile-nav-item mobile-study-help${studyHelpOpen?' active':''}`} onClick={openStudyHelp} aria-expanded={studyHelpOpen} aria-haspopup="dialog" aria-label="Open spyll. study help and feedback panel">
-          <img src="/assets/mascots/spyll-chat-bubble-v1.webp" width={30} height={30} alt="" aria-hidden="true"/>
-          <span>Ask spyll.</span>
+          <span aria-hidden="true"><LensCharacter size={30}/></span>
+          <span>Lens</span>
         </button>}
         <Link to="/clutch" className={`mobile-nav-item${isActive('/clutch') ? ' active' : ''}`} ariaCurrent={isActive('/clutch')?'page':undefined}>
           <Icon name="bolt" size={20} />
