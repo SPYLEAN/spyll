@@ -154,8 +154,10 @@ export interface ClutchTask {
   skipped: boolean;
 }
 
+export interface StudyReadingPosition { packVersion:string; anchor:string; offset:number; openSections:string[] }
+
 export interface ClutchPlan {
-  studySpace?: { name:string; objective:string; packVersion:string; updatedAt:string; elapsedSeconds:number; activeTaskId?:string };
+  studySpace?: { name:string; objective:string; packVersion:string; updatedAt:string; elapsedSeconds:number; activeTaskId?:string; focusMinutes?:number; readingPositions?:Record<string,StudyReadingPosition> };
   id: string;
   subjectId: string;
   moduleNumber?: number;
