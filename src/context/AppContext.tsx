@@ -21,6 +21,7 @@ import {
   loadSettings,
   saveAttempt,
   saveClutchPlan,
+  saveStudySpacesAtomically,
   saveFlashcardProgress,
   saveMistake,
   saveProgress,
@@ -89,6 +90,7 @@ interface AppContextValue {
   upsertFlashcardProgress: (rec: FlashcardProgress) => Promise<void>;
   upsertClutchPlan: (plan: ClutchPlan) => Promise<void>;
   removeClutchPlan: (id:string)=>Promise<void>;
+  restoreStudySpaces:(plans:ClutchPlan[])=>Promise<void>;
   exportBackup: () => Promise<SpyllBackupPayload>;
   importBackup: (raw: unknown, mode: 'replace' | 'merge') => Promise<void>;
   resetProgress: (keepPacks: boolean) => Promise<void>;
@@ -474,6 +476,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const removeClutchPlan=useCallback(async(id:string)=>{await deleteClutchPlan(id);setClutchPlans(prev=>prev.filter(p=>p.id!==id))},[]);
 
+  const restoreStudySpaces=useCallback(async(plans:ClutchPlan[])=>{const copies=plans.map(p=>({...p,id:'space-'+crypto.randomUUID()}));await saveStudySpacesAtomically(copies);setClutchPlans(prev=>[...copies,...prev])},[]);
+
   const exportBackup = useCallback(() => exportLocalBackup(), []);
 
   const importBackup = useCallback(
@@ -538,6 +542,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     upsertFlashcardProgress,
     upsertClutchPlan,
     removeClutchPlan,
+    restoreStudySpaces,
     exportBackup,
     importBackup,
     resetProgress,
