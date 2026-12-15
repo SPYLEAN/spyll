@@ -13,6 +13,7 @@ import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
 const V2ReleaseWelcome = lazy(() => import('./components/V2ReleaseWelcome'));
+const StudySpacesPage = lazy(() => import('./pages/StudySpacesPage'));
 const PaperReviewPage = lazy(() => import('./pages/PaperReviewPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
@@ -95,6 +96,8 @@ function AppRoutes() {
 
   if (pathname === '/dashboard') {
     page = <DashboardPage />;
+  } else if (pathname === '/study-spaces') {
+    page = <StudySpacesPage />;
   } else if (pathname === '/review/rm-dec-2026') {
     page = <PaperReviewPage />;
   } else if (pathname === '/mocks') {
