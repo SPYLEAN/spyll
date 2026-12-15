@@ -36,7 +36,7 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await guide.getByRole('button',{name:'Next feature'}).click();await expect(page).toHaveURL(/\/subject\/[^/]+$/);await expect(guide.getByRole('heading',{name:'Four ways to study'})).toBeVisible();
    await page.goto('/studio');await expect(guide).toHaveCount(0);
  });
- for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900],[844,390]]){
+ for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900],[844,390]] as const){
   test('visual layout and screenshot '+width+'x'+height,async({page},testInfo)=>{
    await page.setViewportSize({width,height});await page.goto('/');
    const dialog=page.getByRole('dialog',{name:/Welcome to.*spyll.*V2/});
