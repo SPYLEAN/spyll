@@ -11,6 +11,7 @@ import { Link, useRouter } from '../lib/router';
 import { Icon, type IconName } from './Icon';
 import { ModeSwitcher } from './ModeSwitcher';
 import { Wordmark } from './Wordmark';
+import {requestGuide} from '../engines/guideV2';
 import {LensCharacter} from './LensCompanion';
 import { openStudyHelp } from './SpillLauncher';
 
@@ -246,6 +247,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <ModeSwitcher />
           </div>
 
+          {import.meta.env.VITE_V2_WELCOME==='true'&&!isExamRoute&&!isClosedBookExamActive&&<div className="row" style={{justifyContent:'flex-end',marginBottom:8}}><button type="button" className="btn btn-secondary btn-sm" onClick={()=>requestGuide()}>Show me how</button></div>}
           {children}
         </main>
       </div>
