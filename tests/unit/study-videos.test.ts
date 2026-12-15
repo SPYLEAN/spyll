@@ -26,7 +26,7 @@ it('covers every published syllabus topic with exactly one selected resource',()
 it('routes owner-restricted and unavailable embeds to direct publisher resources',()=>{
  const restricted='rm-22hss203-m5-t5-partial-multiple-correlation',unavailable='rm-22hss203-m3-t1-measurement-scales-noir';
  expect(STUDY_VIDEOS[restricted]).toBeUndefined();
- expect(STUDY_EXTERNAL_VIDEOS[restricted].url).toBe('https://www.youtube.com/watch?v=UyyWsctkXaw');
+ expect(STUDY_EXTERNAL_VIDEOS[restricted]?.url).toBe('https://www.youtube.com/watch?v=UyyWsctkXaw');
  expect(STUDY_VIDEOS[unavailable]).toBeUndefined();
- expect(STUDY_EXTERNAL_VIDEOS[unavailable].url).toBe('https://stattrek.com/video/measurement-scales.html');
+ expect(STUDY_EXTERNAL_VIDEOS[unavailable]?.url).toBe('https://stattrek.com/video/measurement-scales.html');
 });
