@@ -192,6 +192,7 @@ export default function DashboardPage() {
   return (
     <div className="stack-lg signature-desk">
       <LensWelcome/>
+      <Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>RM December 2026 · Exam review</strong><p className="page-subtitle" style={{margin:0}}>Compare model answers and estimate marks after the exam.</p></div><Icon name="arrow-right" size={20}/></Link>
       {/* Signature study desk */}
       <div className="signature-hero">
         <div className="signature-hero-copy stack-sm">
