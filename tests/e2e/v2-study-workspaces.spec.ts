@@ -86,6 +86,10 @@ for(const width of [390,1280]){
   await page.reload();
   await expect(page.getByRole('heading',{name:'RM focused revision',exact:true})).toBeVisible();
   await expect(detail).toHaveAttribute('open','');
+  await expect.poll(async()=>await page.evaluate(async()=>{
+   const db=await new Promise<IDBDatabase>((resolve,reject)=>{const request=indexedDB.open('spyll-academic-os');request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});
+   try{const rows=await new Promise<any[]>((resolve,reject)=>{const r=db.transaction('clutchPlans').objectStore('clutchPlans').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});const p=rows.find(p=>p.studySpace?.name==='RM focused revision');const pos=p?.studySpace?.readingPositions?.[p.studySpace.activeTaskId];if(!pos)return Infinity;const material=document.querySelector<HTMLElement>('.space-material');const anchor=Array.from(material?.querySelectorAll<HTMLElement>('[data-reading-anchor]')??[]).find(el=>el.dataset.readingAnchor===pos.anchor);if(!anchor)return Infinity;let top=0;for(let el=material?.parentElement;el&&el!==document.body;el=el.parentElement){if(/auto|scroll/.test(getComputedStyle(el).overflowY)&&el.scrollHeight>el.clientHeight+1){top=el.getBoundingClientRect().top;break;}}return Math.abs(anchor.getBoundingClientRect().top-top-pos.offset)}finally{db.close()}
+  })).toBeLessThanOrEqual(8);
   await expect(page.getByRole('timer')).toHaveText('15:00 remaining');
   await expect(page.getByRole('checkbox').first()).toBeChecked();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
