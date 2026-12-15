@@ -1,3 +1,4 @@
+import './education-ux.css';
 /**
  * Screen 7: Mock Examination Configuration
  * Supports verified templates, custom marks & section counts, module/origin/numeric filters,
@@ -103,9 +104,9 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
                   </Link>
                   <span className="badge badge-cobalt">Pack v{pack.packVersion}</span>
                 </div>
-                <h1 className="page-title">Configure Mock Examination</h1>
+                <h1 className="page-title">Create a mock exam</h1>
                 <p className="page-subtitle">
-                  Deterministic seeded paper generation from {pack.questions.length} bank questions with labeled provenance.
+                  Choose a paper, check the syllabus and start practising. Questions come from the existing bank with source labels.
                 </p>
               </div>
             </div>
@@ -257,7 +258,8 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
                 </div>
               </div>
 
-              <div className="grid-3">
+              <label className="row"><input type="checkbox" checked={timed} onChange={e=>setTimed(e.target.checked)}/> Timed exam ({durationMinutes} min)</label>
+              <details className="education-disclosure"><summary>Advanced paper options{originMode!=='all'||numericOnly||excludeMastered?' · Active':''}</summary><div className="grid-3">
                 <div>
                   <label className="label" htmlFor="origin-mode">Question Source Filter</label>
                   <select
@@ -293,10 +295,6 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
 
                 <div className="stack-sm" style={{ justifyContent: 'center', paddingTop: 18 }}>
                   <label className="row" style={{ fontSize: '0.88rem', cursor: 'pointer' }}>
-                    <input type="checkbox" checked={timed} onChange={(e) => setTimed(e.target.checked)} />
-                    <span>Timed exam ({durationMinutes} min)</span>
-                  </label>
-                  <label className="row" style={{ fontSize: '0.88rem', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={excludeMastered}
@@ -315,7 +313,7 @@ export default function ExamConfigPage({ subjectId }: { subjectId: string }) {
                     </label>
                   )}
                 </div>
-              </div>
+              </div></details>
             </div>
 
             {/* Honest Coverage Preview & Launch */}
