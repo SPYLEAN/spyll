@@ -1,4 +1,6 @@
 import {test,expect} from '@playwright/test';
+// Intercepted synthetic fixtures must not be bypassed by the installed service worker on reload.
+test.use({serviceWorkers:'block'});
 const fixture={id:'rm-dec-2026',subjectId:'rm-22hss203',title:'Synthetic review fixture',examDate:'15 December 2026',releaseAt:'2026-12-15T12:00:00+05:30',maxMarks:100,groups:Array.from({length:10},(_,i)=>({id:'Fixture '+(i+1),part:'C',options:['a','b'].map(letter=>({id:'fixture-'+i+letter,label:'Fixture '+(i+1)+letter,question:'Synthetic question for UI testing only',marks:10,answer:'Synthetic model answer, not an exam question.',points:[{id:'p',text:'Synthetic marking point',marks:10}]}))}))};
 test('review remains closed before the scheduled examination ends',async({page})=>{
  await page.clock.install({time:new Date('2026-12-15T11:59:00+05:30')});
@@ -18,3 +20,30 @@ test('post-exam review supports OR selection, partial marks and persistence',asy
  await page.getByRole('combobox',{name:'Fixture 1b Synthetic marking point awarded marks'}).selectOption('4');await expect(score).toHaveText('4 / 100');
  await page.reload();await expect(score).toHaveText('4 / 100');
 });
+
+for(const width of [320,390,1280]){
+ test('published RM paper, diagrams and section scoring '+width,async({page},testInfo)=>{
+  await page.setViewportSize({width,height:844});
+  await page.clock.install({time:new Date('2026-12-15T12:01:00+05:30')});
+  await page.goto('/review/rm-dec-2026');
+  const score=page.locator('.paper-review-score strong');
+  await expect(score).toHaveText('0 / 100');
+  await expect(page.locator('.paper-review article')).toHaveCount(17);
+  await expect(page.locator('.paper-review details')).toHaveCount(29);
+  await page.locator('summary').filter({hasText:'1c. List the four types of measurement scales.'}).click();
+  await expect(page.getByRole('figure',{name:'NOIR measurement scales'})).toBeVisible();
+  await page.getByRole('combobox',{name:'1c Nominal awarded marks',exact:true}).selectOption('0.5');
+  await expect(score).toHaveText('0.5 / 100');
+  await page.getByRole('radio',{name:'8a',exact:true}).check();
+  await page.locator('summary').filter({hasText:'8a. Draw a flowchart'}).click();
+  await expect(page.getByRole('figure',{name:'Research process at a glance'}).locator('li')).toHaveCount(9);
+  await page.getByRole('combobox',{name:'8a Logical flowchart awarded marks',exact:true}).selectOption('2');
+  await expect(score).toHaveText('2.5 / 100');
+  await page.getByRole('radio',{name:'8b',exact:true}).check();await expect(score).toHaveText('0.5 / 100');
+  await page.getByRole('radio',{name:'8a',exact:true}).check();await expect(score).toHaveText('2.5 / 100');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.getByRole('figure',{name:'Research process at a glance'}).scrollIntoViewIfNeeded();
+  await page.screenshot({path:testInfo.outputPath('rm-visual.png'),animations:'disabled'});
+  await page.reload();await expect(score).toHaveText('2.5 / 100');
+ });
+}
