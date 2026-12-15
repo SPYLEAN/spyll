@@ -36,6 +36,26 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await guide.getByRole('button',{name:'Next feature'}).click();await expect(page).toHaveURL(/\/subject\/[^/]+$/);await expect(guide.getByRole('heading',{name:'Four ways to study'})).toBeVisible();
    await page.goto('/studio');await expect(guide).toHaveCount(0);
  });
+ for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900],[844,390]]){
+  test('visual layout and screenshot '+width+'x'+height,async({page},testInfo)=>{
+   await page.setViewportSize({width,height});await page.goto('/');
+   const dialog=page.getByRole('dialog',{name:/Welcome to.*spyll.*V2/});
+   await expect(dialog).toBeVisible();
+   const box=await dialog.boundingBox();expect(box).not.toBeNull();
+   expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.y).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(width+1);expect(box!.y+box!.height).toBeLessThanOrEqual(height+1);
+   for(const name of ['Skip intro','Show me around','Start studying']){
+    const button=dialog.getByRole('button',{name,exact:true});await expect(button).toBeInViewport({ratio:1});
+   }
+   const scroll=dialog.locator('.v2-welcome-scroll');await expect(scroll).toBeVisible();
+   expect(await scroll.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+   await testInfo.attach('welcome-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('welcome.png')}),contentType:'image/png'});
+   await dialog.getByRole('button',{name:'Show me around'}).click();
+   const guide=page.getByRole('region',{name:'Lens interactive guide'});await expect(guide).toBeVisible();
+   await expect(page.locator('.v2-guide-spot')).toBeVisible();
+   const panel=await guide.boundingBox();expect(panel).not.toBeNull();expect(panel!.x).toBeGreaterThanOrEqual(0);expect(panel!.y).toBeGreaterThanOrEqual(0);expect(panel!.x+panel!.width).toBeLessThanOrEqual(width+1);expect(panel!.y+panel!.height).toBeLessThanOrEqual(height+1);
+   await testInfo.attach('guide-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('guide.png')}),contentType:'image/png'});
+  });
+ }
  test('reduced motion and keyboard dismissal',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
   const dialog=page.getByRole('dialog',{name:/Welcome to.*spyll.*V2/});
