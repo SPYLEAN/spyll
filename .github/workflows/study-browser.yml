@@ -2,7 +2,7 @@ name: Study browser verification
 on:
   pull_request:
   push:
-    branches: [master, feature/v2-final-release]
+    branches: [master, feature/v2-final-release, feature/v2-launch-completion]
   workflow_dispatch:
 permissions:
   contents: read
