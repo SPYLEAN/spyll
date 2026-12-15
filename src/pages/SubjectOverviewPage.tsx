@@ -10,6 +10,7 @@ import { computeSubjectScore } from '../engines/scoreEngine';
 import { Icon } from '../components/Icon';
 import { PackGate } from '../components/PackGate';
 import {TopicRequest} from '../components/TopicRequest';
+import './education-ux.css';
 
 export default function SubjectOverviewPage({ subjectId }: { subjectId: string }) {
   const { progress, attempts, mistakes, flashcardProgress } = useApp();
@@ -26,8 +27,11 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
           [...flashcardProgress.values()]
         );
 
+        const base='/subject/'+pack.subject.id;
+        const next=pack.modules.flatMap(m=>m.topics).find(t=>!progress.studiedTopicIds[t.id]);
+        const learn=next?base+'/module/'+next.moduleNumber+'?topic='+encodeURIComponent(next.id)+'&depth=zero':base+'/module/1?depth=zero';
         return (
-          <div className="stack-lg">
+          <div className="stack-lg education-subject">
             {/* Header */}
             <div className="card stack-md">
               <div className="row-between">
@@ -49,49 +53,23 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                 </p>
               </div>
 
-              <div className="row-wrap subject-study-actions">
-                <Link to={`/subject/${pack.subject.id}/module/1`} className="btn btn-primary">
-                  <Icon name="book" size={16} />
-                  <span>Study modules</span>
-                </Link>
-                <Link to={`/subject/${pack.subject.id}/module/1?depth=zero`} className="btn btn-secondary"><Icon name="brain" size={16}/><span>Learn from zero</span>
-                </Link>
-                <Link to={`/subject/${pack.subject.id}/module/1?depth=headers`} className="btn btn-secondary"><Icon name="library" size={16}/><span>Headers &amp; key points</span></Link>
-                <Link to={`/subject/${pack.subject.id}/module/1?depth=rapid`} className="btn btn-secondary"><Icon name="file" size={16}/><span>One-page notes</span></Link>
-                <Link to={`/subject/${pack.subject.id}/quiz`} className="btn btn-primary">
-                  <Icon name="bolt" size={16} />
-                  <span>MCQ Practice ({pack.questions.filter(q => q.type === 'mcq').length})</span>
-                </Link>
-                <Link to={`/subject/${pack.subject.id}/exam/new`} className="btn btn-secondary">
-                  <Icon name="graduation" size={16} />
-                  <span>Mock Exam</span>
-                </Link>
-                <Link to={`/subject/${pack.subject.id}/bank`} className="btn btn-secondary">
-                  <Icon name="file" size={16} />
-                  <span>Question Bank ({pack.questions.length})</span>
-                </Link>
-                <Link to={`/ask?subject=${pack.subject.id}`} className="btn btn-soft">
-                  <Icon name="search" size={16} />
-                  <span>Ask {pack.subject.shortCode}</span>
-                </Link>
-                <Link to={`/clutch?subject=${pack.subject.id}`} className="btn btn-soft">
-                  <Icon name="bolt" size={16} />
-                  <span>Study plan</span>
-                </Link>
-                <Link to={`/flashcards?subject=${pack.subject.id}`} className="btn btn-secondary">
-                  <Icon name="brain" size={16} />
-                  <span>Flashcards ({pack.flashcards.length})</span>
-                </Link>
-                {(pack.formulas.length > 0 || pack.subject.hasCalculators) && (
-                  <Link
-                    to={`/subject/${pack.subject.id}/module/5?tab=formulas`}
-                    className="btn btn-secondary"
-                  >
-                    <Icon name="target" size={16} />
-                    <span>Formulas & Calculators</span>
-                  </Link>
-                )}
-              </div>
+              <nav className="education-actions" aria-label="Choose how to study">
+                <Link to={learn} className="card card-compact education-action card-tint-blue"><Icon name="book" size={22}/><strong>Learn</strong><small>{next?'Start or continue learning':'Revisit the syllabus'}</small></Link>
+                <Link to={`/headers?subject=${pack.subject.id}`} className="card card-compact education-action"><Icon name="library" size={22}/><strong>Revise</strong><small>Headers &amp; key points</small></Link>
+                <Link to={base+'/bank'} className="card card-compact education-action"><Icon name="file" size={22}/><strong>Practise</strong><small>Exam questions &amp; answers</small></Link>
+                <Link to={`/ask?subject=${pack.subject.id}`} className="card card-compact education-action"><Icon name="search" size={22}/><strong>Ask Lens</strong><small>Clear a doubt or make a plan</small></Link>
+              </nav>
+              <details className="education-disclosure"><summary>More study tools</summary><div className="education-secondary">
+                <Link to={base+'/module/1'} className="btn btn-secondary">Study modules</Link>
+                <Link to={base+'/module/1?depth=zero'} className="btn btn-secondary">Learn from zero</Link>
+                <Link to={base+'/module/1?depth=rapid'} className="btn btn-secondary">One-page notes</Link>
+                <Link to={base+'/quiz'} className="btn btn-secondary">MCQ Practice ({pack.questions.filter(q=>q.type==='mcq').length})</Link>
+                <Link to={base+'/exam/new'} className="btn btn-secondary">Mock Exam</Link>
+                <Link to={`/mocks?subject=${pack.subject.id}`} className="btn btn-secondary">All mock papers</Link>
+                <Link to={`/clutch?subject=${pack.subject.id}`} className="btn btn-secondary">Study plan</Link>
+                <Link to={`/flashcards?subject=${pack.subject.id}`} className="btn btn-secondary">Flashcards ({pack.flashcards.length})</Link>
+                {(pack.formulas.length>0||pack.subject.hasCalculators)&&<Link to={base+'/module/5?tab=formulas'} className="btn btn-secondary">Formulas &amp; Calculators</Link>}
+              </div></details>
 
               {/* Coverage Bar */}
               <div className="stack-sm" style={{ gap: 6 }}>
@@ -110,7 +88,6 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
             </div>
 
             {pack.subject.id==='rm-22hss203'&&<Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>December 2026 exam review</strong><p className="page-subtitle" style={{margin:0}}>Post-exam model answers and self-marking.</p></div><Icon name="arrow-right" size={20}/></Link>}
-            <TopicRequest key={pack.subject.id} subjectId={pack.subject.id}/>
             {/* Content Provenance & Source Errata Warnings */}
             <div className="notice-box info">
               <Icon name="file" size={18} />
@@ -138,15 +115,15 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
 
             {/* 5 Modules Grid */}
             <div className="stack-md">
-              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>Syllabus Modules (1–5)</h2>
-              <div className="grid-2">
+              <h2 style={{ margin: 0, fontSize: '1.2rem', fontWeight: 800 }}>Choose a module</h2>
+              <div className="education-module-list">
                 {pack.modules.map((mod) => {
                   const studied = mod.topics.filter((t) => Boolean(progress.studiedTopicIds[t.id])).length;
                   const modQs = pack.questions.filter((q) => q.moduleNumber === mod.number).length;
                   const pct = mod.topics.length > 0 ? Math.round((studied / mod.topics.length) * 100) : 0;
 
                   return (
-                    <div key={mod.id} className="card stack-sm">
+                    <article key={mod.id} className="card stack-sm education-module-card">
                       <div className="row-between">
                         <span className="badge badge-cobalt">Module {mod.number}</span>
                         <span style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>
@@ -163,8 +140,8 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                         {studied}/{mod.topics.length} topics studied
                       </div>
 
-                      <div className="row-wrap" style={{ gap: 6 }}>
-                        {mod.topics.slice(0, 5).map((t) => (
+                      <details className="education-disclosure"><summary>View all {mod.topics.length} topics</summary><div className="education-topic-links">
+                        {mod.topics.map((t) => (
                           <Link
                             key={t.id}
                             to={`/subject/${pack.subject.id}/module/${mod.number}?topic=${encodeURIComponent(t.id)}`}
@@ -173,31 +150,29 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                             {t.title}
                           </Link>
                         ))}
-                        {mod.topics.length > 5 && (
-                          <span className="badge badge-outline">+{mod.topics.length - 5} more</span>
-                        )}
-                      </div>
+                      </div></details>
 
                       <div className="row-wrap" style={{ marginTop: 'auto', paddingTop: 6 }}>
                         <Link
                           to={`/subject/${pack.subject.id}/module/${mod.number}`}
                           className="btn btn-primary btn-sm"
                         >
-                          <span>Decode Module {mod.number}</span>
+                          <span>Open Module {mod.number}</span>
                           <Icon name="arrow-right" size={15} />
                         </Link>
                         <Link
                           to={`/subject/${pack.subject.id}/bank?mod=${mod.number}`}
                           className="btn btn-secondary btn-sm"
                         >
-                          Module Qs
+                          Practice questions
                         </Link>
                       </div>
-                    </div>
+                    </article>
                   );
                 })}
               </div>
             </div>
+            <details className="card card-compact education-disclosure"><summary>Request missing study material</summary><TopicRequest key={pack.subject.id} subjectId={pack.subject.id}/></details>
           </div>
         );
       }}
