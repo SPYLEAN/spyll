@@ -42,11 +42,15 @@ const SHELL_URLS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) =>
-      Promise.allSettled(SHELL_URLS.map((url) => cache.add(url)))
-    )
-  );
+  event.waitUntil((async()=>{
+    const cache=await caches.open(SHELL_CACHE);
+    const urls=[...new Set(SHELL_URLS)];
+    let next=0;
+    // Limit startup network contention without dropping any offline routes.
+    await Promise.all(Array.from({length:4},async()=>{
+      while(next<urls.length){const url=urls[next++];try{await cache.add(url)}catch{/* best-effort precache, as before */}}
+    }));
+  })());
   self.skipWaiting();
 });
 
