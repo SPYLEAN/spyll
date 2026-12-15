@@ -1156,6 +1156,509 @@ const TOPIC_MAPS:Record<string,Diagram>={
       "Fraud|relationship patterns",
       "Poor|independent records or bulk aggregation"
     ]
+  ],
+  "rm-22hss203-m1-t1-research-objectives-eddh": [
+    "Research objectives",
+    "compare",
+    [
+      "Exploratory|discover insights",
+      "Descriptive|describe characteristics",
+      "Diagnostic|examine frequency/association",
+      "Hypothesis-testing|test proposed relationships"
+    ]
+  ],
+  "rm-22hss203-m1-t2-types-and-approaches": [
+    "Research approaches",
+    "compare",
+    [
+      "Descriptive/analytical|describe or analyse",
+      "Applied/fundamental|solve problem or develop theory",
+      "Quantitative/qualitative|numbers or meanings",
+      "Mixed|combine both approaches"
+    ]
+  ],
+  "rm-22hss203-m1-t3-methods-vs-methodology": [
+    "Methods vs methodology",
+    "compare",
+    [
+      "Methods|tools such as surveys and interviews",
+      "Methodology|rationale for choosing tools",
+      "Fit|question determines approach"
+    ]
+  ],
+  "rm-22hss203-m1-t4-reasoning": [
+    "Ways to reason",
+    "compare",
+    [
+      "Deduction|rule to specific conclusion",
+      "Induction|observations to general pattern",
+      "Abduction|infer plausible explanation from evidence"
+    ]
+  ],
+  "rm-22hss203-m1-t5-eleven-step-process": [
+    "Research process",
+    "flow",
+    [
+      "Problem and literature|define gap",
+      "Hypotheses/design/sample|plan study",
+      "Collection and execution|gather evidence",
+      "Analysis/testing|examine results",
+      "Interpret/report|conclusions and limits"
+    ]
+  ],
+  "rm-22hss203-m1-t6-good-research-and-thinking-barriers": [
+    "Good research and thinking barriers",
+    "compare",
+    [
+      "Purpose/design|clear and suitable",
+      "Evidence|seek counterexamples to confirmation bias",
+      "Judgment|question anchors and groupthink",
+      "Transparency|report limits and verify AI"
+    ]
+  ],
+  "rm-22hss203-m1-t7-literature-discovery": [
+    "Literature discovery",
+    "flow",
+    [
+      "Question|define search",
+      "Discover|find papers and citation links",
+      "Screen|assess relevance",
+      "Verify|read originals and DOI",
+      "Record|gaps, references, AI disclosure"
+    ]
+  ],
+  "rm-22hss203-m1-t8-scientific-method-c-114": [
+    "Scientific method",
+    "flow",
+    [
+      "Question|research problem",
+      "Background|prior evidence",
+      "Hypothesis|testable proposition",
+      "Test/analyse|empirical results",
+      "Conclude/report|replicable and self-correcting"
+    ]
+  ],
+  "rm-22hss203-m1-t9-researcher-as-judge-not-advocate-c-117-c-047": [
+    "Researcher as judge",
+    "compare",
+    [
+      "Competing explanations|consider alternatives",
+      "Bias|acknowledge assumptions",
+      "Contradiction|report opposing findings",
+      "Conclusion|follow evidence"
+    ]
+  ],
+  "rm-22hss203-m1-t10-empirical-research-challenges-in-india-c-116": [
+    "Empirical research challenges",
+    "compare",
+    [
+      "Training|research skills and resources",
+      "Data|reliability and access",
+      "Cooperation|participant or institutional barriers",
+      "Infrastructure|support and facilities"
+    ]
+  ],
+  "rm-22hss203-m2-t1-research-problem-and-design": [
+    "Research blueprint",
+    "flow",
+    [
+      "Source|experience, gap, expert or need",
+      "Problem|focused question",
+      "Design|measurement, collection and analysis",
+      "Evaluate|feasibility and constraints"
+    ]
+  ],
+  "rm-22hss203-m2-t3-design-types": [
+    "Research designs",
+    "compare",
+    [
+      "Exploratory|discover",
+      "Descriptive|describe",
+      "Diagnostic|associations",
+      "Experimental|controlled cause-effect",
+      "Timing|cross-sectional or longitudinal"
+    ]
+  ],
+  "rm-22hss203-m2-t4-experimental-principles-rrl": [
+    "Experimental principles",
+    "compare",
+    [
+      "Randomisation|reduces selection bias",
+      "Replication|estimates variation",
+      "Local control|blocks similar units",
+      "Control group|comparison baseline"
+    ]
+  ],
+  "rm-22hss203-m2-t5-crd-rbd-lsd-factorial": [
+    "Experimental design choices",
+    "compare",
+    [
+      "CRD|random assignment to homogeneous units",
+      "RBD|block one nuisance factor",
+      "Latin square|control two blocking factors",
+      "Factorial|examine factors and interactions"
+    ]
+  ],
+  "rm-22hss203-m2-t6-evaluate-and-redesign": [
+    "Redesign a weak experiment",
+    "flow",
+    [
+      "Diagnose|selection/time confounds",
+      "Baseline|measure before treatment",
+      "Compare|same period and controls",
+      "Randomise/replicate|improve design",
+      "Analyse|uncertainty and limitations"
+    ]
+  ],
+  "rm-22hss203-m2-t7-research-plan": [
+    "Research plan",
+    "flow",
+    [
+      "Problem/objectives|frame question",
+      "Hypotheses/variables|specify measures",
+      "Design/sample|choose strategy",
+      "Collection/analysis|execute and test",
+      "Ethics/limits|disclose constraints"
+    ]
+  ],
+  "rm-22hss203-m2-t8-research-design-in-management-c-133": [
+    "Management research constraints",
+    "compare",
+    [
+      "Change|business conditions evolve",
+      "Assignment|randomisation may be impractical",
+      "Control|organisational resistance",
+      "Alternative|field or quasi-experimental designs"
+    ]
+  ],
+  "rm-22hss203-m2-t9-public-opinion-on-inflation-c-130": [
+    "Stratified inflation survey",
+    "flow",
+    [
+      "Population|define public",
+      "Strata|income, occupation, age or geography",
+      "Sample|random selection within strata",
+      "Analyse|compare experiences"
+    ]
+  ],
+  "rm-22hss203-m2-t10-design-formulation-c-064-c-134": [
+    "Formulate design",
+    "flow",
+    [
+      "Problem|objectives and hypothesis",
+      "Variables/design|choose measures and plan",
+      "Sample/collection|specify procedure",
+      "Analysis|methods and constraints"
+    ]
+  ],
+  "rm-22hss203-m3-t3-rating-and-ranking": [
+    "Rating vs ranking",
+    "compare",
+    [
+      "Rating|graphic or itemised categories",
+      "Likert|agreement levels",
+      "Semantic differential|bipolar adjectives",
+      "Ranking|order alternatives or compare pairs"
+    ]
+  ],
+  "rm-22hss203-m3-t4-scale-construction": [
+    "Scale construction",
+    "compare",
+    [
+      "Arbitrary|researcher judgment",
+      "Thurstone|judge-weighted statements",
+      "Likert|summed responses",
+      "Guttman|cumulative items"
+    ]
+  ],
+  "rm-22hss203-m3-t5-measurement-tool-cdii": [
+    "Concept to index",
+    "flow",
+    [
+      "Concept|digital literacy",
+      "Dimensions|skills, evaluation, safety",
+      "Indicators|observable tasks",
+      "Index|combine scores by stated rule"
+    ]
+  ],
+  "rm-22hss203-m3-t6-instrument-validation": [
+    "Validate an instrument",
+    "flow",
+    [
+      "Define|construct and dimensions",
+      "Draft|neutral items",
+      "Review|experts and pretest",
+      "Pilot|item analysis and reliability",
+      "Revise|use evidence, not rigid thresholds"
+    ]
+  ],
+  "rm-22hss203-m3-t7-reliability-numericals": [
+    "Reliability calculations",
+    "compare",
+    [
+      "Cronbach alpha|k/(k−1) × (1−sum item variance/total variance)",
+      "Split-half|correlate halves",
+      "Correction|2r/(1+r)",
+      "Interpret|reliability alone is not validity"
+    ]
+  ],
+  "rm-22hss203-m3-t8-four-sources-of-measurement-error-c-071": [
+    "Measurement error sources",
+    "compare",
+    [
+      "Respondent|fatigue or unwillingness",
+      "Situation|noise/privacy",
+      "Measurer|inconsistent recording",
+      "Instrument|unclear or biased items"
+    ]
+  ],
+  "rm-22hss203-m3-t9-guttman-and-thurstone-c-081": [
+    "Guttman vs Thurstone",
+    "compare",
+    [
+      "Guttman|cumulative agreement",
+      "Thurstone|judge-assigned scale values",
+      "Score|use specified scoring convention"
+    ]
+  ],
+  "rm-22hss203-m3-t10-semantic-differential-vs-mds-c-147": [
+    "Semantic differential vs MDS",
+    "compare",
+    [
+      "Semantic differential|rate opposite adjective pairs",
+      "MDS|similarity judgments",
+      "Output|attribute profile versus perceptual map"
+    ]
+  ],
+  "rm-22hss203-m4-t1-primary-vs-secondary": [
+    "Primary and secondary data",
+    "compare",
+    [
+      "Primary|collected firsthand for study",
+      "Secondary|existing sources and records",
+      "Quality|reliability, suitability, adequacy"
+    ]
+  ],
+  "rm-22hss203-m4-t2-primary-methods": [
+    "Primary data methods",
+    "compare",
+    [
+      "Observation|record behaviour",
+      "Interview|ask and probe",
+      "Questionnaire/schedule|structured answers",
+      "Other methods|panels, devices, projective tools"
+    ]
+  ],
+  "rm-22hss203-m4-t3-questionnaire-construction": [
+    "Questionnaire design",
+    "flow",
+    [
+      "Objectives|required information",
+      "Items|neutral wording and options",
+      "Order/layout|clear sequence",
+      "Pilot|detect ambiguity and revise"
+    ]
+  ],
+  "rm-22hss203-m4-t4-pilot-study": [
+    "Pilot before main study",
+    "flow",
+    [
+      "Small trial|test completion",
+      "Inspect|unclear questions and missing options",
+      "Revise|technical issues and reliability",
+      "Main study|use improved instrument"
+    ]
+  ],
+  "rm-22hss203-m4-t6-sample-size": [
+    "Sample size calculation",
+    "flow",
+    [
+      "Inputs|Z, p and error e",
+      "Cochran|n₀ = Z²p(1−p)/e²",
+      "Finite correction|n = n₀/[1+(n₀−1)/N]",
+      "Round|final sample size upward"
+    ]
+  ],
+  "rm-22hss203-m4-t7-ai-collection-and-quality": [
+    "AI-assisted collection",
+    "flow",
+    [
+      "Collect|forms, transcription, authorised APIs",
+      "Validate|human checks",
+      "Triangulate|compare survey, records and reviews",
+      "Document|consent and limitations"
+    ]
+  ],
+  "rm-22hss203-m4-t8-schedules-and-their-types-c-156": [
+    "Schedules",
+    "compare",
+    [
+      "Enumerator|records responses",
+      "Observation/interview|direct record",
+      "Rating/document|structured evidence",
+      "Institutional|organisation-level data"
+    ]
+  ],
+  "rm-22hss203-m4-t9-depth-interviews-and-projective-methods-c-085-c-": [
+    "Depth and projective methods",
+    "compare",
+    [
+      "Depth interview|probe motives",
+      "Word/sentence|indirect associations",
+      "Picture/story|elicit interpretations",
+      "Caution|trained interpretation and ethics"
+    ]
+  ],
+  "rm-22hss203-m4-t10-special-data-collection-methods-c-092": [
+    "Special collection methods",
+    "compare",
+    [
+      "Warranty cards|buyer profile",
+      "Audits|stock/purchases",
+      "Panels|behaviour over time",
+      "Devices/content analysis|measurements or coded media"
+    ]
+  ],
+  "rm-22hss203-m4-t11-observation-and-interviews-c-090-c-091": [
+    "Observation vs interview",
+    "compare",
+    [
+      "Observation|structured or unstructured",
+      "Participation|participant/non-participant",
+      "Interview|personal or telephone",
+      "Structure|fixed questions or open probing"
+    ]
+  ],
+  "rm-22hss203-m5-t1-processing-ecct": [
+    "ECCT processing",
+    "flow",
+    [
+      "Edit|check errors and omissions",
+      "Code|assign labels",
+      "Classify|group records",
+      "Tabulate|build tables",
+      "Analyse|interpret"
+    ]
+  ],
+  "rm-22hss203-m5-t3-skewness": [
+    "Skewness",
+    "compare",
+    [
+      "Positive|longer right tail",
+      "Negative|longer left tail",
+      "Symmetric|central measures often close",
+      "Pearson|(mean−mode)/SD or 3(mean−median)/SD"
+    ]
+  ],
+  "rm-22hss203-m5-t5-partial-multiple-correlation": [
+    "Partial and multiple correlation",
+    "compare",
+    [
+      "Partial|control linear effect of other variables",
+      "Multiple R|joint linear association with outcome",
+      "R²|fitted proportion of variation explained"
+    ]
+  ],
+  "rm-22hss203-m5-t6-choose-the-analysis": [
+    "Select statistical analysis",
+    "compare",
+    [
+      "Descriptive|summarise",
+      "t-test/ANOVA|compare means",
+      "Chi-square|categorical association",
+      "Spearman|rank association",
+      "Regression/factor analysis|prediction/dimensions"
+    ]
+  ],
+  "rm-22hss203-m5-t7-python-ai-inference-and-limitations": [
+    "Reproducible Python analysis",
+    "flow",
+    [
+      "Load|pandas read_csv",
+      "Clean|inspect missingness/outliers",
+      "Analyse|describe or regression",
+      "Diagnose|scatterplots/residuals",
+      "Verify|reproduce and document limitations"
+    ]
+  ],
+  "rm-22hss203-m5-t8-field-vs-central-editing-c-049-c-098-c-178": [
+    "Field vs central editing",
+    "compare",
+    [
+      "Field|check soon after collection",
+      "Central|systematic office review",
+      "Goal|resolve omissions and inconsistencies"
+    ]
+  ],
+  "rm-22hss203-m5-t9-coding-and-classification-c-106-c-107": [
+    "Code and classify",
+    "flow",
+    [
+      "Define|dimension and categories",
+      "Code|assign labels to responses",
+      "Check|nonoverlap and coverage",
+      "Classify|group and tabulate"
+    ]
+  ],
+  "rm-22hss203-m5-t10-index-numbers-c-099": [
+    "Index number example",
+    "flow",
+    [
+      "Base value|40",
+      "Current value|50",
+      "Index|50/40 × 100 = 125",
+      "Interpret|25% increase"
+    ]
+  ],
+  "rm-22hss203-m5-t11-time-series-c-173": [
+    "Time series components",
+    "compare",
+    [
+      "Trend|long-term direction",
+      "Seasonal|within-year pattern",
+      "Cyclical|multi-year swings",
+      "Irregular|unexpected changes"
+    ]
+  ],
+  "rm-22hss203-m5-t12-weighted-mean-and-coefficient-of-variation-c-110": [
+    "Weighted mean and CV",
+    "compare",
+    [
+      "Weighted mean|Σwx/Σw",
+      "Range|maximum minus minimum",
+      "CV|SD/mean × 100% for suitable ratio data",
+      "Interpret|relative variability"
+    ]
+  ],
+  "rm-22hss203-m5-t13-normal-distribution-skewness-and-kurtosis-c-112": [
+    "Distribution shape",
+    "compare",
+    [
+      "Normal|symmetric bell shape",
+      "Skewness|asymmetry",
+      "Kurtosis|tail heaviness relative to reference",
+      "Inspect|plots and statistics"
+    ]
+  ],
+  "rm-22hss203-m5-t14-multivariate-analysis-c-109": [
+    "Multivariate methods",
+    "compare",
+    [
+      "Multiple regression|several predictors",
+      "Discriminant|separate groups",
+      "MANOVA|several outcomes",
+      "Canonical|association between variable sets"
+    ]
+  ],
+  "rm-22hss203-m5-t15-measures-of-relationships-c-174": [
+    "Relationship measures",
+    "compare",
+    [
+      "Pearson|linear association",
+      "Spearman|rank association",
+      "Regression|predict response",
+      "Partial/multiple|control variables or joint association"
+    ]
   ]
 };
 export function VisualLesson({pack,topic}:{pack:SubjectPack;topic:TopicItem}){
