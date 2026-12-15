@@ -63,7 +63,7 @@ const template=`
       <div class="swm-controls"><button class="swm-button swm-primary" data-action="toggle">Start</button><button class="swm-button" data-action="reset">Reset</button></div>
       <p class="swm-note">Your countdown stays saved on this browser. Pause whenever you need a break.</p>
     </section>
-    <section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Your sounds</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
+    <details class="swm-guide-inline" hidden><summary>Show me how to use sounds</summary><p>Enable sound, then switch music, rain and wind on or off independently. Adjust each volume or choose a preset. Silent keeps the timer running without sound.</p><p>When a saved Study Space is open, the countdown follows that space. Pause or resume it here or in your workspace. Closing the mixer does not stop the session.</p></details><section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Your sounds</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
       <div class="swm-player" role="group" aria-label="Music player">
       <span class="swm-kicker">NOW PLAYING · SPYLL. RADIO</span>
       <strong class="swm-song-title"></strong><span class="swm-song-count"></span>
@@ -193,7 +193,7 @@ export function mountStudyWithMe(host,options={}){
     $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
     $('[data-action="retry"]').hidden=isExam;
   }
-  function open(){if(!visible||dialog.open||document.querySelector('[aria-modal="true"]:not([hidden]),dialog[open]'))return;try{dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
+  function open(){if(!visible||dialog.open||document.querySelector('[aria-modal="true"]:not([hidden]),dialog[open]'))return;try{const guide=$('.swm-guide-inline');if(import.meta.env.VITE_V2_WELCOME==='true'&&!isExam){guide.hidden=false;if(safeRead('spyll.guide.v2',{}).enabled&&!safeRead('spyll.guide.focus.v2',false)){guide.open=true;safeWrite('spyll.guide.focus.v2',true)}}else{guide.hidden=true;guide.open=false}dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
   function close(){if(dialog.open)dialog.close();draw();}
   function notifyFinish(){
     if(seenCompletion===state.completedAt)return;
