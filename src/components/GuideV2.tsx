@@ -58,7 +58,10 @@ export default function GuideV2(){
    if(!el){setRect(null);setMissing(Date.now()-openedAt>1800);return;}
    setMissing(false);
    if(!found){found=true;el.scrollIntoView({block:'center',inline:'nearest',behavior:'auto'});}
-   const b=el.getBoundingClientRect(),l=Math.max(left+4,b.left-5),t=Math.max(top+4,b.top-5),r=Math.min(left+w-4,b.right+5),bottom=Math.min(top+h-4,b.bottom+5);
+   // In short landscape viewports annotate the primary action rather than the wide action group.
+   const anchor=step!.id==='desk-actions'&&w>=640&&h<=520
+    ?Array.from(el.querySelectorAll<HTMLElement>('a[href],button:not([disabled])')).find(node=>node.getClientRects().length>0&&getComputedStyle(node).visibility!=='hidden')??el:el;
+   const b=anchor.getBoundingClientRect(),l=Math.max(left+4,b.left-5),t=Math.max(top+4,b.top-5),r=Math.min(left+w-4,b.right+5),bottom=Math.min(top+h-4,b.bottom+5);
    if(r<=l||bottom<=t){setRect(null);return;}
    const next={left:l,top:t,width:r-l,height:bottom-t};
    setRect(old=>old&&Object.keys(next).every(k=>Math.abs(old[k as keyof Rect]-next[k as keyof Rect])<1)?old:next);

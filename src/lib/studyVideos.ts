@@ -9,7 +9,6 @@ const mern=(start:number,focus:string):StudyVideo=>({id:'F9gB5b4jgOI',title:'MER
 const story:StudyVideo={id:'JOs-q7rXqdk',title:'4 ways to tell a great story',channel:'TED-Ed',focus:'Storytelling essentials'};
 const interview:StudyVideo={id:'6H3dAFWHRnA',title:'Before the Interview',channel:'University of Toronto Scarborough Career Centre',focus:'Interview preparation · 5:38'};
 export const STUDY_VIDEOS:Record<string,StudyVideo>={
- "rm-22hss203-m5-t5-partial-multiple-correlation":{"id":"UyyWsctkXaw","title":"Statistics 101: Model Building, A Visual Guide to Partial Correlation","channel":"Brandon Foltz","focus":"Partial correlation; multiple correlation remains in the notes"},
  "rm-22hss203-m5-t11-time-series-c-173":{"id":"XwIcOrd3kuk","title":"Time Series Analysis, Part 1","channel":"Raj Jain / Washington University","focus":"Time series foundations; course notes cover prescribed components"},
  "bp-23csede11-m2-t5-command-line-arguments":{"id":"5D7elTp0-xM","title":"How to read command line arguments in Node","channel":"Web Dev Cody","focus":"Reading Node.js command-line arguments"},
  "bcst-22hss101-m5-t7-employment-and-internships":{"id":"vuvEDpAE0wA","title":"How to Search for an Internship or Job","channel":"UMD Career Center","focus":"Internship and job search strategies"},
@@ -154,7 +153,6 @@ export const STUDY_VIDEOS:Record<string,StudyVideo>={
  'rm-22hss203-m1-t3-methods-vs-methodology':rm('TEqYnV6KWfY','Research Methodology 101','Methods and methodology overview'),
  'rm-22hss203-m2-t1-research-problem-and-design':rm('VQbkw-SI8c4','Quantitative Research Design','Research design with examples'),
  'rm-22hss203-m2-t3-design-types':rm('VQbkw-SI8c4','Quantitative Research Design','Types of quantitative research design'),
- 'rm-22hss203-m3-t1-measurement-scales-noir':{id:'KIBZUk39ncI',title:'Scales of Measurement',channel:'Quantitative Specialists',focus:'Nominal, ordinal, interval and ratio'},
  'rm-22hss203-m4-t5-sampling':rm('fSmedyVv-Us','Sampling Methods 101','Probability and non-probability sampling'),
  'bcst-22hss101-m1-t1-communication-and-storytelling':story,
  'bcst-22hss101-m1-t2-building-blocks-of-a-story':story,
@@ -185,6 +183,10 @@ export function videoEmbedUrl(v:StudyVideo){return 'https://www.youtube-nocookie
 export interface ExternalStudyVideo {url:string;title:string;channel:string;focus:string}
 /** Publisher-hosted videos or course pages; no third-party embed or automatic fetch. */
 export const STUDY_EXTERNAL_VIDEOS:Record<string,ExternalStudyVideo>={
+ // The video owner disallows embedding. Keep the original direct watch URL.
+ "rm-22hss203-m5-t5-partial-multiple-correlation":{"url":"https://www.youtube.com/watch?v=UyyWsctkXaw","title":"Statistics 101: Model Building, A Visual Guide to Partial Correlation","channel":"Brandon Foltz","focus":"Partial correlation; multiple correlation remains in the notes. Opens on YouTube because embedding is restricted."},
+ // The previous embed was unavailable in browser QA. Use the publisher lesson with a written alternative.
+ "rm-22hss203-m3-t1-measurement-scales-noir":{"url":"https://stattrek.com/video/measurement-scales.html","title":"Measurement Scales","channel":"Stat Trek","focus":"Nominal, ordinal, interval and ratio; written lesson also available from the publisher."},
  "rm-22hss203-m1-t10-empirical-research-challenges-in-india-c-116":{"url":"https://nptel.ac.in/courses/109107190/lesson/61987","title":"Preparing Schedule and Questionnaire","channel":"NPTEL","focus":"Survey preparation in a health research context; India-specific empirical challenges remain in the notes"},
  "rm-22hss203-m3-t3-rating-and-ranking":{"url":"https://nptel.ac.in/courses/110106514/lesson/365224","title":"Measurement and Scaling: Comparative and Non-Comparative Scaling","channel":"NPTEL","focus":"Rating and ranking approaches"},
  "rm-22hss203-m3-t4-scale-construction":{"url":"https://nptel.ac.in/courses/109105881/lesson/273941","title":"Process of Tool Construction and Standardization","channel":"NPTEL","focus":"Measurement tool construction"},

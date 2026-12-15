@@ -20,5 +20,13 @@ it('covers every published syllabus topic with exactly one selected resource',()
  expect(all.size).toBe(166);
  expect(youtube.length+external.length).toBe(all.size);
  expect(new Set([...youtube,...external])).toEqual(all);
- for(const v of Object.values(STUDY_EXTERNAL_VIDEOS)){const u=new URL(v.url);expect(u.protocol).toBe('https:');expect(['nptel.ac.in','www.nptel.ac.in','ebooks.inflibnet.ac.in','www.ateal.ca','neo4j.com','ed.ted.com','www.mindtools.com']).toContain(u.hostname);expect(v.focus.trim()).not.toBe('');}
+ for(const v of Object.values(STUDY_EXTERNAL_VIDEOS)){const u=new URL(v.url);expect(u.protocol).toBe('https:');expect(['nptel.ac.in','www.nptel.ac.in','ebooks.inflibnet.ac.in','www.ateal.ca','neo4j.com','ed.ted.com','www.mindtools.com','www.youtube.com','stattrek.com']).toContain(u.hostname);expect(v.focus.trim()).not.toBe('');}
+});
+
+it('routes owner-restricted and unavailable embeds to direct publisher resources',()=>{
+ const restricted='rm-22hss203-m5-t5-partial-multiple-correlation',unavailable='rm-22hss203-m3-t1-measurement-scales-noir';
+ expect(STUDY_VIDEOS[restricted]).toBeUndefined();
+ expect(STUDY_EXTERNAL_VIDEOS[restricted].url).toBe('https://www.youtube.com/watch?v=UyyWsctkXaw');
+ expect(STUDY_VIDEOS[unavailable]).toBeUndefined();
+ expect(STUDY_EXTERNAL_VIDEOS[unavailable].url).toBe('https://stattrek.com/video/measurement-scales.html');
 });

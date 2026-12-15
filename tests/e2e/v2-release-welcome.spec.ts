@@ -62,6 +62,13 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    for(const name of ['Pause guide','Focus control','Next','Skip this guide','Turn off guides']){
     await expect(guide.getByRole('button',{name,exact:true})).toBeInViewport({ratio:1});
    }
+   if(width===844&&height===390){
+    await expect.poll(async()=>{
+     const spot=await page.locator('.v2-guide-spot').boundingBox(),card=await guide.boundingBox();
+     if(!spot||!card)return false;
+     return spot.x+spot.width<=card.x||card.x+card.width<=spot.x||spot.y+spot.height<=card.y||card.y+card.height<=spot.y;
+    }).toBe(true);
+   }
    const connector=page.locator('.v2-guide-connector');
    if(await connector.count()){await expect(connector).toHaveAttribute('aria-hidden','true');expect(await connector.evaluate(el=>getComputedStyle(el).pointerEvents)).toBe('none');}
    await testInfo.attach('guide-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('guide.png')}),contentType:'image/png'});

@@ -41,10 +41,22 @@ async function readMedia(page) {
   }
   return states;
 }
+async function playerRestriction(page) {
+  for (const frame of page.frames()) {
+    let host;
+    try { host = new URL(frame.url()).hostname; } catch { continue; }
+    if (!['www.youtube.com','www.youtube-nocookie.com','youtube.com'].includes(host)) continue;
+    const message = await frame.locator('body').innerText({timeout:1500}).catch(()=>'');
+    if (/confirm you.re not a bot|sign in to confirm/i.test(message)) return {status:'provider-access-restricted',reason:'YouTube automated-access verification challenge'};
+    if (/playback on other websites has been disabled/i.test(message)) return {status:'embed-restricted',reason:'Owner disabled embedded playback'};
+    if (/this content isn.t available|video unavailable|this video is unavailable/i.test(message)) return {status:'provider-unavailable',reason:'Player reported unavailable; direct access may vary'};
+  }
+  return null;
+}
 async function clickPlay(page, youtube) {
   for (const frame of page.frames()) {
     if (youtube && !frame.url().includes('youtube-nocookie.com/embed/')) continue;
-    for (const selector of ['button.ytp-large-play-button','button[aria-label="Play"]','button[aria-label^="Play video"]','[role="button"][aria-label="Play"]']) {
+    for (const selector of ['button.ytp-large-play-button','button[aria-label="Play" i]','button[aria-label^="Play video" i]','[role="button"][aria-label="Play" i]','.vjs-big-play-button','.plyr__control--overlaid','[data-plyr="play"]','button[title="Play" i]']) {
       const button = frame.locator(selector).first();
       try {
         if (await button.isVisible()) { await button.click({ timeout: 1500 }); return; }
@@ -76,6 +88,8 @@ async function audit(row, index) {
     const deadline = Date.now() + 18000;
     let clicked = false;
     while (Date.now() < deadline) {
+      const restriction = await playerRestriction(page);
+      if (restriction) { result = { ...row, ...restriction }; break; }
       if (!clicked) { await clickPlay(page, row.kind === 'youtube'); }
       const current = await readMedia(page);
       if (current.some(v => !v.paused && v.ready >= 2)) clicked = true;
@@ -97,7 +111,7 @@ async function audit(row, index) {
   } catch (err) {
     result.reason = String(err.message ?? err).slice(0, 240);
   } finally { await context.close(); }
-  return result;
+  return {...result,index};
 }
 let cursor = 0;
 try {
@@ -114,7 +128,8 @@ try {
   await browser.close();
   results.sort((a,b) => a.url.localeCompare(b.url));
   const passed = results.filter(r => r.status === 'playback-start-confirmed');
-  const summary = { totalResources: queue.length, completedResources: results.length, playbackConfirmed: passed.length, unverified: queue.length - passed.length, confirmedTopics: passed.reduce((n,r) => n+r.topics.length,0), totalTopics: queue.reduce((n,r) => n+r.topics.length,0), results };
+  const statusCounts = results.reduce((acc,r)=>(acc[r.status]=(acc[r.status]??0)+1,acc),{});
+  const summary = { statusCounts, totalResources: queue.length, completedResources: results.length, playbackConfirmed: passed.length, unverified: queue.length - passed.length, confirmedTopics: passed.reduce((n,r) => n+r.topics.length,0), totalTopics: queue.reduce((n,r) => n+r.topics.length,0), results };
   await writeFile(out + '/report.json', JSON.stringify(summary, null, 2));
   console.log('VIDEO_AUDIT_SUMMARY ' + JSON.stringify({ ...summary, results: undefined }));
   if (passed.length !== queue.length) process.exitCode = 1;
