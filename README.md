@@ -17,7 +17,9 @@
 </div>
 
 <!-- SHOWCASE_HERO -->
-[View the original V2 browser screenshots](https://github.com/SPYLEAN/spyll/actions/runs/49581853719#artifacts) · [Screenshot gallery](docs/showcase/README.md)
+![Actual spyll. V2 study desk and LENS annotations](docs/showcase/guide-1440x900.png)
+
+[Explore desktop, mobile, tablet and landscape screenshots](docs/showcase/README.md)
 <!-- /SHOWCASE_HERO -->
 
 > V2 source is merged and CI-verified. The full welcome and walkthrough experience requires a production build with its activation flag enabled. [Release status and caveats](docs/V2_RELEASE_NOTES.md).

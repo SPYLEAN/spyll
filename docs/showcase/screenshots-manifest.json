@@ -1,0 +1,47 @@
+{
+  "run": 49581853719,
+  "commit": "c89ed869451b7e0d2caa531c5ad38cf89cac90e9",
+  "artifact": 16901936211,
+  "files": [
+    {
+      "file": "guide-844x390.png",
+      "sha256": "d03c582810f6e17d5746021e032a1a0c52849655ede25337593f2dc5ed067309"
+    },
+    {
+      "file": "welcome-844x390.png",
+      "sha256": "ca3cd045705517b27b69c81a58c774dd6d856141081262446ebf8c063da960a5"
+    },
+    {
+      "file": "guide-320x568.png",
+      "sha256": "f66ab270e9cf38bc87b8034246c9a65455d6fd43b008a26752d25e7302d21b7c"
+    },
+    {
+      "file": "welcome-320x568.png",
+      "sha256": "1785719f8220e3dbe431d4bf547443ff5c09f2c2feef8e3f990f5f1a8798e33b"
+    },
+    {
+      "file": "guide-390x844.png",
+      "sha256": "2189cb3fd47e4882ffa06a40709fd852245e8825972c479241f0b8849a4620d5"
+    },
+    {
+      "file": "welcome-390x844.png",
+      "sha256": "89ce9b10a1d74eb1b882b6bbbd77a5ea864212df413c486ec21785c0d62e1e2a"
+    },
+    {
+      "file": "guide-768x1024.png",
+      "sha256": "57713cb9f40b614aa9a34ef28f5134aa6c1a29b66127c4ab7aa800e91e13892a"
+    },
+    {
+      "file": "welcome-768x1024.png",
+      "sha256": "395ef1bdc84b7afa4a355d2b5612fda6ae3add87c60b619dfc221c67138be3e2"
+    },
+    {
+      "file": "guide-1440x900.png",
+      "sha256": "fbb2b02a4c424ff373c3a6a5f38ea0c708c779b13fb5caf58d7166b104f7f414"
+    },
+    {
+      "file": "welcome-1440x900.png",
+      "sha256": "494e088cb93780705487dca6dc180fa8c432bb8d6157b7d13972a95c0b847707"
+    }
+  ]
+}
