@@ -12,6 +12,7 @@ import {
   exportLocalBackup,
   getAllAttempts,
   getAllClutchPlans,
+  deleteClutchPlan,
   getAllFlashcardProgress,
   getAllInstalledPacks,
   getAllMistakes,
@@ -87,6 +88,7 @@ interface AppContextValue {
   upsertMistakes: (records: MistakeRecord[]) => Promise<void>;
   upsertFlashcardProgress: (rec: FlashcardProgress) => Promise<void>;
   upsertClutchPlan: (plan: ClutchPlan) => Promise<void>;
+  removeClutchPlan: (id:string)=>Promise<void>;
   exportBackup: () => Promise<SpyllBackupPayload>;
   importBackup: (raw: unknown, mode: 'replace' | 'merge') => Promise<void>;
   resetProgress: (keepPacks: boolean) => Promise<void>;
@@ -470,6 +472,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const removeClutchPlan=useCallback(async(id:string)=>{await deleteClutchPlan(id);setClutchPlans(prev=>prev.filter(p=>p.id!==id))},[]);
+
   const exportBackup = useCallback(() => exportLocalBackup(), []);
 
   const importBackup = useCallback(
@@ -533,6 +537,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     upsertMistakes,
     upsertFlashcardProgress,
     upsertClutchPlan,
+    removeClutchPlan,
     exportBackup,
     importBackup,
     resetProgress,
