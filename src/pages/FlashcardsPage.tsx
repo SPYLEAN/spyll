@@ -1,3 +1,4 @@
+import './education-ux.css';
 import {StudyMoment} from '../components/StudyMoment';
 /**
  * Screen 12: Flashcards — RECALL Engine
@@ -94,7 +95,7 @@ export default function FlashcardsPage() {
       ) : (
         <>
           {/* Filters */}
-          <div className="card card-compact grid-3">
+          <div className="card card-compact stack-sm">
             <select
               className="select"
               aria-label="Subject"
@@ -130,7 +131,7 @@ export default function FlashcardsPage() {
               ))}
             </select>
 
-            <select
+            <details className="education-disclosure"><summary>More flashcard filters{kindFilter!=='all'?' · Active':''}</summary><select
               className="select"
               aria-label="Card type filter"
               value={kindFilter}
@@ -146,7 +147,7 @@ export default function FlashcardsPage() {
               <option value="concept">Concepts</option>
               <option value="short_answer">2-Mark Short Answers</option>
               <option value="qa">Header Recall (5M/10M)</option>
-            </select>
+            </select></details>
           </div>
 
           {/* Deck Status Row */}
@@ -167,7 +168,7 @@ export default function FlashcardsPage() {
                 aria-label={flipped ? 'Flashcard answer shown, press to flip back' : 'Flashcard prompt, press to reveal answer'}
                 onClick={() => setFlipped((f) => !f)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') setFlipped((f) => !f);
+                  if (e.key === 'Enter' || e.key === ' ') {e.preventDefault();setFlipped((f) => !f);}
                 }}
               >
                 <div className="row-between">
