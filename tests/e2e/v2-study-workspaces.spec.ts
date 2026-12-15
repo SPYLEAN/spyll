@@ -14,6 +14,7 @@ for(const width of [390,1280]){
   await page.getByRole('button',{name:'Start / resume timer'}).click();
   await expect(page.getByRole('timer')).not.toHaveText('30:00 remaining',{timeout:5000});
   await page.getByRole('button',{name:'Pause study timer'}).click();
+  await expect(page.getByText('Progress saved on this device',{exact:true})).toBeVisible();
   const paused=await page.getByRole('timer').textContent();
   await page.reload();await expect(page.getByRole('checkbox').first()).toBeChecked();
   await expect(page.getByRole('timer')).toHaveText(paused!);
