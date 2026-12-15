@@ -2,6 +2,8 @@ import { useEffect,useMemo,useState } from 'react';
 import { useApp } from '../context/AppContext';
 import { Link,useRouter } from '../lib/router';
 import { generateClutchPlan } from '../engines/clutchEngine';
+import {validStudySpace} from '../engines/studySpaces';
+import type { ClutchPlan } from '../lib/db';
 import type { StudyRequest } from '../engines/studyIntent';
 
 export function StudyRequestCard({request,onNavigateAway}:{request:StudyRequest;onNavigateAway?:()=>void}){
@@ -33,12 +35,12 @@ export function StudyRequestCard({request,onNavigateAway}:{request:StudyRequest;
       <label className="label" htmlFor="study-request-time">Available minutes{request.minutes===null?' (adjust the suggested 30)':''}</label>
       <input id="study-request-time" className="input" type="number" min={1} max={2880} value={mins||''} onChange={e=>setMins(Number(e.target.value))}/>
     </div></details>
-    {sid&&!pack&&<div className="notice-box info stack-sm"><span>{isOnline?'Download this subject to build the plan from its published notes.':'This subject is not downloaded. Reconnect to access its syllabus.'}</span><button type="button" className="btn btn-primary btn-sm" disabled={!isOnline||busy} onClick={async()=>{setBusy(true);setError('');try{await downloadSubject(sid)}catch{setError('Download failed. Please retry.')}finally{setBusy(false)}}}>{busy?'Downloading…':'Download and prepare'}</button></div>}
+    {sid&&!pack&&<div className="notice-box info stack-sm"><span>{isOnline?'Download this subject to build the plan from its published notes.':'This subject is not downloaded. Reconnect to access its syllabus.'}</span><button type="button" className="btn btn-primary btn-sm" disabled={!isOnline||busy||saving} onClick={async()=>{setBusy(true);setError('');try{await downloadSubject(sid)}catch{setError('Download failed. Please retry.')}finally{setBusy(false)}}}>{busy?'Downloading…':'Download and prepare'}</button></div>}
     {error&&<div role="alert" className="notice-box warning">{error}</div>}
     {plan&&pack&&<><div className="notice-box info"><div><strong>{pack.subject.shortCode} · {module==='all'?'Whole syllabus':'Module '+module} · {total}/{mins} min allocated</strong><p style={{margin:'4px 0 0'}}>{plan.honestNotice}</p></div></div>
       {plan.tasks.map((t,i)=><div key={t.id} className="card card-compact stack-sm"><span className="badge badge-outline">Step {i+1} · {t.estimatedMinutes} min</span><strong>{t.title}</strong><span style={{color:'var(--muted)',fontSize:'0.84rem'}}>{t.subtitle}</span>{t.route&&<Link to={t.route} onClick={onNavigateAway} className="btn btn-sm btn-secondary">Open study material →</Link>}</div>)}
       <label className="stack-sm">Name your study space (optional)<input className="input" maxLength={100} value={name} placeholder={pack.subject.shortCode+' · '+mins+' min'} onChange={e=>setName(e.target.value)}/></label>
-      <button type="button" className="btn btn-primary" disabled={saving||!plan.tasks.length} onClick={async()=>{setSaving(true);setError('');try{const now=new Date().toISOString();const id='space-'+crypto.randomUUID();await upsertClutchPlan({...plan,id,createdAt:now,studySpace:{name:name.trim()||pack.subject.shortCode+' · '+mins+' min',objective:request.query,packVersion:pack.packVersion,updatedAt:now,elapsedSeconds:0,activeTaskId:plan.tasks[0]?.id}});onNavigateAway?.();navigate('/study-spaces?id='+encodeURIComponent(id));}catch{setError('Could not save your study space. Please retry.')}finally{setSaving(false)}}}>{saving?'Saving…':'Save & start studying'}</button>
+      <button type="button" className="btn btn-primary" disabled={saving||!plan.tasks.length} onClick={async()=>{setSaving(true);setError('');try{const now=new Date().toISOString();const id='space-'+crypto.randomUUID();const space:ClutchPlan={...plan,id,createdAt:now,studySpace:{name:name.trim()||pack.subject.shortCode+' · '+mins+' min',objective:request.query.slice(0,2000),packVersion:pack.packVersion,updatedAt:now,elapsedSeconds:0,activeTaskId:plan.tasks[0]?.id}};if(!validStudySpace(space))throw Error('Invalid space');await upsertClutchPlan(space);onNavigateAway?.();navigate('/study-spaces?id='+encodeURIComponent(id));}catch{setError('Could not save your study space. Please retry.')}finally{setSaving(false)}}}>{saving?'Saving…':'Save & start studying'}</button>
       <Link to={`/clutch?subject=${sid}&mins=${mins}${selectedModule?'&mod='+selectedModule:''}`} onClick={onNavigateAway} className="btn btn-secondary">Open in planner without saving a space</Link>
     </>}
   </section>
