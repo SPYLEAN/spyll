@@ -1,16 +1,45 @@
-# spyll.
+<div align="center">
 
-**Your syllabus. Decoded.**
+<img src="public/assets/logos/spyll-wordmark-cobalt.svg" alt="spyll." width="180">
 
-An education-first, offline-capable exam preparation workspace, built by [SPYLEAN](https://spylean.vercel.app/) for students who need a clearer way to study.
+# Your syllabus. Less serious.
 
-[Explore spyll.](https://spyll-sooty.vercel.app/) · [V2 release notes](docs/V2_RELEASE_NOTES.md) · [Verified V2 CI](https://github.com/SPYLEAN/spyll/actions/runs/49581853719)
+**An entire study workflow, not another folder of notes.**
 
-> **V2 launch target: 15 December 2026, 10:30 PM IST.** Source is merged and tested. Full production activation is subject to Vercel deployment availability.
+<img src="public/assets/mascots/spyll-campus-v2.svg" alt="spyll. campus character" width="70"> <img src="public/assets/mascots/spyll-practise-v2.svg" alt="spyll. practice character" width="70"> <img src="public/assets/mascots/spyll-ask-v2.svg" alt="spyll. learning character" width="70">
 
-## Why spyll. exists
+[**Explore the app**](https://spyll-sooty.vercel.app/) · [Product tour](docs/PRODUCT_TOUR.md) · [How it's built](docs/ENGINEERING_DEEP_DIVE.md) · [V2 release notes](docs/V2_RELEASE_NOTES.md)
 
-Exam preparation shouldn't require juggling dozens of PDFs, videos, notes and question banks. spyll. brings them into a focused study workflow: understand a topic, practise it, identify mistakes, revisit weak areas, and prepare within the time you actually have.
+**4 subjects · 166 topics · 824 questions · 509 flashcards**
+
+[![V2 verified candidate](https://img.shields.io/badge/V2-CI%20verified-165DFF?style=flat-square)](https://github.com/SPYLEAN/spyll/actions/runs/49581853719) ![React](https://img.shields.io/badge/React-19-165DFF?style=flat-square) ![TypeScript](https://img.shields.io/badge/TypeScript-strict-165DFF?style=flat-square) ![Offline capable](https://img.shields.io/badge/Offline-capable-FF4F9A?style=flat-square)
+
+</div>
+
+<!-- SHOWCASE_HERO -->
+[View the original V2 browser screenshots](https://github.com/SPYLEAN/spyll/actions/runs/49581853719#artifacts) · [Screenshot gallery](docs/showcase/README.md)
+<!-- /SHOWCASE_HERO -->
+
+> V2 source is merged and CI-verified. The full welcome and walkthrough experience requires a production build with its activation flag enabled. [Release status and caveats](docs/V2_RELEASE_NOTES.md).
+
+## Start exploring
+
+| I want to... | Start here |
+| --- | --- |
+| See what a student experiences | [Product walkthrough and screenshots](docs/PRODUCT_TOUR.md) |
+| Understand the technical decisions | [Engineering deep dive](docs/ENGINEERING_DEEP_DIVE.md) |
+| Inspect academic coverage and question provenance | [Academic content pipeline](docs/CONTENT_SCHEMA.md) · [Source audit](docs/CONTENT_COVERAGE_REPORT.md) |
+| Check what actually passed | [Quality evidence](docs/V2_QUALITY_EVIDENCE.md) |
+| Run the application myself | [Local setup](#run-locally) |
+| See what is new or not yet supported | [Release notes](docs/V2_RELEASE_NOTES.md) |
+
+## The idea
+
+Students rarely struggle because there is no material. They struggle to decide what to read, what to remember, and what to do with the time remaining.
+
+spyll. brings the syllabus, explanations, practice, revision and study planning into one workspace. The same academic topic can be learned from zero, reviewed as headers, practised in a mock exam and returned to through a mistake loop.
+
+![The spyll. study journey: learn, practise, diagnose, revise, repeat](docs/showcase/learning-loop.svg)
 
 ## The December 2026 release
 
@@ -26,41 +55,39 @@ Current academic scope: **JAIN (Deemed-to-be University), B.Tech Computer Scienc
 
 *MCQs are included in the 824 question total. Supplementary practice MCQs are not official university exam questions. Counts come from the [versioned content manifest](public/content/manifest.json), pack v1.2.0.*
 
-## Study your way
+## Inside the product
 
-| Experience | What it does |
+| Experience | What makes it useful |
 | --- | --- |
-| **Decode** | Layered topic notes, definitions, formulas, illustrated explanations, quick revision and headers-only review. |
-| **Exam** | Seeded mock papers, objective grading, descriptive self-assessment, autosave and recovery. |
-| **Loop** | Mistake-focused revision and alternate questions, with retention checks. |
-| **Clutch** | Time-budgeted study plans based on topic priority and prerequisites. |
-| **Recall** | Spaced-repetition flashcards and offline progress. |
-| **Score** | Local study analytics without fabricated readiness guarantees. |
-| **Lens** | Contextual syllabus-grounded help and optional interactive feature guides. |
-| **Watch** | Curated resources mapped to all 166 topics, with explicit consent before embedding and external alternatives. |
-| **Study Spaces** | Personal study organisation, reading checkpoints, focus timer and music. |
-| **Study modes** | Light, Dark, Reading and Stress Mode, designed for different study contexts. |
+| **Decode** | Structured notes, illustrations, definitions, formulas, headers-only and quick revision. |
+| **Exam** | Deterministic papers, objective scoring, separated descriptive self-review, recovery and autosave. |
+| **Loop** | Revisits wrong, skipped, partial and low-confidence answers; alternate questions reinforce concepts. |
+| **Clutch** | Time-budgeted plans that prioritise weak concepts and prerequisites. |
+| **Recall** | Spaced-repetition flashcards with Again, Hard, Good and Easy ratings. |
+| **Lens** | Syllabus-grounded retrieval, contextual help and replayable feature annotations. |
+| **Study Spaces** | Personal workspaces, reading checkpoints, focus timer and music. |
+| **Watch** | Resources mapped to 166 topics; opt-in embeds, direct links and alternatives. |
+| **Study modes** | Light, Dark, Reading and Stress Mode. |
 
-## Engineering
+[Explore the feature-by-feature guide](docs/PRODUCT_TOUR.md).
 
-- React 19, TypeScript, Vite, IndexedDB and service worker caching.
-- Versioned academic packs with SHA-256 checks, schema validation and explicit source/practice distinctions.
-- Offline-capable core study workflows after required content is downloaded.
-- Syllabus-grounded deterministic retrieval; no paid hosted LLM required for core study workflows. Optional local-model experimentation is separate.
-- Optional Supabase-backed Studio and feedback infrastructure; live cloud configuration is deferred. Local sandbox remains available.
-- Responsive browser verification with Chromium and WebKit, reduced-motion support and keyboard interactions.
+## Built deliberately
 
-## Quality evidence
+React 19 + TypeScript + Vite. IndexedDB stores local academic packs and progress. A service worker provides offline-capable study workflows after content download. Deterministic learning engines operate over versioned content; paid hosted AI is not required for core study. Supabase-backed publishing and feedback infrastructure are optional and live provisioning is deferred.
 
-The final V2 candidate [c89ed86](https://github.com/SPYLEAN/spyll/commit/c89ed869451b7e0d2caa531c5ad38cf89cac90e9) passed [CI run 49581853719](https://github.com/SPYLEAN/spyll/actions/runs/49581853719), with:
+[Read the architecture and trade-offs](docs/ENGINEERING_DEEP_DIVE.md).
 
-- 123 unit tests across 29 files.
-- 60 core browser tests and 10 release-welcome tests per engine (Chromium and WebKit).
-- Lighthouse 90+ quality gates with welcome enabled and disabled.
-- Dependency and built-client security audits with zero detected vulnerabilities/secret leaks in those checks.
-- All 166 topic resource mappings validated; real external playback is not certified due to provider restrictions. See the [advisory playback policy](docs/V2_EXTERNAL_VIDEO_RELEASE_POLICY.md).
+## Evidence, not just feature claims
 
-These are automated results, not a guarantee of exam performance, security or compatibility on every physical device.
+| Verified candidate | Result |
+| --- | --- |
+| Unit tests | 123 passed across 29 files |
+| Chromium | 60 core + 10 welcome tests passed |
+| WebKit | 60 core + 10 welcome tests passed |
+| Lighthouse | 90+ gates, welcome enabled and disabled |
+| Dependency and built-client audits | Zero detected vulnerabilities / secret leaks in those checks |
+
+[Final CI run](https://github.com/SPYLEAN/spyll/actions/runs/49581853719) · [What the checks prove and don't prove](docs/V2_QUALITY_EVIDENCE.md). Third-party playback is advisory, not certified. Physical-device validation remains a separate task.
 
 ## Run locally
 
@@ -90,22 +117,20 @@ npx playwright install chromium webkit
 npm run test:e2e
 ```
 
-## Documentation
+## Further reading
 
-- [V2 release notes and limitations](docs/V2_RELEASE_NOTES.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Content schema](docs/CONTENT_SCHEMA.md)
-- [Content coverage report](docs/CONTENT_COVERAGE_REPORT.md)
-- [External video release policy](docs/V2_EXTERNAL_VIDEO_RELEASE_POLICY.md)
-- [Implementation checklist](CHECKLIST.md)
-- [Project engineering guide](AGENTS.md)
+[Architecture](docs/ARCHITECTURE.md) · [Content schema](docs/CONTENT_SCHEMA.md) · [Study with me](docs/STUDY_WITH_ME.md) · [LENS local-model pilot](docs/LENS_LOCAL_MODEL.md) · [Post-exam review](docs/POST_EXAM_REVIEW.md) · [Project engineering guide](AGENTS.md)
 
-## Feedback and future scope
+## Built with students in mind
 
-Try the study experience, share feedback through the in-app feedback channel or GitHub Issues, and tell us what would make exam preparation easier. Please do not post private student records, credentials or copyrighted course materials in public issues.
+Current coverage is limited to JAIN B.Tech CSE, Batch 2024, Semester 5, and the named electives. Other cohorts and institutions are future scope, not a live feature. spyll. is an independent supplementary project, not an official university product or guarantee of exam outcomes.
 
-Current cohort only; expansion to additional years, semesters and institutions is a future goal. No affiliation or endorsement by JAIN University is implied. This is a supplementary student project, not an official exam service.
+Feedback and constructive criticism are welcome through [GitHub Issues](https://github.com/SPYLEAN/spyll/issues) or the in-app feedback channel. Please don't publish private student records, credentials or copyrighted course material. Public repository access does not itself grant an open-source license or redistribution rights.
 
-Academic materials and third-party resources remain subject to their respective rights and permissions. Public repository access does not itself grant an open-source license or permission to redistribute institutional materials.
+<div align="center">
 
-**Built by [SPYLEAN](https://spylean.vercel.app/).**
+**Built by [SPYLEAN](https://spylean.vercel.app/). Built for students.**
+
+[Open spyll.](https://spyll-sooty.vercel.app/) · [Product tour](docs/PRODUCT_TOUR.md) · [Engineering](docs/ENGINEERING_DEEP_DIVE.md)
+
+</div>

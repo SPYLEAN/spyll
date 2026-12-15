@@ -1,0 +1,57 @@
+name: Archive verified V2 showcase screenshots
+on:
+  push:
+    branches: [master]
+    paths: ['.github/workflows/archive-v2-showcase.yml']
+permissions:
+  actions: read
+  contents: write
+jobs:
+  archive:
+    if: github.repository == 'SPYLEAN/spyll'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+      - name: Download exact verified browser artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api /repos/SPYLEAN/spyll/actions/artifacts/16901936211/zip > "$RUNNER_TEMP/v2-showcase.zip"
+      - name: Verify and archive only reviewed screenshots
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, re, zipfile
+          from pathlib import Path
+          approved = json.loads('{"v2-release-welcome-V2-rele-066ca-yout-and-screenshot-844x390/guide.png":{"file":"guide-844x390.png","sha256":"d03c582810f6e17d5746021e032a1a0c52849655ede25337593f2dc5ed067309"},"v2-release-welcome-V2-rele-066ca-yout-and-screenshot-844x390/welcome.png":{"file":"welcome-844x390.png","sha256":"ca3cd045705517b27b69c81a58c774dd6d856141081262446ebf8c063da960a5"},"v2-release-welcome-V2-rele-151c9-yout-and-screenshot-320x568/guide.png":{"file":"guide-320x568.png","sha256":"f66ab270e9cf38bc87b8034246c9a65455d6fd43b008a26752d25e7302d21b7c"},"v2-release-welcome-V2-rele-151c9-yout-and-screenshot-320x568/welcome.png":{"file":"welcome-320x568.png","sha256":"1785719f8220e3dbe431d4bf547443ff5c09f2c2feef8e3f990f5f1a8798e33b"},"v2-release-welcome-V2-rele-664bd-yout-and-screenshot-390x844/guide.png":{"file":"guide-390x844.png","sha256":"2189cb3fd47e4882ffa06a40709fd852245e8825972c479241f0b8849a4620d5"},"v2-release-welcome-V2-rele-664bd-yout-and-screenshot-390x844/welcome.png":{"file":"welcome-390x844.png","sha256":"89ce9b10a1d74eb1b882b6bbbd77a5ea864212df413c486ec21785c0d62e1e2a"},"v2-release-welcome-V2-rele-9a5a9-out-and-screenshot-768x1024/guide.png":{"file":"guide-768x1024.png","sha256":"57713cb9f40b614aa9a34ef28f5134aa6c1a29b66127c4ab7aa800e91e13892a"},"v2-release-welcome-V2-rele-9a5a9-out-and-screenshot-768x1024/welcome.png":{"file":"welcome-768x1024.png","sha256":"395ef1bdc84b7afa4a355d2b5612fda6ae3add87c60b619dfc221c67138be3e2"},"v2-release-welcome-V2-rele-e0e92-out-and-screenshot-1440x900/guide.png":{"file":"guide-1440x900.png","sha256":"fbb2b02a4c424ff373c3a6a5f38ea0c708c779b13fb5caf58d7166b104f7f414"},"v2-release-welcome-V2-rele-e0e92-out-and-screenshot-1440x900/welcome.png":{"file":"welcome-1440x900.png","sha256":"494e088cb93780705487dca6dc180fa8c432bb8d6157b7d13972a95c0b847707"}}')
+          folder = Path('docs/showcase')
+          folder.mkdir(exist_ok=True)
+          with zipfile.ZipFile(Path(os.environ['RUNNER_TEMP']) / 'v2-showcase.zip') as archive:
+              for source, info in approved.items():
+                  data = archive.read(source)
+                  assert data.startswith(b'\x89PNG\r\n\x1a\n'), source
+                  assert hashlib.sha256(data).hexdigest() == info['sha256'], source
+                  (folder / info['file']).write_bytes(data)
+          (folder / 'screenshots-manifest.json').write_text(json.dumps({'run':49581853719,'commit':'c89ed869451b7e0d2caa531c5ad38cf89cac90e9','artifact':16901936211,'files':list(approved.values())},indent=2)+'\n')
+          gallery = folder / 'README.md'
+          intro = gallery.read_text().split('<!-- ARCHIVED_SCREENSHOTS -->')[0]
+          intro = intro.split('A one-time archive job')[0] + 'All PNGs below are exact, hash-verified copies of the reviewed CI artifact.\n\n'
+          for size, name in [('1440x900','Desktop'),('390x844','Mobile'),('768x1024','Tablet'),('320x568','Compact mobile'),('844x390','Landscape')]:
+              intro += f'## {name} ({size})\n\n| Welcome | Interactive guide |\n| --- | --- |\n| ![Welcome {size}](welcome-{size}.png) | ![Guide {size}](guide-{size}.png) |\n\n'
+          gallery.write_text(intro)
+          readme = Path('README.md')
+          content = readme.read_text()
+          hero = '<!-- SHOWCASE_HERO -->\n![Actual spyll. V2 study desk and LENS annotations](docs/showcase/guide-1440x900.png)\n\n[Explore desktop, mobile, tablet and landscape screenshots](docs/showcase/README.md)\n<!-- /SHOWCASE_HERO -->'
+          content, count = re.subn(r'<!-- SHOWCASE_HERO -->.*?<!-- /SHOWCASE_HERO -->',lambda _: hero,content,flags=re.S)
+          assert count == 1
+          readme.write_text(content)
+          PY
+      - name: Publish documentation images without force-pushing
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md docs/showcase/
+          git diff --cached --quiet && exit 0
+          git commit -m "docs: archive authentic V2 product screenshots [skip ci]"
+          git push origin HEAD:refs/heads/master
