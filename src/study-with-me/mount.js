@@ -1,5 +1,6 @@
 import {TIMER_KEY,MIX_KEY,AUDIO_OWNER_KEY,MAX_MINUTES,freshTimer,normalizeTimer,remainingMs,startTimer,pauseTimer,finishTimer,phaseFor,formatCountdown,formatDuration} from './timer.js';
 import {AmbienceMixer,TRACK_TITLES} from './audio.js';
+import {subscribeSpaceTimer,toggleSpaceTimer} from './space-timer.js';
 const ICONS={
  play:'<path d="M9 5l11 7-11 7z" fill="currentColor" stroke="none"/>',
  pause:'<path d="M8 5v14M16 5v14"/>',
@@ -55,7 +56,7 @@ const template=`
   <div class="swm-sheet">
     <header class="swm-header"><div><span class="swm-kicker">SPYLL. / FOCUS ROOM</span><h2 id="swm-title">Study with me.</h2><p>One thing at a time.</p></div><button class="swm-icon" data-action="close" aria-label="Close Study With Me">${icon('close')}</button></header>
     <section class="swm-completion" hidden><span class="swm-kicker">SESSION COMPLETE</span><h3>Session Complete!</h3><img class="swm-celebration-art" src="/assets/mascots/spyll-mascot-blue.svg" alt="" width="104" height="66" loading="lazy"/><p class="swm-celebration-copy">Small win. Big progress.</p><p class="swm-summary"></p><button class="swm-button swm-primary" data-action="retry">Retry Mistakes →</button><button class="swm-button" data-action="reset">New session</button></section>
-    <section class="swm-timer">
+    <section class="swm-timer"><p class="swm-linked-note swm-note" hidden role="status"></p>
       <div class="swm-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="62" class="swm-track"/><circle cx="70" cy="70" r="62" class="swm-progress" pathLength="100"/></svg><div class="swm-ring-content"><span class="swm-phase">DEEP FOCUS FLOW</span><strong class="swm-clock" role="timer" aria-live="off">01:00:00</strong><span class="swm-subtitle">Ready when you are.</span></div></div>
       <div class="swm-presets" role="group" aria-label="Study duration presets"><button class="swm-button" data-preset="60">1 Hour</button><button class="swm-button" data-preset="120">2 Hours</button><button class="swm-button" data-preset="180">3 Hours</button></div>
       <form class="swm-custom"><label for="swm-minutes">Custom minutes</label><div><input id="swm-minutes" type="number" min="1" max="${MAX_MINUTES}" value="60" required inputmode="numeric"/><button class="swm-button" type="submit">Set</button></div></form>
@@ -92,7 +93,7 @@ export function mountStudyWithMe(host,options={}){
   const $=s=>host.querySelector(s), all=s=>Array.from(host.querySelectorAll(s));
   const dialog=$('.swm-dialog'),toast=$('.swm-toast'),minutes=$('#swm-minutes');
   let state=normalizeTimer(safeRead(TIMER_KEY,null)),mix=readMix(),sound=false,destroyed=false,route='/',isExam=false,visible=false,seenCompletion=state.completedAt,pendingSummary=false,toastSession=null,interval=null,soundBusy=false,previousOverflow=null;
-  let radioHidden=false,radioExpanded=false;
+  let radioHidden=false,radioExpanded=false,space=null,spaceSnapshot=null;
   const radio=$('.swm-floating'),dragHandle=$('.swm-drag');
   const positionKey='spyll.radio.position.v1';
   let radioPosition=safeRead(positionKey,null),drag=null,layoutFrame=0;
@@ -163,27 +164,32 @@ export function mountStudyWithMe(host,options={}){
   }
   function draw(){
     drawPlayer();
-    const ms=remainingMs(state),phase=phaseFor(state),complete=Boolean(state.completedAt);
+    const display=space?{duration:space.durationMs,remaining:space.remainingMs,isRunning:false,sessionId:space.id,completedAt:space.remainingMs===0?1:null}:state;
+    const running=space?space.running:state.isRunning;
+    const ms=remainingMs(display),phase=phaseFor(display),complete=Boolean(display.completedAt);
+    host.dataset.spaceLinked=String(Boolean(space));
+    const linkedNote=$('.swm-linked-note');linkedNote.hidden=!space;linkedNote.textContent=space?'Linked to '+space.name+' · one countdown, saved in your Study Space. Duration and reset are managed there.':'';
     const clock=formatCountdown(ms);
-    host.dataset.phase=phase;host.dataset.running=String(state.isRunning);host.dataset.tick=String(state.isRunning&&ms>0&&ms<=60000);
-    dialog.dataset.phase=phase;dialog.dataset.running=String(state.isRunning);dialog.dataset.tick=host.dataset.tick;
+    host.dataset.phase=phase;host.dataset.running=String(running);host.dataset.tick=String(running&&ms>0&&ms<=60000);
+    dialog.dataset.phase=phase;dialog.dataset.running=String(running);dialog.dataset.tick=host.dataset.tick;
     $('.swm-clock').textContent=clock;$('.swm-mini-clock').textContent=clock;
-    $('.swm-phase').textContent=LABELS[phase];$('.swm-mini-title').textContent=complete?'Session complete':'Study with me';
-    $('.swm-progress').style.strokeDashoffset=String(100-100*ms/state.duration);
-    $('.swm-subtitle').textContent=complete?'Time for a break.':state.isRunning?'Focus on the next concept.':state.sessionId?'Paused · resume when ready.':'Ready when you are.';
+    $('.swm-phase').textContent=LABELS[phase];$('.swm-mini-title').textContent=space?'Study Space':complete?'Session complete':'Study with me';
+    $('.swm-progress').style.strokeDashoffset=String(100-100*ms/display.duration);
+    $('.swm-subtitle').textContent=complete?'Time for a break.':running?'Focus on the next concept.':display.sessionId?'Paused · resume when ready.':'Ready when you are.';
     all('[data-action="toggle"]').forEach(b=>{
-      const label=state.isRunning?'Pause':state.sessionId&&!complete?'Resume':'Start';
-      const nextLabel=label+' study timer';if(b.getAttribute('aria-label')!==nextLabel||!b.textContent&& !b.querySelector('svg')){b.setAttribute('aria-label',nextLabel);b.innerHTML=b.classList.contains('swm-icon')?icon(state.isRunning?'pause':'play'):label;}
+      const label=running?'Pause':display.sessionId&&!complete?'Resume':'Start';b.disabled=Boolean(space&&!space.canToggle);
+      const nextLabel=label+' study timer';if(b.getAttribute('aria-label')!==nextLabel||!b.textContent&& !b.querySelector('svg')){b.setAttribute('aria-label',nextLabel);b.innerHTML=b.classList.contains('swm-icon')?icon(running?'pause':'play'):label;}
     });
     all('[data-action="sound"]').forEach(b=>{const label=sound?'Master mute':'Enable ambience';if(b.getAttribute('aria-label')!==label||b.getAttribute('aria-pressed')!==String(sound)){b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',label);b.innerHTML=b.classList.contains('swm-icon')?icon(sound?'sound':'mute'):sound?'Master mute':'Enable sound';}b.disabled=soundBusy;});
     all('[data-action="expand"]').forEach(b=>b.setAttribute('aria-expanded',String(dialog.open)));
     // No accidental duration change while an active/paused session is underway.
     const active=Boolean(state.sessionId&&!complete&&state.remaining>0);
-    const docked=Boolean(state.sessionId||sound||soundBusy);
+    const docked=Boolean(space||state.sessionId||sound||soundBusy);
     host.dataset.docked=String(docked);
     document.documentElement.dataset.swmDocked=String(visible&&docked);
-    all('[data-preset],.swm-custom input,.swm-custom button').forEach(b=>b.disabled=active);
-    $('.swm-completion').hidden=!complete;
+    all('[data-preset],.swm-custom input,.swm-custom button').forEach(b=>b.disabled=Boolean(space)||active);
+    all('[data-action="reset"]').forEach(b=>b.disabled=Boolean(space));
+    $('.swm-completion').hidden=Boolean(space)||!complete;
     $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
     $('[data-action="retry"]').hidden=isExam;
   }
@@ -197,6 +203,7 @@ export function mountStudyWithMe(host,options={}){
   }
   function tick(){
     if(destroyed)return;
+    if(space){toast.hidden=true;draw();return;}
     if(state.isRunning&&remainingMs(state)<=0){
       const latest=normalizeTimer(safeRead(TIMER_KEY,state));
       // Do not overwrite a concurrent pause, reset or new session in another tab.
@@ -212,10 +219,11 @@ export function mountStudyWithMe(host,options={}){
     draw();
   }
   function selectDuration(n,preset){
-    if(state.sessionId&&!state.completedAt&&state.remaining>0)return;
+    if(space||state.sessionId&&!state.completedAt&&state.remaining>0)return;
     state=freshTimer(n,preset);seenCompletion=null;pendingSummary=false;toast.hidden=true;save();syncControls();draw();
   }
   function reset(){
+    if(space)return;
     state=freshTimer(state.duration/60000,state.selectedPreset);seenCompletion=null;pendingSummary=false;toast.hidden=true;save();syncControls();draw();
   }
   async function toggleSound(){
@@ -245,6 +253,7 @@ export function mountStudyWithMe(host,options={}){
       case 'radio-size':radioExpanded=!radioExpanded;draw();break;
       case 'dismiss':toast.hidden=true;toastSession=null;break;
       case 'toggle':
+        if(space){toggleSpaceTimer(space.id);break;}
         if(state.isRunning){state=pauseTimer(state);}
         else{void mixer.unlock();state=startTimer(state,Date.now(),globalThis.crypto?.randomUUID?.()||String(Date.now()));}
         save();draw();break;
@@ -272,6 +281,15 @@ export function mountStudyWithMe(host,options={}){
     if(e.target.id==='swm-track'){chooseTrack(Number(e.target.value));}
     if(e.target.id==='swm-chime'){mix.chime=e.target.checked;saveMix();}
   }
+  function applySpace(){
+    const next=route==='/study-spaces'&&!isExam?spaceSnapshot:null;
+    if(next&&!space&&state.isRunning){state=pauseTimer(state);save();}
+    if(next&&(!space||next.id!==space.id)){pendingSummary=false;toast.hidden=true;}
+    const finished=space&&next&&space.id===next.id&&space.running&&space.remainingMs>0&&next.remainingMs===0;
+    space=next;
+    if(finished&&sound&&mix.chime&&CHANNELS.some(k=>mix.enabled[k]&&mix[k]>0)&&(safeOwner()===owner||safeOwner()===null))mixer.chime();
+    draw();
+  }
   function onStorage(e){
     if(e.key===TIMER_KEY){const previous=state.sessionId;state=normalizeTimer(safeRead(TIMER_KEY,null));if(state.completedAt&&state.sessionId===previous)notifyFinish();else{seenCompletion=state.completedAt;pendingSummary=false;}syncControls();tick();}
     if(e.key===MIX_KEY){mix=readMix();mixer.configure(effectiveMix(mix),mix.track);syncControls();draw();}
@@ -286,13 +304,14 @@ export function mountStudyWithMe(host,options={}){
   window.addEventListener('spyll:focus-open',open);
   dragHandle.addEventListener('pointerdown',startRadioDrag);dragHandle.addEventListener('pointermove',moveRadio);dragHandle.addEventListener('pointerup',endRadioDrag);dragHandle.addEventListener('pointercancel',endRadioDrag);dragHandle.addEventListener('lostpointercapture',endRadioDrag);dragHandle.addEventListener('keydown',radioKeys);window.addEventListener('resize',scheduleRadioLayout);const radioObserver=typeof ResizeObserver==='function'?new ResizeObserver(scheduleRadioLayout):null;radioObserver?.observe(radio);
   document.documentElement.dataset.swmReady='true';
+  const unsubscribeSpace=subscribeSpaceTimer(snapshot=>{spaceSnapshot=snapshot;applySpace();});
   syncControls();tick();interval=setInterval(tick,250);
   return {
     setRoute(path){
       const changed=route!==path;route=path;isExam=path.startsWith('/exam/')&&!path.endsWith('/results');
       visible=path!=='/'&&path!=='/index.html'&&path!=='/roadmap'&&path!=='/studio'&&!path.startsWith('/studio/');
-      host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;draw();
+      host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;applySpace();
     },
-    destroy(){close();onDialogClose();destroyed=true;window.removeEventListener('resize',scheduleRadioLayout);radioObserver?.disconnect();if(layoutFrame)cancelAnimationFrame(layoutFrame);window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+    destroy(){unsubscribeSpace();close();onDialogClose();destroyed=true;window.removeEventListener('resize',scheduleRadioLayout);radioObserver?.disconnect();if(layoutFrame)cancelAnimationFrame(layoutFrame);window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
   };
 }
