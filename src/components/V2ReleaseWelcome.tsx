@@ -38,12 +38,14 @@ export default function V2ReleaseWelcome(){
  if(!allowed||!requested)return null;
  return <dialog ref={dialog} className="v2-welcome" aria-labelledby="v2-welcome-title" data-reduced={settings.reducedMotion||settings.mode==='reading'||settings.mode==='stress'} onCancel={e=>{e.preventDefault();finish(false)}}>
   <div className="v2-welcome-inner">
-   <button type="button" className="btn btn-secondary btn-sm v2-skip" onClick={()=>finish(false)}>Skip intro</button>
+   <header className="v2-welcome-top"><span className="signature-eyebrow">SPYLL. / RELEASE 02</span><button type="button" className="btn btn-secondary btn-sm v2-skip" onClick={()=>finish(false)}>Skip intro</button></header>
+   <div className="v2-welcome-scroll" tabIndex={0} aria-label="V2 introduction and features">
    <div className="v2-welcome-art"><div className="v2-orbit" aria-hidden="true"/><div className="v2-mascot"><LensCharacter size={152} mood="welcome"/></div><span className="v2-stamp">VERSION 02</span></div>
    <div className="v2-welcome-copy"><span className="signature-eyebrow">A NEW CHAPTER / SPYLL.</span><h1 id="v2-welcome-title">Welcome to<br/>spyll. <span>V2</span></h1><p>Less confusion. More learning. Same you.</p></div>
    <section className="v2-highlights" aria-label="What's new in V2">{highlights.map(item=><article key={item.tag}><span>{item.tag}</span><div><h2>{item.title}</h2><p>{item.body}</p></div></article>)}</section>
-   <div className="v2-actions"><button type="button" className="btn btn-primary" onClick={()=>finish(true)}>Show me around</button><button type="button" className="btn btn-secondary" onClick={()=>finish(false)}>Start studying</button></div>
-   <small className="v2-note">Replay the welcome from Coming Soon. Your study progress stays yours.</small>
+   </div>
+   <footer className="v2-welcome-footer"><div className="v2-actions"><button type="button" className="btn btn-primary" onClick={()=>finish(true)}>Show me around</button><button type="button" className="btn btn-secondary" onClick={()=>finish(false)}>Start studying</button></div>
+   <small className="v2-note">Replay the welcome from Coming Soon. Your study progress stays yours.</small></footer>
   </div>
  </dialog>;
 }
