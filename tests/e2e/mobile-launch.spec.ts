@@ -98,3 +98,13 @@ test('mobile landing links to roadmap and study guide is dismissible',async({pag
  await page.reload();await expect(guide).toHaveCount(0);
  await page.getByRole('button',{name:'How to use spyll.'}).click();await expect(guide).toBeVisible();
 });
+
+for(const width of [320,390,430]){
+ test('mobile wordmark returns to public landing at '+width+'px',async({page})=>{
+  await page.setViewportSize({width,height:844});
+  await page.goto('/dashboard');
+  await page.locator('.app-mobile-header').getByRole('link',{name:'spyll. home',exact:true}).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole('heading',{name:'Your syllabus. Less serious.'})).toBeVisible();
+ });
+}
