@@ -1,0 +1,47 @@
+import {useEffect,useRef,useState} from 'react';
+import {useApp} from '../context/AppContext';
+import {useRouter} from '../lib/router';
+import {LensCharacter} from './LensCompanion';
+import './v2-release-welcome.css';
+
+export const V2_WELCOME_KEY='spyll.release.v2.seen';
+const GUIDE_KEY='spyll.lens.guide.v1';
+// The final release build enables the host. Keep the showcase accurate to verified features.
+const highlights=[
+ {tag:'01',title:'Meet Lens',body:'Ask syllabus questions and find relevant study material.'},
+ {tag:'02',title:'A simpler study desk',body:'Learn, revise and practise with fewer distractions.'},
+ {tag:'03',title:'Your focus, your way',body:'Control music, rain and wind independently.'},
+ {tag:'04',title:'Review your exam',body:'Compare available post-exam model answers and estimate your marks.'},
+];
+function seen(){try{return localStorage.getItem(V2_WELCOME_KEY)==='1'}catch{return false}}
+export default function V2ReleaseWelcome(){
+ const {ready,attempts,settings}=useApp();
+ const {pathname,navigate}=useRouter();
+ const [requested,setRequested]=useState(()=>!seen());
+ const dialog=useRef<HTMLDialogElement>(null);
+ const allowed=ready&&!pathname.startsWith('/exam/')&&!pathname.startsWith('/studio')&&!attempts.some(a=>a.timed&&a.phase==='in_progress');
+ useEffect(()=>{const replay=()=>setRequested(true);window.addEventListener('spyll:v2-replay',replay);return()=>window.removeEventListener('spyll:v2-replay',replay)},[]);
+ useEffect(()=>{
+  const node=dialog.current;
+  if(!requested||!allowed||!node)return;
+  let timer:number|undefined;
+  const present=()=>{if(document.querySelector('dialog[open],[aria-modal="true"]:not([hidden])')){timer=window.setTimeout(present,400);return;}try{node.showModal()}catch{setRequested(false)}};
+  const frame=requestAnimationFrame(present);
+  return()=>{cancelAnimationFrame(frame);if(timer!==undefined)clearTimeout(timer);if(node.open)node.close()};
+ },[requested,allowed,pathname]);
+ function finish(tour:boolean){try{localStorage.setItem(V2_WELCOME_KEY,'1');if(tour)localStorage.removeItem(GUIDE_KEY)}catch{}
+  dialog.current?.close();setRequested(false);
+  if(tour){navigate('/dashboard');window.dispatchEvent(new Event('spyll:guide-replay'))}
+ }
+ if(!allowed||!requested)return null;
+ return <dialog ref={dialog} className="v2-welcome" aria-labelledby="v2-welcome-title" data-reduced={settings.reducedMotion||settings.mode==='reading'||settings.mode==='stress'} onCancel={e=>{e.preventDefault();finish(false)}}>
+  <div className="v2-welcome-inner">
+   <button type="button" className="btn btn-secondary btn-sm v2-skip" onClick={()=>finish(false)}>Skip intro</button>
+   <div className="v2-welcome-art"><div className="v2-orbit" aria-hidden="true"/><div className="v2-mascot"><LensCharacter size={152}/></div><span className="v2-stamp">VERSION 02</span></div>
+   <div className="v2-welcome-copy"><span className="signature-eyebrow">A NEW CHAPTER / SPYLL.</span><h1 id="v2-welcome-title">Welcome to<br/>spyll. <span>V2</span></h1><p>Less confusion. More learning. Same you.</p></div>
+   <section className="v2-highlights" aria-label="What's new in V2">{highlights.map(item=><article key={item.tag}><span>{item.tag}</span><div><h2>{item.title}</h2><p>{item.body}</p></div></article>)}</section>
+   <div className="v2-actions"><button type="button" className="btn btn-primary" onClick={()=>finish(true)}>Show me around</button><button type="button" className="btn btn-secondary" onClick={()=>finish(false)}>Start studying</button></div>
+   <small className="v2-note">Replay the welcome from Coming Soon. Your study progress stays yours.</small>
+  </div>
+ </dialog>;
+}
