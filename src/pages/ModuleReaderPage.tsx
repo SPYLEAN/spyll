@@ -166,7 +166,7 @@ export default function ModuleReaderPage({
                 </div>
               </div>
             </dialog>
-            <section className="card card-compact stack-sm education-study-style" aria-label="Study style">
+            <section className="card card-compact stack-sm education-study-style" aria-label="Learning modes and tools">
               <div className="education-mode-buttons" role="group" aria-label="Choose learning mode">
                 <button type="button" className={`btn ${['zero','full'].includes(depth)?'btn-primary':'btn-secondary'}`} aria-pressed={['zero','full'].includes(depth)} onClick={()=>selectDepth('zero',activeTopic.id)}>Learn</button>
                 <button type="button" className={`btn ${['quick','rapid','headers','formulas'].includes(depth)?'btn-primary':'btn-secondary'}`} aria-pressed={['quick','rapid','headers','formulas'].includes(depth)} onClick={()=>selectDepth('quick',activeTopic.id)}>Revise</button>
