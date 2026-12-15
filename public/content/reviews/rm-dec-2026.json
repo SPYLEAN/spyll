@@ -1,0 +1,1168 @@
+{
+  "id": "rm-dec-2026",
+  "subjectId": "rm-22hss203",
+  "title": "Research Methodology · December 2026",
+  "examDate": "15 December 2026",
+  "releaseAt": "2026-12-15T12:00:00+05:30",
+  "maxMarks": 100,
+  "groups": [
+    {
+      "id": "1a",
+      "part": "A",
+      "options": [
+        {
+          "id": "rm-dec26-1a",
+          "label": "1a",
+          "question": "Differentiate between research methods and research methodology.",
+          "marks": 2,
+          "answer": "Research methods are the particular techniques used to collect and analyse data, such as questionnaires, interviews and statistical tests. Research methodology is the systematic rationale and overall approach explaining why those methods are selected and how they address the research problem.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Methods: techniques, with suitable distinction or example",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Methodology: rationale, approach and justification",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1b",
+      "part": "A",
+      "options": [
+        {
+          "id": "rm-dec26-1b",
+          "label": "1b",
+          "question": "List any four sources of a research problem.",
+          "marks": 2,
+          "answer": "Personal or professional experience; gaps identified in existing literature; discussions with experts; conflicts between theory and practice. Other acceptable sources include industry needs and social problems.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "First valid source",
+              "marks": 0.5
+            },
+            {
+              "id": "p2",
+              "text": "Second valid source",
+              "marks": 0.5
+            },
+            {
+              "id": "p3",
+              "text": "Third valid source",
+              "marks": 0.5
+            },
+            {
+              "id": "p4",
+              "text": "Fourth valid source",
+              "marks": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1c",
+      "part": "A",
+      "options": [
+        {
+          "id": "rm-dec26-1c",
+          "label": "1c",
+          "question": "List the four types of measurement scales.",
+          "marks": 2,
+          "answer": "Nominal, ordinal, interval and ratio (NOIR).",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Nominal",
+              "marks": 0.5
+            },
+            {
+              "id": "p2",
+              "text": "Ordinal",
+              "marks": 0.5
+            },
+            {
+              "id": "p3",
+              "text": "Interval",
+              "marks": 0.5
+            },
+            {
+              "id": "p4",
+              "text": "Ratio",
+              "marks": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1d",
+      "part": "A",
+      "options": [
+        {
+          "id": "rm-dec26-1d",
+          "label": "1d",
+          "question": "List any four methods of collecting primary data.",
+          "marks": 2,
+          "answer": "Observation, interview, questionnaire and schedule (enumerator-administered questions). Other appropriate methods such as experiments, projective methods and direct measurement are acceptable.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "First valid method",
+              "marks": 0.5
+            },
+            {
+              "id": "p2",
+              "text": "Second valid method",
+              "marks": 0.5
+            },
+            {
+              "id": "p3",
+              "text": "Third valid method",
+              "marks": 0.5
+            },
+            {
+              "id": "p4",
+              "text": "Fourth valid method",
+              "marks": 0.5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1e",
+      "part": "A",
+      "options": [
+        {
+          "id": "rm-dec26-1e",
+          "label": "1e",
+          "question": "Calculate the mean and the median of the data: 4, 8, 6, 10, 22.",
+          "marks": 2,
+          "answer": "Mean = (4 + 8 + 6 + 10 + 22)/5 = 50/5 = 10.\nSorted observations: 4, 6, 8, 10, 22. Median is the third observation = 8.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Mean calculation and answer",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Ordered data and median",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "part": "B",
+      "options": [
+        {
+          "id": "rm-dec26-2a",
+          "label": "2a",
+          "question": "Differentiate between deductive and inductive reasoning, and contrast both with abduction.",
+          "marks": 5,
+          "answer": "Deduction moves from a general rule to a specific conclusion; a valid argument with true premises guarantees its conclusion. Example: all metals expand on heating; iron is a metal; hence iron expands on heating.\nInduction moves from specific observations to a probable generalisation, which can be revised with further evidence. Example: repeated observed metal samples expand on heating, suggesting metals generally expand.\nAbduction proposes the most plausible explanation for an observed result, not a certain conclusion. Example: a machine overheats; inadequate cooling is a candidate explanation, to be tested against alternatives. Deduction tests implications, induction builds generalisations, and abduction generates explanatory hypotheses.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Deduction direction and certainty",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Induction direction and probabilistic nature",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Abduction as best plausible explanation",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Suitable examples",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Clear contrast of the three",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-2b",
+          "label": "2b",
+          "question": "A college wants to find out why attendance falls in the third semester. Apply the steps of the research process to this problem.",
+          "marks": 5,
+          "answer": "1. Define the problem and objectives: measure the decline and identify likely causes.\n2. Review attendance records and previous studies; propose hypotheses about timetable, commuting, motivation or course difficulty.\n3. Choose a descriptive/analytical mixed-method design; sample third-semester students across sections and compare earlier records where appropriate.\n4. Obtain permission and consent, collect anonymised attendance data and questionnaires/interviews; pilot the instrument.\n5. Analyse attendance percentages and associations with possible causes; code interview themes, interpret limitations and report evidence-based recommendations to the college.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Problem and objective",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Literature and hypotheses",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Design and sample",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Ethical collection",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Analysis, interpretation and recommendations",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "part": "B",
+      "options": [
+        {
+          "id": "rm-dec26-3a",
+          "label": "3a",
+          "question": "Apply an AI literature-discovery tool to the literature-survey step for the topic 'Generative AI in engineering education'.",
+          "marks": 5,
+          "answer": "Illustrative workflow using Elicit (alternatively a suitable tool such as Semantic Scholar or Consensus):\n1. Frame a research question: how does generative AI affect learning outcomes and academic integrity in undergraduate engineering education?\n2. Search using terms such as generative AI, engineering education, AI tutors and learning outcomes. Set relevant date, population and study-type criteria.\n3. Screen abstracts for relevance and quality; extract method, sample, results and limitations into an evidence table. Use citation mapping to find related studies if useful.\n4. Read the original papers and verify authors, DOI, publication details and claims; reject fabricated or irrelevant references.\n5. Compare themes and gaps, e.g. long-term learning effects; record verified citations and disclose AI assistance. No live search or specific findings are claimed in this illustrative answer.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Research question and named tool",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Search terms and criteria",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Screening and evidence extraction",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Original-paper and citation verification",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Synthesis, gaps and disclosure",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-3b",
+          "label": "3b",
+          "question": "Illustrate the characteristics and criteria of good research with the example 'Use of mobile banking apps by college students.",
+          "marks": 5,
+          "answer": "A good study has a clear objective (measure frequency, adoption and barriers to mobile banking), systematic and reproducible procedures (document sampling and questionnaire), appropriate design and representative sampling (include students across years), valid and reliable measures (pilot questions about usage and security perceptions), and ethical, objective analysis (anonymous consent, no account details, report all results and limitations). Conclusions must follow evidence, not the researcher’s preferred result.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Clear, specific objective",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Systematic and replicable procedures",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Suitable design and sampling",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Validity and reliability",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Ethics, objective analysis and justified conclusions",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "part": "B",
+      "options": [
+        {
+          "id": "rm-dec26-4a",
+          "label": "4a",
+          "question": "Apply the concept of hypothesis to write the null (H0) and alternative (H1) hypotheses for an AI tutor and exam scores.",
+          "marks": 5,
+          "answer": "Define the independent variable as use of an AI tutor (AI-tutor group versus comparison group), and the dependent variable as exam score. Let μA and μC be their population mean exam scores.\nH0: μA = μC (AI tutoring has no difference in mean score).\nH1: μA ≠ μC (mean scores differ). If the research question explicitly predicts improvement, H1: μA > μC with H0: μA ≤ μC is also a valid directional formulation. Compare groups under comparable conditions, e.g. using an independent-samples t-test when assumptions are suitable. A significant association alone is not necessarily causal.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Identify independent and dependent variables and groups",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Correct verbal null hypothesis",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Correct verbal alternative hypothesis",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Consistent symbolic formulation",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Suitable comparison or testing interpretation",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-4b",
+          "label": "4b",
+          "question": "Explain the basic principles of experimental design with an example.",
+          "marks": 5,
+          "answer": "The three basic principles are randomisation, replication and local control (RRL). Randomisation assigns experimental units by chance to reduce selection bias. Replication applies treatments to multiple independent units to estimate error and improve precision. Local control groups similar units into blocks so nuisance variation is reduced. Example: to evaluate an AI tutor, block students by prior achievement, randomly assign within each block to AI tutor or comparison group, use many independent students per group, and administer the same test under the same conditions. Compare scores between groups.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Randomisation",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Replication",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Local control/blocking",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Appropriate experimental example",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Application of principles and controlled comparison",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "part": "B",
+      "options": [
+        {
+          "id": "rm-dec26-5a",
+          "label": "5a",
+          "question": "Explain the tests of sound measurement: validity, reliability and practicality.",
+          "marks": 5,
+          "answer": "Validity asks whether an instrument measures the intended construct. Content validity checks coverage, criterion validity compares with an appropriate external criterion, and construct validity checks theoretically expected relationships.\nReliability asks whether scores are consistent under appropriate conditions. Tests include test-retest, parallel forms, split-half and internal consistency (e.g. Cronbach’s alpha).\nPracticality concerns economy, convenience and interpretability. An instrument should be feasible to administer, affordable, understandable and easy to score. A consistent instrument may still measure the wrong construct.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Validity meaning and examples of types",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Reliability meaning and appropriate tests",
+              "marks": 2
+            },
+            {
+              "id": "p3",
+              "text": "Practicality: economy, convenience, interpretation",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-5b",
+          "label": "5b",
+          "question": "Select and apply a suitable method of primary data collection to study the \"study habits\" of first-year engineering students, and justify your choice.",
+          "marks": 5,
+          "answer": "Select a structured questionnaire administered to first-year engineering students. Define study habits as regularity, hours, revision methods, distractions and learning environment. Sample students across sections or branches using stratified random sampling if possible. Prepare clear questions such as daily study hours, frequency of revision and agreement with a fixed study routine; pilot and revise ambiguous items. Obtain informed consent and collect anonymous responses. Summarise frequencies, averages and group differences. A questionnaire is economical, standardised and suitable for many students, but self-report and non-response bias must be acknowledged; follow-up interviews or diaries can supplement it.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Appropriate method and justification",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Population and suitable sampling",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Relevant measurable items",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Pilot, consent and collection procedure",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Analysis and limitations",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "part": "B",
+      "options": [
+        {
+          "id": "rm-dec26-6a",
+          "label": "6a",
+          "question": "Calculate the standard deviation and the coefficient of variation for the following observations: 4, 8, 12, 16, 20.",
+          "marks": 5,
+          "answer": "Mean = 60/5 = 12. Deviations from mean: −8, −4, 0, 4, 8. Squared deviations: 64, 16, 0, 16, 64; sum = 160.\nUsing population/descriptive convention, variance = 160/5 = 32; SD = √32 = 5.6569 ≈ 5.66.\nCV = (SD/mean) × 100 = 47.14%.\nIf a sample convention is explicitly used, s = √(160/4) ≈ 6.32, CV ≈ 52.70%; accept consistent working where the examiner permits this convention.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Mean",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Deviations and squared sum",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "SD formula and variance",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Correct standard deviation",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "CV formula and correct percentage",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-6b",
+          "label": "6b",
+          "question": "Compare primary data and secondary data with their merits and limitations.",
+          "marks": 5,
+          "answer": "Primary data are collected firsthand for the present research question (survey, observation, interview, experiment). Merits: tailored to the objective, control over measurement and collection, potentially current and detailed. Limitations: time, expense, sampling/non-response and measurement errors.\nSecondary data already exist, collected for another purpose (government statistics, journals, records, databases). Merits: cheaper and faster, broad/historical coverage, helpful for comparison and literature review. Limitations: possibly outdated, incompatible definitions, incomplete coverage and uncertain quality. Assess reliability, suitability and adequacy before using them.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Primary vs secondary definitions and examples",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Primary merits",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Primary limitations",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Secondary merits",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Secondary limitations and quality checks",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "part": "B",
+      "options": [
+        {
+          "id": "rm-dec26-7a",
+          "label": "7a",
+          "question": "The marks of 8 students are: 5, 7, 7, 8, 9, 10, 7, 11. Calculate the mean, median, mode and standard deviation",
+          "marks": 5,
+          "answer": "Sorted marks: 5, 7, 7, 7, 8, 9, 10, 11. Sum = 64; mean = 64/8 = 8. Median = (7 + 8)/2 = 7.5. Mode = 7 (three occurrences). Sum of squared values = 538; population variance = 538/8 − 8² = 3.25; SD = √3.25 ≈ 1.80. Equivalently Σ(x−8)² = 26. With explicit sample convention, s = √(26/7) ≈ 1.93.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Mean",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Median with ordered data",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Mode",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Standard deviation formula and squared sum",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Correct SD with consistent convention",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-7b",
+          "label": "7b",
+          "question": "The daily mobile screen time in hours (x) and the sleep duration in hours (y) of five students are: x = 1, 2, 3, 4, 5; y = 8, 7, 7, 5, 4. Fit the regression line of y on x, predict the sleep duration for x = 6, and find the correlation coefficient.",
+          "marks": 5,
+          "answer": "n = 5; Σx = 15, Σy = 31, Σx² = 55, Σy² = 203, Σxy = 83. Means x̄ = 3, ȳ = 6.2.\nSxx = 55 − 15²/5 = 10; Syy = 203 − 31²/5 = 10.8; Sxy = 83 − 15×31/5 = −10.\nSlope b = Sxy/Sxx = −1; intercept a = ȳ − bx̄ = 9.2. Regression: ŷ = 9.2 − x. At x = 6, ŷ = 3.2 hours (extrapolation beyond observed range).\nPearson r = Sxy/√(Sxx Syy) = −10/√108 ≈ −0.9623, indicating strong negative linear association, not proof of causation.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Correct sums/means and centered sums",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Slope",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Intercept and regression line",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Prediction at x = 6",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Correlation coefficient and sign",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "part": "C",
+      "options": [
+        {
+          "id": "rm-dec26-8a",
+          "label": "8a",
+          "question": "Draw a flowchart of the research process and illustrate each step using the real-time problem.",
+          "marks": 10,
+          "answer": "Identify problem → Review literature → Define objectives/hypotheses → Select research design → Choose sample → Collect data → Process/analyse → Test hypotheses where appropriate → Interpret results → Report findings.\nExample: declining attendance among third-semester students. Define the decline and scope; review attendance records and earlier studies; set objectives and hypothesise that timetable/commute affect attendance; select a descriptive/analytical survey design; sample across sections; pilot a questionnaire, collect anonymous attendance records and interviews with consent; clean data and compute attendance rates/associations; compare results with hypotheses, accounting for potential confounders; interpret limitations and recommend feasible interventions; report findings transparently.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Logical flowchart",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Problem definition and literature review applied",
+              "marks": 1.5
+            },
+            {
+              "id": "p3",
+              "text": "Objectives/hypothesis applied",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Design and sampling applied",
+              "marks": 1.5
+            },
+            {
+              "id": "p5",
+              "text": "Ethical data collection",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Processing, analysis and hypothesis testing",
+              "marks": 1.5
+            },
+            {
+              "id": "p7",
+              "text": "Interpretation and report/recommendations",
+              "marks": 1.5
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-8b",
+          "label": "8b",
+          "question": "List the different types of research with suitable examples.",
+          "marks": 10,
+          "answer": "Descriptive: describes existing characteristics, e.g. survey student screen-time. Analytical: evaluates existing evidence, e.g. compare attendance and scores using records. Applied: solves a practical problem, e.g. optimise classroom scheduling. Fundamental: develops general knowledge, e.g. investigate memory mechanisms. Quantitative: uses numeric measures, e.g. analyse exam scores. Qualitative: explores experiences, e.g. interviews on AI anxiety. Conceptual: develops theoretical ideas, e.g. propose a framework for digital literacy. Empirical: tests ideas through observation/experiment, e.g. measure a tutor’s effects. Other valid classifications include exploratory (identify barriers through focus groups), diagnostic (identify associations or causes) and hypothesis-testing/experimental (randomised comparison of tutoring). Categories overlap rather than being mutually exclusive.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Descriptive and analytical with examples",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Applied and fundamental with examples",
+              "marks": 2
+            },
+            {
+              "id": "p3",
+              "text": "Quantitative and qualitative with examples",
+              "marks": 2
+            },
+            {
+              "id": "p4",
+              "text": "Conceptual and empirical with examples",
+              "marks": 2
+            },
+            {
+              "id": "p5",
+              "text": "Further valid types with examples or clear explanation of distinctions",
+              "marks": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "part": "C",
+      "options": [
+        {
+          "id": "rm-dec26-9a",
+          "label": "9a",
+          "question": "Explain the steps involved in the formulation of a research design.",
+          "marks": 10,
+          "answer": "A research design is the blueprint for collecting, measuring and analysing data.\n1. Define the research problem, scope and objectives.\n2. Review literature and establish a conceptual framework.\n3. Specify research questions/hypotheses and operationalise variables.\n4. Choose an appropriate design (exploratory, descriptive, diagnostic or experimental) and approach.\n5. Identify population, sampling frame, sampling method and feasible sample size.\n6. Select data sources and instruments, define measurements and control extraneous factors.\n7. Plan data collection, pilot tools and establish validity/reliability procedures.\n8. Specify analysis and hypothesis tests, coding and treatment of missing data.\n9. Plan ethics, consent, privacy, time, budget and limitations.\n10. Finalise the protocol and refine it through pilot feedback. Example: for an AI-tutor study, specify comparable groups, exam score outcome, assignment procedure and test plan.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Definition and problem/objectives",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Literature and conceptual framework",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Hypotheses and operational variables",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Appropriate design and approach",
+              "marks": 1.5
+            },
+            {
+              "id": "p5",
+              "text": "Population and sampling",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Sources/instruments and controls",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Pilot and quality checks",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Analysis plan",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Ethics, feasibility and final protocol",
+              "marks": 1.5
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-9b",
+          "label": "9b",
+          "question": "Explain rating scales and ranking scales with their merits and demerits.",
+          "marks": 10,
+          "answer": "Rating scales assign each object an independent level of an attribute, e.g. rate each phone’s battery from 1 to 5. Graphic rating marks a continuum; itemised rating uses fixed categories; Likert uses agreement categories; semantic differential uses bipolar adjectives. Merits: easy to administer, measure intensity, allow ties and compare scores. Demerits: response styles (central tendency, leniency, halo bias), subjective interpretation and limited comparability; categories are not automatically equally spaced.\nRanking scales compare objects relative to one another, e.g. order phone brands from most to least preferred. Paired comparison selects one option per pair; rank order sorts all alternatives. Merits: clear preference order and reduced individual rating-scale response style. Demerits: no magnitude of preference, forced distinctions/ties if not permitted, burdensome with many objects. Choice depends on whether absolute evaluations or relative preferences are needed.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Rating definition and example",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Rating techniques",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Rating merits",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Rating demerits",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Ranking definition and example",
+              "marks": 2
+            },
+            {
+              "id": "p6",
+              "text": "Ranking techniques",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Ranking merits",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Ranking demerits",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "part": "C",
+      "options": [
+        {
+          "id": "rm-dec26-10a",
+          "label": "10a",
+          "question": "Explain the scaling procedures and techniques: rating scales (graphic, itemized, Likert, semantic differential) and ranking scales (paired comparison, rank order), and the main scale-construction approaches.",
+          "marks": 10,
+          "answer": "Scaling assigns values/categories to represent an attribute.\nRating: (1) Graphic rating: mark a position on a continuum from poor to excellent. (2) Itemized rating: choose one category, e.g. poor/fair/good/excellent. (3) Likert: agreement with statements from strongly disagree to strongly agree; combine appropriately coded items. (4) Semantic differential: rate between opposite adjectives such as difficult–easy.\nRanking: (5) Paired comparison: choose the preferred option in each pair; n(n−1)/2 pairs. (6) Rank order: arrange alternatives by preference; ranks show order, not distance.\nScale construction: arbitrary (researcher judgment), differential/Thurstone (judges assign scale values to statements), summated/Likert (item analysis and summation), cumulative/Guttman (ordered items with cumulative response pattern), factor scales (derive underlying dimensions from item correlations). Define construct and dimensions, draft items, pilot, test reliability/validity and refine before final use.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Scaling purpose",
+              "marks": 0.5
+            },
+            {
+              "id": "p2",
+              "text": "Graphic rating",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Itemized rating",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Likert",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Semantic differential",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Paired comparison",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Rank order",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Five main construction approaches with explanations",
+              "marks": 3
+            },
+            {
+              "id": "p9",
+              "text": "Pilot/validation procedure",
+              "marks": 0.5
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-10b",
+          "label": "10b",
+          "question": "Develop a measurement instrument to assess 'AI anxiety among engineering students'. Outline the dimensions, items, scale type, LLM-assisted drafting, validation steps and the statistical checks you will carry out.",
+          "marks": 10,
+          "answer": "Define AI anxiety as apprehension about learning, using or being affected by AI. Use four illustrative dimensions with two items each: (1) Learning: “I worry that I will not understand AI tools”; “Learning a new AI tool makes me tense.” (2) Performance: “I worry that AI errors will affect my grades”; “I feel nervous completing AI-supported assignments.” (3) Career: “I worry AI will reduce my job opportunities”; “I fear my skills may become outdated.” (4) Ethics/control: “I worry about losing control of my work when using AI”; “I feel uneasy about privacy when using AI.” Use a five-point Likert response from 1 strongly disagree to 5 strongly agree. Score mean or sum of items after checking dimensionality; higher scores indicate higher self-reported anxiety, not a diagnosis.\nAsk an LLM for candidate items aligned with dimensions; manually remove leading, double-barrelled and biased wording, verify against literature and never provide identifiable responses. Obtain expert review for content validity, cognitive interviews, pilot a diverse engineering sample, revise items and collect informed anonymous consent. Evaluate item-total correlations, internal consistency (alpha or omega per subscale), test-retest reliability where feasible, exploratory factor analysis (KMO/Bartlett checks if appropriate), and confirmatory analysis on a separate sample if sufficient data; examine construct/convergent and discriminant validity and missingness. Report limitations; no real reliability or factor results are claimed.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Construct and meaningful dimensions",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Clear example items",
+              "marks": 2
+            },
+            {
+              "id": "p3",
+              "text": "Scale type, anchors and scoring",
+              "marks": 1.5
+            },
+            {
+              "id": "p4",
+              "text": "LLM-assisted drafting with human verification",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Expert review, pilot and ethics",
+              "marks": 1.5
+            },
+            {
+              "id": "p6",
+              "text": "Reliability, item analysis and validity/factor checks",
+              "marks": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "part": "C",
+      "options": [
+        {
+          "id": "rm-dec26-11a",
+          "label": "11a",
+          "question": "Explain in detail the methods of collecting primary data with their merits and limitations.",
+          "marks": 10,
+          "answer": "Primary data are collected firsthand for the current study.\nObservation: systematically record behaviour/events; structured or unstructured, participant or non-participant. Merit: direct behaviour, less recall bias. Limitation: observer bias, cannot easily reveal motives.\nInterview: personal or telephone questioning, structured/semi-structured. Merit: depth and clarification. Limitation: expensive/time-consuming and interviewer bias.\nQuestionnaire: respondents complete written or online items. Merit: low cost and standardised large-sample data. Limitation: nonresponse, misunderstanding and self-report bias.\nSchedule: trained enumerator asks and records answers. Merit: can reach people who need assistance, more complete answers. Limitation: staffing cost, interviewer influence.\nExperiment/direct measurement: manipulate or measure variables under defined conditions. Merit: precision and stronger causal evidence under proper control. Limitation: artificial settings, cost and ethics constraints. Other valid methods from the course include panels, projective techniques, content analysis of newly collected material and mechanical devices. Select according to objectives, resources and ethics; pilot instruments and standardise collection.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Definition",
+              "marks": 0.5
+            },
+            {
+              "id": "p2",
+              "text": "Observation method, merit and limitation",
+              "marks": 2
+            },
+            {
+              "id": "p3",
+              "text": "Interview method, merit and limitation",
+              "marks": 2
+            },
+            {
+              "id": "p4",
+              "text": "Questionnaire method, merit and limitation",
+              "marks": 2
+            },
+            {
+              "id": "p5",
+              "text": "Schedule or another suitable method with merit and limitation",
+              "marks": 1.5
+            },
+            {
+              "id": "p6",
+              "text": "Additional appropriate method with merit and limitation",
+              "marks": 1.5
+            },
+            {
+              "id": "p7",
+              "text": "Selection/quality considerations",
+              "marks": 0.5
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-11b",
+          "label": "11b",
+          "question": "Discuss the steps in the research process with a suitable example.",
+          "marks": 10,
+          "answer": "Identify problem → Review literature → Define objectives/hypotheses → Select research design → Choose sample → Collect data → Process/analyse → Test hypotheses where appropriate → Interpret results → Report findings.\nExample: declining attendance among third-semester students. Define the decline and scope; review attendance records and earlier studies; set objectives and hypothesise that timetable/commute affect attendance; select a descriptive/analytical survey design; sample across sections; pilot a questionnaire, collect anonymous attendance records and interviews with consent; clean data and compute attendance rates/associations; compare results with hypotheses, accounting for potential confounders; interpret limitations and recommend feasible interventions; report findings transparently.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Problem definition and literature review",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Objectives and hypotheses",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Research design",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Sampling design",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Data collection",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Processing and analysis",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Testing and interpretation",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Report and limitations",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Coherent applied example throughout",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "part": "C",
+      "options": [
+        {
+          "id": "rm-dec26-12a",
+          "label": "12a",
+          "question": "Explain secondary data, list its sources, and state its importance in research.",
+          "marks": 10,
+          "answer": "Secondary data are data already collected by someone else or for an earlier purpose and reused for the present question. Sources: internal records (attendance, sales, administrative databases); published external sources (government census and statistical reports, academic journals, books, industry reports, institutional reports, international organisations); unpublished sources (theses, institutional records and archives); trustworthy public datasets. Importance: saves time and cost, provides background for literature review and problem formulation, supports historical comparisons and trend analysis, helps identify gaps and design primary instruments, permits triangulation with primary findings, and may offer large-scale coverage. Check reliability (who collected it and how), suitability (definitions, population, time and units match), adequacy (enough detail/coverage), currency, possible bias and lawful reuse. E.g. use anonymised college attendance records to contextualise a new student survey.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Definition and distinction",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Internal sources",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Published external sources",
+              "marks": 2
+            },
+            {
+              "id": "p4",
+              "text": "Unpublished/dataset sources",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Importance with multiple explained benefits",
+              "marks": 3
+            },
+            {
+              "id": "p6",
+              "text": "Quality checks/example",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-12b",
+          "label": "12b",
+          "question": "Mini-project: 'Comparison among various brands of mobile phones.' Apply your knowledge of data collection to prepare a data-collection plan stating the variables, the primary and secondary data sources, the methods, the sample and quality checks.",
+          "marks": 10,
+          "answer": "Objective: compare selected phone brands/models in a common price range on value and user experience. Variables: brand/model (nominal), price, battery capacity and runtime, charging time, storage, performance benchmark, camera quality, reliability, service, satisfaction and purchase preference; control price band, model age and usage conditions. Primary sources: users’ questionnaire/interviews and standardised hands-on tests. Secondary sources: manufacturer specifications, dated retailer prices, independent review/benchmark reports and warranty/service documents; distinguish claimed from measured values. Method: define protocol and units, pilot structured survey, test each model under the same conditions, record comparable metrics. Sample: illustrative stratified sample of 100 users, e.g. 25 per each of four brands, and comparable model variants; state this is an assumed design, not collected data. Quality checks: verify specifications across sources, calibrate tests, validate/pilot items, check missing/duplicate/inconsistent entries, anonymise with consent, document sampling bias. Analyse descriptive statistics, satisfaction distributions and comparative tables, avoiding unfair cross-price conclusions.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Clear objective and scope",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Relevant variables and controls",
+              "marks": 2
+            },
+            {
+              "id": "p3",
+              "text": "Primary sources and methods",
+              "marks": 2
+            },
+            {
+              "id": "p4",
+              "text": "Secondary sources and methods",
+              "marks": 1.5
+            },
+            {
+              "id": "p5",
+              "text": "Suitable sample with justification",
+              "marks": 1.5
+            },
+            {
+              "id": "p6",
+              "text": "Quality checks, ethics and comparable analysis",
+              "marks": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "part": "C",
+      "options": [
+        {
+          "id": "rm-dec26-13a",
+          "label": "13a",
+          "question": "Illustrate the mean, median and mode as measures of central tendency, with their merits and limitations.",
+          "marks": 10,
+          "answer": "Mean is the sum divided by the number of observations, x̄=Σx/n. It uses all values, is uniquely defined for numeric data and supports algebraic analysis; it is sensitive to outliers, unsuitable for nominal categories and may be misleading with skewed data. Median is the middle ordered observation (average of two middle observations for even n). It is robust to extremes and useful for ordinal or skewed data; it ignores most magnitudes and has less convenient algebraic properties. Mode is the most frequent value/category. It is useful for nominal data and most common choices; it may be absent or nonunique and ignores most values. Example data 2, 3, 3, 4, 18: mean=6, median=3, mode=3. The outlier 18 raises the mean without changing median or mode.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Mean definition/formula",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Mean merits and limitations",
+              "marks": 2
+            },
+            {
+              "id": "p3",
+              "text": "Median definition/procedure",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Median merits and limitations",
+              "marks": 2
+            },
+            {
+              "id": "p5",
+              "text": "Mode definition",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Mode merits and limitations",
+              "marks": 2
+            },
+            {
+              "id": "p7",
+              "text": "Worked example illustrating measures",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "rm-dec26-13b",
+          "label": "13b",
+          "question": "The time (in minutes) taken by 50 students to complete a test is grouped as: 0-10: 4 students; 10-20: 9; 20-30: 14; 30-40: 15; 40-50: 8. Calculate the mean, median, mode and standard deviation.",
+          "marks": 10,
+          "answer": "Treat classes as continuous intervals of width 10.\nClass | f | midpoint x | fx | fx² | cumulative f\n0–10 | 4 | 5 | 20 | 100 | 4\n10–20 | 9 | 15 | 135 | 2025 | 13\n20–30 | 14 | 25 | 350 | 8750 | 27\n30–40 | 15 | 35 | 525 | 18375 | 42\n40–50 | 8 | 45 | 360 | 16200 | 50\nΣf = 50; Σfx = 1390; Σfx² = 45450.\nMean = 1390/50 = 27.8 min.\nMedian class 20–30 (N/2=25); median = L + [(N/2−cf)/f]h = 20 + [(25−13)/14]×10 ≈ 28.57 min.\nModal class 30–40; mode = L + [(f1−f0)/(2f1−f0−f2)]h = 30 + [(15−14)/(30−14−8)]×10 = 31.25 min.\nPopulation SD = √[Σfx²/N−(Σfx/N)²] = √(909−772.84) = √136.16 ≈ 11.67 min. Values are grouped-data estimates. Explicit sample convention gives √(6808/49) ≈ 11.79 min.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Correct midpoint/frequency working and sums",
+              "marks": 2
+            },
+            {
+              "id": "p2",
+              "text": "Mean formula and answer",
+              "marks": 1.5
+            },
+            {
+              "id": "p3",
+              "text": "Median class, formula and answer",
+              "marks": 2
+            },
+            {
+              "id": "p4",
+              "text": "Modal class, formula and answer",
+              "marks": 2
+            },
+            {
+              "id": "p5",
+              "text": "SD formula and variance",
+              "marks": 1.5
+            },
+            {
+              "id": "p6",
+              "text": "Correct SD with consistent convention",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
