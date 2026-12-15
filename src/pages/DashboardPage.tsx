@@ -4,7 +4,8 @@
  * In Stress Mode, calmly simplifies to ONE clear next action, high-priority topics,
  * optional time remaining display, and supportive microcopy — never anxiety-inducing.
  */
-import { useMemo } from 'react';
+import { useMemo,useState } from 'react';
+import {LensWelcome} from '../components/LensWelcome';
 import {publishedCatalogue} from '../lib/publishedCatalogue';
 import { useApp } from '../context/AppContext';
 import { Link } from '../lib/router';
@@ -30,6 +31,7 @@ export default function DashboardPage() {
     flashcardProgress,
   } = useApp();
 
+  const [showMobileExtras,setShowMobileExtras]=useState(false);
   const subjects = manifest?.subjects ?? publishedCatalogue.subjects;
   const announcements=manifest?.announcements??publishedCatalogue.announcements;
   const relevantSubjects = useMemo(
@@ -189,6 +191,7 @@ export default function DashboardPage() {
   // STANDARD LIGHT / DARK / READING DASHBOARD
   return (
     <div className="stack-lg signature-desk">
+      <LensWelcome/>
       {/* Signature study desk */}
       <div className="signature-hero">
         <div className="signature-hero-copy stack-sm">
@@ -243,6 +246,9 @@ export default function DashboardPage() {
         <Link to={nextExam?`/ask?subject=${nextExam.id}`:'/ask'}><span className="signature-path-icon"><Icon name="search" size={21}/></span><span><strong>Ask</strong><small>Clear a doubt</small></span><span aria-hidden="true">↗</span></Link>
       </nav>
 
+      <nav className="mobile-study-essentials" aria-label="Essential study tools"><Link to="/headers" className="card card-compact"><Icon name="file" size={22}/><strong>Headers</strong><small>Quick revision</small></Link><Link to="/mocks" className="card card-compact"><Icon name="graduation" size={22}/><strong>Mock exams</strong><small>Test yourself</small></Link><Link to="/flashcards" className="card card-compact"><Icon name="brain" size={22}/><strong>Flashcards</strong><small>Remember more</small></Link><Link to="/offline" className="card card-compact"><Icon name="upload" size={22}/><strong>Offline</strong><small>Save your subjects</small></Link></nav>
+      <button type="button" className="btn btn-secondary mobile-extra-toggle" aria-expanded={showMobileExtras} onClick={()=>setShowMobileExtras(v=>!v)}>{showMobileExtras?'Hide study details':'More study tools & progress'}</button>
+      <div className={`dashboard-extra stack-lg${showMobileExtras?' mobile-expanded':''}`}>
       {/* Announcements */}
       {announcements && announcements.length > 0 && (
         <div className="notice-box info">
@@ -420,6 +426,7 @@ export default function DashboardPage() {
           })}
         </div>
       </section>
+      </div>
     </div>
   );
 }
