@@ -167,7 +167,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <header className="app-mobile-header">
         <div className="row mobile-header-brand">
           {subjectMatch&&pathname!==`/subject/${subjectMatch[1]}`&&<Link to={`/subject/${subjectMatch[1]}`} className="btn-icon" aria-label="Back to subject"><span aria-hidden="true">←</span></Link>}
-          <Link to="/dashboard" aria-label="spyll. home"><Wordmark mode={settings.mode} height={24}/></Link>
+          <Link to="/" aria-label="spyll. home"><Wordmark mode={settings.mode} height={24}/></Link>
         </div>
         <div className="row mobile-header-actions" style={{ gap: 6 }}>
           <button type="button" className="btn-icon mobile-focus-entry" aria-label="Open Study With Me" title="Study With Me" aria-haspopup="dialog" onClick={()=>window.dispatchEvent(new Event('spyll:focus-open'))}><Icon name="timer" size={20}/></button>
