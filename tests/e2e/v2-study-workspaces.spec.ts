@@ -11,9 +11,19 @@ for(const width of [390,1280]){
   await expect(page).toHaveURL(/\/study-spaces\?id=space-/);
   const checkbox=page.getByRole('checkbox').first();await checkbox.check();
   await expect(page.getByText(/1\/\d+ completed/)).toBeVisible();
+  await page.getByRole('button',{name:'Start / resume timer'}).click();
+  await expect(page.getByRole('timer')).not.toHaveText('30:00 remaining',{timeout:5000});
+  await page.getByRole('button',{name:'Pause study timer'}).click();
+  const paused=await page.getByRole('timer').textContent();
   await page.reload();await expect(page.getByRole('checkbox').first()).toBeChecked();
-  await page.getByRole('link',{name:'Back to My Study Spaces'}).click();
+  await expect(page.getByRole('timer')).toHaveText(paused!);
+  await page.getByRole('button',{name:'Back to My Study Spaces'}).click();
   await expect(page.getByRole('link',{name:'Continue studying'})).toBeVisible();
+  const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Export study spaces',exact:true}).click();
+  const file=await downloaded;const path=await file.path();
+  await page.locator('input[type=file][accept=".json,application/json"]').setInputFiles(path!);
+  await expect(page.getByRole('status').filter({hasText:'Restored 1 study space(s)'})).toBeVisible();
+  await expect(page.getByRole('link',{name:'Continue studying'})).toHaveCount(2);
  });
 }
 test('Lens automatically applies mark and module filters',async({page})=>{
