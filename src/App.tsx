@@ -12,6 +12,7 @@ const GlobalSearchModal = lazy(()=>import('./components/GlobalSearchModal').then
 import { SpillLauncher } from './components/SpillLauncher';
 
 // Eagerly loaded tiny landing view; all other screens & Studio are lazy-split!
+const PaperReviewPage = lazy(() => import('./pages/PaperReviewPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 const LandingPage = lazy(() => import('./pages/LandingPage'));
 const MockLibraryPage = lazy(() => import('./pages/MockLibraryPage'));
@@ -93,6 +94,8 @@ function AppRoutes() {
 
   if (pathname === '/dashboard') {
     page = <DashboardPage />;
+  } else if (pathname === '/review/rm-dec-2026') {
+    page = <PaperReviewPage />;
   } else if (pathname === '/mocks') {
     page = <MockLibraryPage />;
   } else if (pathname === '/headers') {

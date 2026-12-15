@@ -133,3 +133,5 @@
  html[data-swm-radio="true"] .app-main{padding-bottom:190px}
  html[data-swm-radio-expanded="true"] .app-main{padding-bottom:380px}
 }
+
+.swm-sound-options{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:10px;min-width:0}.swm-sound-options summary{font-weight:800;cursor:pointer;min-height:44px;display:list-item;padding:10px 2px}.swm-sound-options[open]{display:grid;gap:10px}.swm-sound-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.swm-sound-channel{grid-template-columns:minmax(0,1fr) auto auto}.swm-sound-channel .swm-button{min-width:54px}.swm-sound-channel input{grid-column:1/-1}.swm-sound-options select{width:100%}
