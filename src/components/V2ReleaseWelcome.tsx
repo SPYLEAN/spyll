@@ -19,7 +19,7 @@ function seen(){try{return localStorage.getItem(V2_WELCOME_KEY)==='1'}catch{retu
 export default function V2ReleaseWelcome(){
  const {ready,attempts,settings}=useApp();
  const {pathname,navigate}=useRouter();
- const [requested,setRequested]=useState(()=>!seen());
+ const [requested,setRequested]=useState(()=>{try{return !seen()||sessionStorage.getItem('spyll.release.v2.replay')==='1'}catch{return !seen()}});
  const dialog=useRef<HTMLDialogElement>(null);
  const allowed=ready&&!pathname.startsWith('/exam/')&&!pathname.startsWith('/studio')&&!attempts.some(a=>a.timed&&a.phase==='in_progress');
  useEffect(()=>{const replay=()=>setRequested(true);window.addEventListener('spyll:v2-replay',replay);return()=>window.removeEventListener('spyll:v2-replay',replay)},[]);
@@ -31,7 +31,7 @@ export default function V2ReleaseWelcome(){
   const frame=requestAnimationFrame(present);
   return()=>{cancelAnimationFrame(frame);if(timer!==undefined)clearTimeout(timer);if(node.open)node.close()};
  },[requested,allowed,pathname]);
- function finish(tour:boolean){try{localStorage.setItem(V2_WELCOME_KEY,'1');}catch{}
+ function finish(tour:boolean){try{sessionStorage.removeItem('spyll.release.v2.replay');localStorage.setItem(V2_WELCOME_KEY,'1');}catch{}
   dialog.current?.close();setRequested(false);
   if(tour){writeGuideMemory({...readGuideMemory(),enabled:true,seen:[],positions:{}});requestGuide('enable');navigate('/dashboard')}
  }
