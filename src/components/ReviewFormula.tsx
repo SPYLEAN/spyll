@@ -4,15 +4,15 @@ import './review-formulas.css';
 type Step={title:string;formula:string;working:string;result:string;hint:string};
 type Resource={title:string;provider:string;kind:'Article'|'Video';url:string};
 type Solution={title:string;steps:Step[];headers?:string[];rows?: (string|number)[][];note?:string;resources:Resource[]};
-const center:Resource={title:'Mean, median and mode',provider:'Khan Academy',kind:'Video',url:'https://www.khanacademy.org/v/statistics-intro-mean-median-and-mode'};
+const center:Resource={title:'Mean, median and mode',provider:'Khan Academy',kind:'Video',url:'https://www.khanacademy.org/math/probability/descriptive-statistics/central-tendency/v/statistics-intro-mean-median-and-mode'};
 const centerRead:Resource={title:'Measures of the center of data',provider:'OpenStax',kind:'Article',url:'https://openstax.org/books/introductory-statistics-2e/pages/2-5-measures-of-the-center-of-the-data'};
-const sd:Resource={title:'Population standard deviation',provider:'Khan Academy',kind:'Video',url:'https://www.khanacademy.org/v/population-standard-deviation'};
+const sd:Resource={title:'Population standard deviation',provider:'Khan Academy',kind:'Video',url:'https://en.khanacademy.org/math/ka-math-class-11/x0419e5b3b578592a%3Astatistics-ncert-new/x0419e5b3b578592a%3Avariance-and-standard-deviation/v/population-standard-deviation'};
 const spread:Resource={title:'Measures of spread and grouped data',provider:'OpenStax',kind:'Article',url:'https://openstax.org/books/introductory-statistics-2e/pages/2-7-measures-of-the-spread-of-the-data'};
 const cv:Resource={title:'Coefficient of variation',provider:'NIST',kind:'Article',url:'https://itl.nist.gov/div898/software/dataplot/refman2/auxillar/coefvari.htm'};
-const regression:Resource={title:'Regression line example',provider:'Khan Academy',kind:'Video',url:'https://www.khanacademy.org/math/statistics-probability/describing-relationships-quantitative-data/residuals-least-squares-rsquared/v/regression-line-example'};
+const regression:Resource={title:'Regression line example',provider:'Khan Academy',kind:'Video',url:'https://www.khanacademy.org/math/probability/regression/regression-correlation/v/regression-line-example'};
 const regressionRead:Resource={title:'The regression equation and correlation',provider:'OpenStax',kind:'Article',url:'https://openstax.org/books/introductory-statistics-2e/pages/12-3-the-regression-equation'};
-const grouped:Resource={title:'Grouped-data mean, median and mode',provider:'YouTube',kind:'Video',url:'https://www.youtube.com/watch?v=SFyCbIOFNZ0'};
-const groupedSD:Resource={title:'Standard deviation and variance (continuous data)',provider:'Khan Academy',kind:'Video',url:'https://www.youtube.com/watch?v=lh3t60hjII8'};
+const grouped:Resource={title:'Grouped mean, median, mode, variance and SD',provider:'YouTube',kind:'Video',url:'https://www.youtube.com/watch?v=l5bGQjfaJBQ'};
+const groupedRead:Resource={title:'Grouped frequency formulas and examples',provider:'Math Is Fun',kind:'Article',url:'https://www.mathsisfun.com/data/frequency-grouped-mean-median-mode.html'};
 const step=(title:string,formula:string,working:string,result:string,hint:string):Step=>({title,formula,working,result,hint});
 const solutions:Record<string,Solution>={
  '1e':{title:'Find the centre of five observations',steps:[
@@ -38,7 +38,7 @@ const solutions:Record<string,Solution>={
  step('Find the mean','x̄ = Σfm / N','1390 / 50','27.8 min','Multiply each class midpoint by its frequency, then divide by total frequency.'),
  step('Find the median','Median = L + [(N/2 − CF) / f] × h','20 + [(25 − 13) / 14] × 10','28.57 min','The 25th observation lies in 20–30. L = 20, preceding CF = 13, class frequency = 14, width h = 10.'),
  step('Find the mode','Mode = L + [(f₁ − f₀) / (2f₁ − f₀ − f₂)] × h','30 + [(15 − 14) / (30 − 14 − 8)] × 10','31.25 min','Modal class 30–40 has the largest frequency (15). Previous f₀ = 14, next f₂ = 8.'),
- step('Find standard deviation','σ = √[Σfm² / N − (Σfm / N)²]','√(45450 / 50 − 27.8²) = √136.16','11.67 min','Use class midpoints to estimate the variance and take its square root.')],note:'Grouped statistics are estimates, not exact raw-data statistics. With sample convention, s ≈ 11.79 min.',resources:[grouped,groupedSD,spread]},
+ step('Find standard deviation','σ = √[Σfm² / N − (Σfm / N)²]','√(45450 / 50 − 27.8²) = √136.16','11.67 min','Use class midpoints to estimate the variance and take its square root.')],note:'Grouped statistics are estimates, not exact raw-data statistics. With sample convention, s ≈ 11.79 min.',resources:[grouped,groupedRead,spread]},
  '13a':{title:'The three measures of central tendency',steps:[
  step('Mean','x̄ = Σx / n','Example: (2 + 3 + 3 + 8) / 4','4','Uses all observations, but extreme values can pull it away from the centre.'),
  step('Median','Middle ordered value(s)','(3 + 3) / 2','3','For even n, average the two central values.'),
