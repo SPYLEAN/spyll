@@ -12,3 +12,6 @@ Before release:
 - Confirm no production deployment until the owner approves the combined release.
 
 No claim that the complete platform-wide guide is implemented by this component.
+
+## Follow-up: focus and display-mode tour
+The dashboard adds two contextual steps for the focus room and display modes. The focus room guide is inline inside the native dialog so the main guide remains suppressed during modal use; it is replayable without changing progress or playing audio. Mobile users can expand the display-mode explanation. The Settings guide separately explains ASK Study Mode.

@@ -40,6 +40,8 @@ Explore [LensCompanion](../src/components/LensCompanion.tsx), [AskWorkspace](../
 
 Study Spaces preserve individual plans and reading checkpoints. Study With Me offers a focus timer and music controls; Reading and Stress Mode simplify the interface. Offline downloads allow installed academic content to remain useful without a connection.
 
+The Focus Room has a dedicated LENS walkthrough covering the nine-track radio, individual music/rain/wind controls, sound presets, timer and movable overlay. Display modes are introduced in the dashboard tour and mobile menu. [Focus Room and display modes](FOCUS_ROOM_GUIDE.md).
+
 Explore [StudySpacesPage](../src/pages/StudySpacesPage.tsx), [StudyWithMe](../src/components/StudyWithMe.tsx), [ModeSwitcher](../src/components/ModeSwitcher.tsx), and [OfflineDownloadsPage](../src/pages/OfflineDownloadsPage.tsx).
 
 ## 07 / Go beyond the notes

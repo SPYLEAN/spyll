@@ -9,7 +9,9 @@ export function guideFor(path:string,search:string,subject:string):GuidePage|nul
  if(path==='/dashboard')return {id:'desk',next:'/subjects',steps:[
  s('desk-actions','.signature-hero .signature-hero-actions','Your study desk','Start with the next exam, open a focused study plan, or ask Lens a doubt.'),
  s('desk-spaces','[aria-label="My Study Spaces"]','Pick up where you stopped','Saved spaces restore your tasks, remaining time and learning position.'),
- s('desk-review','a[href="/review/rm-dec-2026"]','Review after the exam','Compare the available model answers and estimate your marks. This is an unofficial self-review.')]};
+ s('desk-review','a[href="/review/rm-dec-2026"]','Review after the exam','Compare the available model answers and estimate your marks. This is an unofficial self-review.'),
+ s('desk-focus','.mobile-focus-entry,.swm-clock-button','Find your focus room','Open Study with me for nine lo-fi tracks, a movable radio, rain, wind and a saved countdown. Try the guided tour inside.'),
+ s('desk-modes','.desktop-topbar [aria-label="Product display mode"],[aria-label="Open menu and mode switcher"]','Make spyll yours','Light for clarity, Dark for low light, Reading for comfortable notes, Stress for fewer distractions. On mobile, open the menu to switch.')]};
  if(path==='/subjects')return {id:'subjects',next:base,steps:[
  s('subject-search','#subject-search','Find your subject','Search by subject name or code. Elective options are just below.'),
  s('subject-open','.education-module-card a[href^="/subject/"]','Open a subject','Choose any available subject. Opening it takes you to its modules and learning tools.')]};
@@ -46,7 +48,7 @@ export function guideFor(path:string,search:string,subject:string):GuidePage|nul
  if(path==='/flashcards')return {id:'flashcards',steps:[s('flashcards','.app-main .page-header','Recall before you reveal','Choose your subject and module, try recalling the answer, then flip the card.')]};
  if(path==='/offline')return {id:'offline',next:'/settings',steps:[s('offline','.app-main .page-header','Learn without internet','Download course packs while online and keep your study materials available locally.')]};
  if(path==='/review/rm-dec-2026')return {id:'review',steps:[s('review','.paper-review header','Check your exam','Choose the OR option you attempted and award marks for matching answer points. The estimate is not a university result.')]};
- if(path==='/settings')return {id:'settings',steps:[s('settings','.app-main .page-header','Make spyll yours','Choose reading comfort, reduced motion and local backups. You can also pause or replay the guide here.')]};
+ if(path==='/settings')return {id:'settings',steps:[s('settings','.app-main .page-header','Make spyll yours','Choose reading comfort, reduced motion and local backups. You can also pause or replay the guide here.'),s('settings-study-mode','#study-mode-sel','Choose your learning style','ASK Study Mode changes answer presentation: Standard, Focus, Simple or Exam Prep. It is separate from the visual theme.')]};
  if(path==='/mistakes'||path==='/loop'||path==='/progress'||path==='/clutch')return {id:path.slice(1),steps:[s(path.slice(1),'.app-main .page-header','Improve with your own progress','Review weak topics and saved practice, or organise a focused study plan.')]};
  return null;
 }

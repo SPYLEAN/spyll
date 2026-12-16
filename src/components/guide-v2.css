@@ -34,3 +34,5 @@
 @media(max-height:600px){.v2-guide-panel{padding:8px;gap:5px}.v2-guide-head h2{margin-top:2px}.v2-guide-description p{line-height:1.35}}
 @media(max-width:360px){.v2-guide-panel{padding:8px;gap:5px}.v2-guide-head{gap:5px}.v2-guide-actions .btn{padding-inline:8px}}
 @media(prefers-reduced-motion:reduce){.v2-guide-layer *{animation:none!important;transition:none!important}}
+
+.mode-guide{margin-top:8px}.mode-guide summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}.mode-guide p{margin:4px 0;line-height:1.4}

@@ -18,7 +18,7 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await expect(guide.getByRole('heading',{name:'Your study desk'})).toBeVisible();
    await guide.getByRole('button',{name:'Next',exact:true}).click();
    await expect(guide.getByRole('heading',{name:'Pick up where you stopped'})).toBeVisible();
-   await expect(guide.locator('.v2-guide-eyebrow')).toContainText('2/3');
+   await expect(guide.locator('.v2-guide-eyebrow')).toContainText('2/5');
    await guide.getByRole('button',{name:'Pause guide'}).click();await expect(guide).toHaveCount(0);
    await page.reload();await expect(guide).toHaveCount(0);
    await page.getByRole('button',{name:'Show me how',exact:true}).click();
@@ -74,6 +74,42 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await testInfo.attach('guide-'+width+'x'+height,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('guide.png')}),contentType:'image/png'});
   });
  }
+
+ test('focus room guide shows live controls without starting audio or altering a timer',async({page})=>{
+   await page.setViewportSize({width:390,height:844});
+   await page.addInitScript(()=>{localStorage.setItem('spyll.release.v2.seen','1');localStorage.setItem('spyll.guide.v2',JSON.stringify({enabled:true,seen:[],positions:{desk:3}}));});
+   await page.goto('/dashboard');
+   const guide=page.getByRole('region',{name:'Lens interactive guide'});
+   await expect(guide.getByRole('heading',{name:'Find your focus room'})).toBeVisible();
+   await expect(page.locator('html')).toHaveAttribute('data-swm-ready','true');
+   const timerBefore=await page.evaluate(()=>localStorage.getItem('spyll.studyWithMe.timer.v1'));
+   await guide.getByRole('button',{name:'Open focus tour'}).click();
+   const dialog=page.getByRole('dialog',{name:'Study with me.'}),tour=dialog.getByRole('region',{name:'Focus room guide'});
+   await expect(tour.getByRole('heading',{name:'Time yourself'})).toBeVisible();
+   await expect(guide).toHaveCount(0);
+   for(const heading of ['Sound is your choice','Your lo-fi radio','Nine songs to explore','Pick a soundscape','Make your own mix','Take your radio with you']){
+    await tour.getByRole('button',{name:'Next',exact:true}).click();
+    await expect(tour.getByRole('heading',{name:heading})).toBeVisible();
+    await expect(dialog.locator('.swm-tour-target')).toBeVisible();
+   }
+   await expect(dialog.locator('#swm-track option')).toHaveCount(9);
+   await expect(dialog.locator('#swm-rain')).toBeVisible();
+   await expect(dialog.locator('#swm-wind')).toBeVisible();
+   await expect(dialog.locator('.swm-mixer-heading button')).toHaveAttribute('aria-pressed','false');
+   expect(await page.evaluate(()=>localStorage.getItem('spyll.studyWithMe.timer.v1'))).toBe(timerBefore);
+   await tour.getByRole('button',{name:'Done',exact:true}).click();await expect(tour).toBeHidden();
+   await dialog.getByRole('button',{name:'Show me how · focus room'}).click();await expect(tour.getByRole('heading',{name:'Time yourself'})).toBeVisible();
+   await tour.getByRole('button',{name:'Skip guide'}).click();await expect(tour).toBeHidden();
+   await dialog.getByRole('button',{name:'Close Study With Me'}).click();await expect(dialog).toBeHidden();
+   await expect(guide.getByRole('heading',{name:'Find your focus room'})).toBeVisible();
+   await guide.getByRole('button',{name:'Next',exact:true}).click();await expect(guide.getByRole('heading',{name:'Make spyll yours'})).toBeVisible();
+   await page.getByRole('button',{name:'Open menu and mode switcher'}).click();
+   const menu=page.getByRole('dialog',{name:'Navigation and mode menu'});
+   await menu.getByText('Which mode should I use?',{exact:true}).click();
+   await expect(menu.getByText('Reading:',{exact:true})).toBeVisible();
+   await expect(menu.getByText('Stress:',{exact:true})).toBeVisible();
+   await menu.getByRole('button',{name:'Close menu'}).click();await expect(menu).toHaveCount(0);
+ });
  test('reduced motion and keyboard dismissal',async({page})=>{
   await page.emulateMedia({reducedMotion:'reduce'});await page.goto('/');
   const dialog=page.getByRole('dialog',{name:/Welcome to.*spyll.*V2/});

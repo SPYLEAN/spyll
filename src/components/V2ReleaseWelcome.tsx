@@ -11,9 +11,10 @@ const highlights=[
  {tag:'01',title:'Meet Lens',body:'Ask syllabus questions, find matching answers and shortlist questions by marks.'},
  {tag:'02',title:'A simpler study desk',body:'Learn, revise and practise with fewer distractions.'},
  {tag:'03',title:'Your Study Spaces',body:'Build a study plan, save your materials and continue from the same step.'},
- {tag:'04',title:'Your focus, your way',body:'Independent music, rain and wind, plus a linked Study Space timer.'},
+ {tag:'04',title:'Your focus, your way',body:'Nine lo-fi tracks, a floating radio, independent rain and wind volumes, and a saved countdown.'},
  {tag:'05',title:'Review your exam',body:'Compare available post-exam model answers and estimate your marks.'},
- {tag:'06',title:'Let Lens guide you',body:'Follow highlighted controls, skip steps or replay a guide when needed.'},
+ {tag:'06',title:'Study your way',body:'Light, Dark, Reading and Stress modes, plus separate ASK learning styles.'},
+ {tag:'07',title:'Let Lens guide you',body:'Follow highlighted controls, explore the focus room, skip steps or replay guidance.'},
 ];
 function seen(){try{return localStorage.getItem(V2_WELCOME_KEY)==='1'}catch{return false}}
 export default function V2ReleaseWelcome(){
