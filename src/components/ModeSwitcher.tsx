@@ -19,7 +19,7 @@ export function ModeSwitcher({ compact = false }: { compact?: boolean }) {
 
   if (compact) {
     return (
-      <div className="mode-compact-grid" role="group" aria-label="Product display mode">
+      <><div className="mode-compact-grid" role="group" aria-label="Product display mode">
         {MODES.map((m) => (
           <button
             key={m.id}
@@ -34,6 +34,8 @@ export function ModeSwitcher({ compact = false }: { compact?: boolean }) {
           </button>
         ))}
       </div>
+      {import.meta.env.VITE_V2_WELCOME==='true'&&<details className="v2-inline-guide mode-guide"><summary>Which mode should I use?</summary><p><strong>Light:</strong> a bright study desk. <strong>Dark:</strong> a dimmer interface. <strong>Reading:</strong> comfortable typography and fewer distractions. <strong>Stress:</strong> a calmer, simplified workspace. Your progress stays the same.</p><p>For Standard, Focus, Simple or Exam Prep answers, choose ASK Study Mode in Settings.</p></details>}
+      </>
     );
   }
 

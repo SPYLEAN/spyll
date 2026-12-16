@@ -55,6 +55,12 @@ const template=`
 <dialog class="swm-dialog" aria-labelledby="swm-title">
   <div class="swm-sheet">
     <header class="swm-header"><div><span class="swm-kicker">SPYLL. / FOCUS ROOM</span><h2 id="swm-title">Study with me.</h2><p>One thing at a time.</p></div><button class="swm-icon" data-action="close" aria-label="Close Study With Me">${icon('close')}</button></header>
+    <button type="button" class="swm-button swm-tour-launch" data-action="tour-start" hidden>Show me how · focus room</button>
+    <section class="swm-tour" aria-label="Focus room guide" hidden>
+      <div class="swm-tour-heading"><img src="/assets/mascots/spyll-cloud-guide.svg" alt="" width="48" height="32"/><div><span class="swm-kicker swm-tour-count"></span><h3 class="swm-tour-title"></h3></div></div>
+      <p class="swm-tour-copy" aria-live="polite"></p><div class="swm-tour-progress" aria-hidden="true"></div>
+      <div class="swm-tour-actions"><button type="button" class="swm-button" data-action="tour-back">Back</button><button type="button" class="swm-button" data-action="tour-skip">Skip guide</button><button type="button" class="swm-button swm-primary" data-action="tour-next">Next</button></div>
+    </section>
     <section class="swm-completion" hidden><span class="swm-kicker">SESSION COMPLETE</span><h3>Session Complete!</h3><img class="swm-celebration-art" src="/assets/mascots/spyll-mascot-blue.svg" alt="" width="104" height="66" loading="lazy"/><p class="swm-celebration-copy">Small win. Big progress.</p><p class="swm-summary"></p><button class="swm-button swm-primary" data-action="retry">Retry Mistakes →</button><button class="swm-button" data-action="reset">New session</button></section>
     <section class="swm-timer"><p class="swm-linked-note swm-note" hidden role="status"></p>
       <div class="swm-ring"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="62" class="swm-track"/><circle cx="70" cy="70" r="62" class="swm-progress" pathLength="100"/></svg><div class="swm-ring-content"><span class="swm-phase">DEEP FOCUS FLOW</span><strong class="swm-clock" role="timer" aria-live="off">01:00:00</strong><span class="swm-subtitle">Ready when you are.</span></div></div>
@@ -63,7 +69,7 @@ const template=`
       <div class="swm-controls"><button class="swm-button swm-primary" data-action="toggle">Start</button><button class="swm-button" data-action="reset">Reset</button></div>
       <p class="swm-note">Your countdown stays saved on this browser. Pause whenever you need a break.</p>
     </section>
-    <details class="swm-guide-inline" hidden><summary>Show me how to use sounds</summary><p>Enable sound, then switch music, rain and wind on or off independently. Adjust each volume or choose a preset. Silent keeps the timer running without sound.</p><p>When a saved Study Space is open, the countdown follows that space. Pause or resume it here or in your workspace. Closing the mixer does not stop the session.</p></details><section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Your sounds</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
+    <section class="swm-mixer"><div class="swm-mixer-heading"><div><span class="swm-kicker">YOUR SOUNDSPACE</span><h3>Your sounds</h3></div><button class="swm-button" data-action="sound" aria-pressed="false">Enable sound</button></div>
       <div class="swm-player" role="group" aria-label="Music player">
       <span class="swm-kicker">NOW PLAYING · SPYLL. RADIO</span>
       <strong class="swm-song-title"></strong><span class="swm-song-count"></span>
@@ -79,7 +85,7 @@ const template=`
       <div class="swm-channel"><label for="swm-master">Master volume</label><output id="swm-master-value" for="swm-master"></output><input id="swm-master" data-channel="master" type="range" min="0" max="100" step="1"/></div>
       </div>
       <details class="swm-sound-options"><summary>Customise sounds</summary><div class="swm-sound-presets" role="group" aria-label="Sound presets">${Object.entries({music:'Music only',rain:'Rain only',calm:'Calm ambience',focus:'Deep focus',silent:'Silent study',custom:'Custom mix'}).map(([k,l])=>'<button type="button" class="swm-button" data-mix-preset="'+k+'">'+l+'</button>').join('')}</div>
-      <label class="swm-track-label" for="swm-track">Choose a track · 9 songs</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select>
+      <div class="swm-track-choice"><label class="swm-track-label" for="swm-track">Choose a track · 9 songs</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select></div>
       ${[['lofi','Lo-fi beats'],['rain','Soft rain'],['wind','Soft wind']].map(([k,l])=>'<div class="swm-channel swm-sound-channel"><label for="swm-'+k+'">'+l+'</label><button type="button" class="swm-button" data-sound-layer="'+k+'" aria-label="Toggle '+l+'" aria-pressed="true">On</button><output id="swm-'+k+'-value" for="swm-'+k+'"></output><input id="swm-'+k+'" data-channel="'+k+'" type="range" min="0" max="100" step="1"/></div>').join('')}
       <label class="swm-check"><input type="checkbox" id="swm-chime"/> Gentle completion chime (when sound is enabled)</label></details>
       <p class="swm-note swm-audio-status" role="status">Sound is off. Tap Enable sound to start.</p>
@@ -193,7 +199,53 @@ export function mountStudyWithMe(host,options={}){
     $('.swm-summary').textContent='Your '+formatDuration(state.duration)+' focus session is complete. Take a short break, then revisit your mistakes.';
     $('[data-action="retry"]').hidden=isExam;
   }
-  function open(){if(!visible||dialog.open||document.querySelector('[aria-modal="true"]:not([hidden]),dialog[open]'))return;try{const guide=$('.swm-guide-inline');if(import.meta.env.VITE_V2_WELCOME==='true'&&!isExam){guide.hidden=false;if(safeRead('spyll.guide.v2',{}).enabled&&!safeRead('spyll.guide.focus.v2',false)){guide.open=true;safeWrite('spyll.guide.focus.v2',true)}}else{guide.hidden=true;guide.open=false}dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();}catch{}}
+  // Native dialog owns this guide: never put a second modal or external coach mark above it.
+  const tourSteps=[
+    ['.swm-timer','Time yourself','Choose 1, 2 or 3 hours, or enter custom minutes. Start, pause and resume. In a saved Study Space, this follows its countdown.'],
+    ['.swm-mixer-heading','Sound is your choice','Tap Enable sound when ready. Music and ambience never start just because you open this guide.'],
+    ['.swm-player','Your lo-fi radio','Play or pause, skip tracks, shuffle or repeat. Use the master volume for the entire sound mix.'],
+    ['.swm-track-choice','Nine songs to explore','Choose from nine lo-fi tracks, from Chapter By Lamplight to Moon Through Bamboo. Tracks load on demand.'],
+    ['.swm-sound-presets','Pick a soundscape','Try Music only, Rain only, Calm ambience, Deep focus, Silent study or your saved custom mix.'],
+    ['.swm-sound-channel:has(#swm-lofi)','Mix your music','The Lo-fi beats slider changes only the music layer. Toggle it off to keep rain or wind playing.'],
+    ['.swm-sound-channel:has(#swm-rain)','Add a little rain','The Soft rain slider sets the rain level independently of your music. Turn it on or off here.'],
+    ['.swm-sound-channel:has(#swm-wind)','Make room for wind','The Soft wind slider is its own layer. Adjust it separately, or turn it off. Master volume controls the whole mix.'],
+    ['.swm-mixer-heading','Take your radio with you','Close this drawer after enabling sound to see the floating player. Drag its handle, play or skip, expand volume controls, or hide it while music continues.']
+  ];
+  const tour=$('.swm-tour'),tourLaunch=$('.swm-tour-launch');
+  let tourIndex=0,tourTarget=null;
+  function stopTour(remember=false){
+    tourTarget?.classList.remove('swm-tour-target');tourTarget=null;tour.hidden=true;
+    tourLaunch.after(tour);
+    if(remember)safeWrite('spyll.guide.focus.controls.v2',true);
+  }
+  function showTourStep(index,scroll=true){
+    if(!dialog.open||isExam)return;
+    tourIndex=Math.max(0,Math.min(tourSteps.length-1,index));
+    tourTarget?.classList.remove('swm-tour-target');
+    const [selector,title,copy]=tourSteps[tourIndex];
+    let target=$(selector);
+    if(!target||target.closest('[hidden]'))target=$('.swm-mixer-heading');
+    const details=target.closest('details');if(details)details.open=true;
+    // The inline card sits before the live control, never over it.
+    target.before(tour);tourTarget=target;target.classList.add('swm-tour-target');
+    $('.swm-tour-count').textContent='LENS GUIDE · '+(tourIndex+1)+'/'+tourSteps.length;
+    $('.swm-tour-title').textContent=title;$('.swm-tour-copy').textContent=copy;
+    $('.swm-tour-progress').replaceChildren(...tourSteps.map((_,i)=>{const item=document.createElement('span');item.dataset.active=String(i<=tourIndex);return item;}));
+    tour.querySelector('[data-action="tour-back"]').disabled=tourIndex===0;
+    tour.querySelector('[data-action="tour-next"]').textContent=tourIndex===tourSteps.length-1?'Done':'Next';
+    tour.hidden=false;
+    if(scroll){tour.scrollIntoView({block:'start',behavior:'auto'});tour.querySelector('[data-action="tour-next"]').focus({preventScroll:true});}
+  }
+  function open(forceGuide=false){
+    if(!visible||dialog.open||document.querySelector('[aria-modal="true"]:not([hidden]),dialog[open]'))return;
+    try{
+      const available=import.meta.env.VITE_V2_WELCOME==='true'&&!isExam;
+      tourLaunch.hidden=!available;stopTour();
+      dialog.showModal();previousOverflow=document.body.style.overflow;document.body.style.overflow='hidden';draw();
+      if(available&&(forceGuide===true||(safeRead('spyll.guide.v2',{}).enabled&&!safeRead('spyll.guide.focus.controls.v2',false))))showTourStep(0,false);
+    }catch{}
+  }
+  function openGuide(){if(import.meta.env.VITE_V2_WELCOME==='true'&&!isExam)open(true);}
   function close(){if(dialog.open)dialog.close();draw();}
   function notifyFinish(){
     if(seenCompletion===state.completedAt)return;
@@ -246,6 +298,10 @@ export function mountStudyWithMe(host,options={}){
     const preset=button.dataset.mixPreset;if(preset){if(preset==='custom'){if(mix.custom){for(const k of CHANNELS){mix[k]=clamp(mix.custom.levels?.[k],mix[k]);mix.enabled[k]=mix.custom.enabled?.[k]!==false;}}}else if(PRESETS[preset]){if(!mix.custom)rememberCustom();for(const k of CHANNELS){mix.enabled[k]=PRESETS[preset][k]>0;if(PRESETS[preset][k]>0)mix[k]=PRESETS[preset][k];}}mixer.configure(effectiveMix(mix),mix.track);saveMix();syncControls();draw();return;}
     if(button.dataset.preset){selectDuration(Number(button.dataset.preset),button.dataset.preset);return;}
     switch(button.dataset.action){
+      case 'tour-start':showTourStep(0);break;
+      case 'tour-back':showTourStep(tourIndex-1);break;
+      case 'tour-next':if(tourIndex<tourSteps.length-1)showTourStep(tourIndex+1);else{stopTour(true);tourLaunch.focus({preventScroll:true});tourLaunch.scrollIntoView({block:'nearest',behavior:'auto'});}break;
+      case 'tour-skip':stopTour(true);tourLaunch.focus({preventScroll:true});tourLaunch.scrollIntoView({block:'nearest',behavior:'auto'});break;
       case 'expand':open();break;
       case 'close':close();break;
       case 'radio-hide':radioHidden=true;draw();$('.swm-radio-open').focus();break;
@@ -296,12 +352,13 @@ export function mountStudyWithMe(host,options={}){
     if(e.key===AUDIO_OWNER_KEY&&e.newValue!==owner){audioRequest++;sound=false;soundBusy=false;mixer.disable();draw();}
   }
   function onSubmit(e){e.preventDefault();if(minutes.checkValidity())selectDuration(Number(minutes.value),'custom');}
-  function onDialogClose(){if(previousOverflow!==null){document.body.style.overflow=previousOverflow;previousOverflow=null;}draw();}
+  function onDialogClose(){stopTour();if(previousOverflow!==null){document.body.style.overflow=previousOverflow;previousOverflow=null;}draw();}
   function onVisibility(){tick();}
   host.addEventListener('click',onClick);host.addEventListener('input',onInput);host.addEventListener('change',onChange);
   $('.swm-custom').addEventListener('submit',onSubmit);dialog.addEventListener('close',onDialogClose);
   window.addEventListener('storage',onStorage);document.addEventListener('visibilitychange',onVisibility);window.addEventListener('focus',onVisibility);
   window.addEventListener('spyll:focus-open',open);
+  window.addEventListener('spyll:focus-guide-open',openGuide);
   dragHandle.addEventListener('pointerdown',startRadioDrag);dragHandle.addEventListener('pointermove',moveRadio);dragHandle.addEventListener('pointerup',endRadioDrag);dragHandle.addEventListener('pointercancel',endRadioDrag);dragHandle.addEventListener('lostpointercapture',endRadioDrag);dragHandle.addEventListener('keydown',radioKeys);window.addEventListener('resize',scheduleRadioLayout);const radioObserver=typeof ResizeObserver==='function'?new ResizeObserver(scheduleRadioLayout):null;radioObserver?.observe(radio);
   document.documentElement.dataset.swmReady='true';
   const unsubscribeSpace=subscribeSpaceTimer(snapshot=>{spaceSnapshot=snapshot;applySpace();});
@@ -312,6 +369,6 @@ export function mountStudyWithMe(host,options={}){
       visible=path!=='/'&&path!=='/index.html'&&path!=='/roadmap'&&path!=='/studio'&&!path.startsWith('/studio/');
       host.hidden=!visible;host.dataset.exam=String(isExam);if(changed)close();if(!visible||isExam)toast.hidden=true;applySpace();
     },
-    destroy(){unsubscribeSpace();close();onDialogClose();destroyed=true;window.removeEventListener('resize',scheduleRadioLayout);radioObserver?.disconnect();if(layoutFrame)cancelAnimationFrame(layoutFrame);window.removeEventListener('spyll:focus-open',open);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
+    destroy(){unsubscribeSpace();close();onDialogClose();destroyed=true;window.removeEventListener('resize',scheduleRadioLayout);radioObserver?.disconnect();if(layoutFrame)cancelAnimationFrame(layoutFrame);window.removeEventListener('spyll:focus-open',open);window.removeEventListener('spyll:focus-guide-open',openGuide);delete document.documentElement.dataset.swmReady;delete document.documentElement.dataset.swmDocked;delete document.documentElement.dataset.swmRadio;delete document.documentElement.dataset.swmRadioExpanded;clearInterval(interval);window.removeEventListener('storage',onStorage);window.removeEventListener('focus',onVisibility);document.removeEventListener('visibilitychange',onVisibility);host.removeEventListener('click',onClick);host.removeEventListener('input',onInput);host.removeEventListener('change',onChange);dialog.removeEventListener('close',onDialogClose);$('.swm-custom').removeEventListener('submit',onSubmit);mixer.destroy();host.replaceChildren();}
   };
 }

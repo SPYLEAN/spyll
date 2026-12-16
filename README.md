@@ -68,10 +68,11 @@ Current academic scope: **JAIN (Deemed-to-be University), B.Tech Computer Scienc
 | **Recall** | Spaced-repetition flashcards with Again, Hard, Good and Easy ratings. |
 | **Lens** | Syllabus-grounded retrieval, contextual help and replayable feature annotations. |
 | **Study Spaces** | Personal workspaces, reading checkpoints, focus timer and music. |
+| **Focus Room** | Nine lo-fi tracks, movable radio, master and independent music/rain/wind volumes, sound presets and replayable guidance. |
 | **Watch** | Resources mapped to 166 topics; opt-in embeds, direct links and alternatives. |
 | **Study modes** | Light, Dark, Reading and Stress Mode. |
 
-[Explore the feature-by-feature guide](docs/PRODUCT_TOUR.md).
+[Explore the feature-by-feature guide](docs/PRODUCT_TOUR.md) · [Focus Room and display modes](docs/FOCUS_ROOM_GUIDE.md).
 
 ## Built deliberately
 
