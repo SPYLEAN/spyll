@@ -75,7 +75,7 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
   });
  }
 
- test('focus room guide shows live controls without starting audio or altering a timer',async({page})=>{
+ test('focus room guide shows live controls without starting audio or altering a timer',async({page},testInfo)=>{
    await page.setViewportSize({width:390,height:844});
    await page.addInitScript(()=>{localStorage.setItem('spyll.release.v2.seen','1');localStorage.setItem('spyll.guide.v2',JSON.stringify({enabled:true,seen:[],positions:{desk:3}}));});
    await page.goto('/dashboard');
@@ -86,11 +86,13 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await guide.getByRole('button',{name:'Open focus tour'}).click();
    const dialog=page.getByRole('dialog',{name:'Study with me.'}),tour=dialog.getByRole('region',{name:'Focus room guide'});
    await expect(tour.getByRole('heading',{name:'Time yourself'})).toBeVisible();
+   await testInfo.attach('focus-timer-guide',{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('focus-timer-guide.png')}),contentType:'image/png'});
    await expect(guide).toHaveCount(0);
-   for(const heading of ['Sound is your choice','Your lo-fi radio','Nine songs to explore','Pick a soundscape','Make your own mix','Take your radio with you']){
+   for(const heading of ['Sound is your choice','Your lo-fi radio','Nine songs to explore','Pick a soundscape','Mix your music','Add a little rain','Make room for wind','Take your radio with you']){
     await tour.getByRole('button',{name:'Next',exact:true}).click();
     await expect(tour.getByRole('heading',{name:heading})).toBeVisible();
     await expect(dialog.locator('.swm-tour-target')).toBeVisible();
+    if(['Your lo-fi radio','Add a little rain','Make room for wind'].includes(heading))await testInfo.attach(heading,{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath(heading.toLowerCase().replace(/[^a-z]+/g,'-')+'.png')}),contentType:'image/png'});
    }
    await expect(dialog.locator('#swm-track option')).toHaveCount(9);
    await expect(dialog.locator('#swm-rain')).toBeVisible();
@@ -108,6 +110,7 @@ test.describe('V2 release welcome (release flag enabled)',()=>{
    await menu.getByText('Which mode should I use?',{exact:true}).click();
    await expect(menu.getByText('Reading:',{exact:true})).toBeVisible();
    await expect(menu.getByText('Stress:',{exact:true})).toBeVisible();
+   await testInfo.attach('display-mode-guide',{body:await page.screenshot({animations:'disabled',path:testInfo.outputPath('display-mode-guide.png')}),contentType:'image/png'});
    await menu.getByRole('button',{name:'Close menu'}).click();await expect(menu).toHaveCount(0);
  });
  test('reduced motion and keyboard dismissal',async({page})=>{

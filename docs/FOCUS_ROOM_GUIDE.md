@@ -22,6 +22,6 @@ Light, Dark, Reading and Stress Mode change the interface rather than the syllab
 
 ## Guide implementation
 
-The dashboard LENS tour points to the actual focus and mode controls. The native Focus Room dialog contains a seven-step inline coach mark with a highlighted live control. Start, skip, finish or replay without automatically playing sound or changing settings. See [guide engine](../src/engines/guideV2.ts), [GuideV2](../src/components/GuideV2.tsx), [focus room](../src/study-with-me/mount.js), [mode switcher](../src/components/ModeSwitcher.tsx) and [browser tests](../tests/e2e/v2-release-welcome.spec.ts).
+The dashboard LENS tour points to the actual focus and mode controls. The native Focus Room dialog contains a nine-step inline coach mark with a highlighted live control. Start, skip, finish or replay without automatically playing sound or changing settings. See [guide engine](../src/engines/guideV2.ts), [GuideV2](../src/components/GuideV2.tsx), [focus room](../src/study-with-me/mount.js), [mode switcher](../src/components/ModeSwitcher.tsx) and [browser tests](../tests/e2e/v2-release-welcome.spec.ts).
 
 This is an onboarding enhancement to existing features. Verification and deployment are tracked separately; the previous V2 screenshots remain historical evidence.

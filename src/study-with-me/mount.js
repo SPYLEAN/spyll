@@ -85,7 +85,7 @@ const template=`
       <div class="swm-channel"><label for="swm-master">Master volume</label><output id="swm-master-value" for="swm-master"></output><input id="swm-master" data-channel="master" type="range" min="0" max="100" step="1"/></div>
       </div>
       <details class="swm-sound-options"><summary>Customise sounds</summary><div class="swm-sound-presets" role="group" aria-label="Sound presets">${Object.entries({music:'Music only',rain:'Rain only',calm:'Calm ambience',focus:'Deep focus',silent:'Silent study',custom:'Custom mix'}).map(([k,l])=>'<button type="button" class="swm-button" data-mix-preset="'+k+'">'+l+'</button>').join('')}</div>
-      <label class="swm-track-label" for="swm-track">Choose a track · 9 songs</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select>
+      <div class="swm-track-choice"><label class="swm-track-label" for="swm-track">Choose a track · 9 songs</label><select id="swm-track">${TRACK_TITLES.map((title,i)=>'<option value="'+i+'">'+title+'</option>').join('')}</select></div>
       ${[['lofi','Lo-fi beats'],['rain','Soft rain'],['wind','Soft wind']].map(([k,l])=>'<div class="swm-channel swm-sound-channel"><label for="swm-'+k+'">'+l+'</label><button type="button" class="swm-button" data-sound-layer="'+k+'" aria-label="Toggle '+l+'" aria-pressed="true">On</button><output id="swm-'+k+'-value" for="swm-'+k+'"></output><input id="swm-'+k+'" data-channel="'+k+'" type="range" min="0" max="100" step="1"/></div>').join('')}
       <label class="swm-check"><input type="checkbox" id="swm-chime"/> Gentle completion chime (when sound is enabled)</label></details>
       <p class="swm-note swm-audio-status" role="status">Sound is off. Tap Enable sound to start.</p>
@@ -204,9 +204,11 @@ export function mountStudyWithMe(host,options={}){
     ['.swm-timer','Time yourself','Choose 1, 2 or 3 hours, or enter custom minutes. Start, pause and resume. In a saved Study Space, this follows its countdown.'],
     ['.swm-mixer-heading','Sound is your choice','Tap Enable sound when ready. Music and ambience never start just because you open this guide.'],
     ['.swm-player','Your lo-fi radio','Play or pause, skip tracks, shuffle or repeat. Use the master volume for the entire sound mix.'],
-    ['#swm-track','Nine songs to explore','Choose from nine lo-fi tracks, from Chapter By Lamplight to Moon Through Bamboo. Tracks load on demand.'],
+    ['.swm-track-choice','Nine songs to explore','Choose from nine lo-fi tracks, from Chapter By Lamplight to Moon Through Bamboo. Tracks load on demand.'],
     ['.swm-sound-presets','Pick a soundscape','Try Music only, Rain only, Calm ambience, Deep focus, Silent study or your saved custom mix.'],
-    ['#swm-lofi','Make your own mix','Adjust Lo-fi beats, Soft rain and Soft wind independently. Toggle each layer on or off, or mute the master.'],
+    ['.swm-sound-channel:has(#swm-lofi)','Mix your music','The Lo-fi beats slider changes only the music layer. Toggle it off to keep rain or wind playing.'],
+    ['.swm-sound-channel:has(#swm-rain)','Add a little rain','The Soft rain slider sets the rain level independently of your music. Turn it on or off here.'],
+    ['.swm-sound-channel:has(#swm-wind)','Make room for wind','The Soft wind slider is its own layer. Adjust it separately, or turn it off. Master volume controls the whole mix.'],
     ['.swm-mixer-heading','Take your radio with you','Close this drawer after enabling sound to see the floating player. Drag its handle, play or skip, expand volume controls, or hide it while music continues.']
   ];
   const tour=$('.swm-tour'),tourLaunch=$('.swm-tour-launch');
