@@ -18,6 +18,7 @@ const StudySpacesPage = lazy(() => import('./pages/StudySpacesPage'));
 const PaperReviewPage = lazy(() => import('./pages/PaperReviewPage'));
 const RoadmapPage = lazy(() => import('./pages/RoadmapPage'));
 import LandingPage from './pages/LandingPage';
+const NoSqlExamEvePage = lazy(() => import('./pages/NoSqlExamEvePage'));
 const MockLibraryPage = lazy(() => import('./pages/MockLibraryPage'));
 const HeadersPage = lazy(() => import('./pages/HeadersPage'));
 const DashboardPage = lazy(() => import('./pages/DashboardPage'));
@@ -101,6 +102,8 @@ function AppRoutes() {
     page = <StudySpacesPage />;
   } else if (pathname === '/review/rm-dec-2026') {
     page = <PaperReviewPage />;
+  } else if (pathname === '/nosql') {
+    page = <NoSqlExamEvePage />;
   } else if (pathname === '/mocks') {
     page = <MockLibraryPage />;
   } else if (pathname === '/headers') {
