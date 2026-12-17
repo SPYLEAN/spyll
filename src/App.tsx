@@ -102,6 +102,8 @@ function AppRoutes() {
     page = <StudySpacesPage />;
   } else if (pathname === '/review/rm-dec-2026') {
     page = <PaperReviewPage />;
+  } else if (pathname === '/backend') {
+    page = <NoSqlExamEvePage backend />;
   } else if (pathname === '/nosql') {
     page = <NoSqlExamEvePage />;
   } else if (pathname === '/mocks') {

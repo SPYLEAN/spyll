@@ -37,6 +37,7 @@ export default function SubjectLibraryPage() {
       </div>
 
       <Link to="/nosql" className="card card-tint-lavender row-between"><div><strong>NoSQL · Last-minute edition</strong><p className="page-subtitle" style={{margin:0}}>Open the exam-eve plan, even if a different elective is selected.</p></div><Icon name="arrow-right" size={20}/></Link>
+      <Link to="/backend" className="card card-tint-mint row-between"><div><strong>Back End · Last-minute edition</strong><p className="page-subtitle" style={{margin:0}}>Open the exam-eve plan, even if a different elective is selected.</p></div><Icon name="arrow-right" size={20}/></Link>
       <section className="card card-compact stack-sm">
         <label className="label" htmlFor="subject-search">Find your subject</label>
         <input id="subject-search" type="search" className="input" placeholder="Search by subject name or code" value={search} onChange={e=>setSearch(e.target.value)}/>
