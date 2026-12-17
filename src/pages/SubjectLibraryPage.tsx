@@ -41,7 +41,7 @@ export default function SubjectLibraryPage() {
         <label className="label" htmlFor="subject-search">Find your subject</label>
         <input id="subject-search" type="search" className="input" placeholder="Search by subject name or code" value={search} onChange={e=>setSearch(e.target.value)}/>
         <details className="education-disclosure"><summary>Elective &amp; subject options{allStreams?' · All streams':''}</summary>
-          <div className="stack-sm"><p className="page-subtitle">Choose your elective for relevant exam priorities.</p><StreamSelector/><label className="row"><input type="checkbox" checked={allStreams} onChange={e=>setAllStreams(e.target.checked)}/> Show all elective streams</label></div>
+          <div className="stack-sm"><p className="page-subtitle">Choose your elective for relevant exam priorities.</p><StreamSelector onSelect={choice=>setAllStreams(choice==='both')}/><label className="row"><input type="checkbox" checked={allStreams} onChange={e=>setAllStreams(e.target.checked)}/> Show all elective streams</label></div>
         </details>
       </section>
       <p className="page-subtitle" role="status">{visibleSubjects.length} subjects available{search.trim()?' matching your search':''}.</p>
