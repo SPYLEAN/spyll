@@ -52,3 +52,12 @@ test('NoSQL exam-eve hub is directly accessible with both elective choices',asyn
  await expect(page.getByRole('link',{name:'Marked MCQ practice'})).toBeVisible();
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
+
+test('Back End exam-eve hub includes all five modules and mock mixes',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/backend');
+ await expect(page.getByRole('heading',{name:'Back End. Before 9 AM.'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'One-page notes',exact:true})).toHaveCount(5,{timeout:30000});
+ await expect(page.getByRole('link',{name:/^Mock [1-5]/})).toHaveCount(5);
+ await expect(page.getByRole('link',{name:'Marked MCQ practice'})).toHaveAttribute('href','/subject/bp-23csede11/quiz');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});
