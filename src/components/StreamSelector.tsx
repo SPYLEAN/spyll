@@ -13,7 +13,7 @@ const OPTIONS: Array<{ value: ElectiveChoice; label: string; short: string }> = 
   { value: 'both', label: 'Show Both Electives', short: 'Both' },
 ];
 
-export function StreamSelector({ compact = false }: { compact?: boolean }) {
+export function StreamSelector({ compact = false, onSelect }: { compact?: boolean; onSelect?: (choice: ElectiveChoice)=>void }) {
   const { settings, setElectiveChoice } = useApp();
 
   return (
@@ -26,7 +26,7 @@ export function StreamSelector({ compact = false }: { compact?: boolean }) {
             type="button"
             className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
             aria-pressed={active}
-            onClick={() => setElectiveChoice(opt.value)}
+            onClick={() => {setElectiveChoice(opt.value);onSelect?.(opt.value);}}
           >
             {compact ? opt.short : opt.label}
           </button>

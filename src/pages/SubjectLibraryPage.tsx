@@ -15,10 +15,10 @@ export default function SubjectLibraryPage() {
   const { manifest, settings, activePacks, downloads, downloadSubject, isOnline } = useApp();
   const [showArchive, setShowArchive] = useState(false);
   const [search,setSearch]=useState('');
-  const [allStreams,setAllStreams]=useState(false);
+  const [allStreams,setAllStreams]=useState(true);
 
   const subjects = manifest?.subjects ?? publishedCatalogue.subjects;
-  const visibleSubjects = (allStreams?subjects:filterSubjectsByStream(subjects, settings.electiveChoice)).filter(s=>[s.name,s.code,s.shortCode].join(' ').toLowerCase().includes(search.trim().toLowerCase())).slice().sort((a,b)=>Number(computeExamStatus(a.examStartIso,a.examEndIso).status==='completed')-Number(computeExamStatus(b.examStartIso,b.examEndIso).status==='completed')||a.examStartIso.localeCompare(b.examStartIso));
+  const visibleSubjects = (allStreams||search.trim()?subjects:filterSubjectsByStream(subjects, settings.electiveChoice)).filter(s=>[s.name,s.code,s.shortCode].join(' ').toLowerCase().includes(search.trim().toLowerCase())).slice().sort((a,b)=>Number(computeExamStatus(a.examStartIso,a.examEndIso).status==='completed')-Number(computeExamStatus(b.examStartIso,b.examEndIso).status==='completed')||a.examStartIso.localeCompare(b.examStartIso));
   const completedArchive = manifest?.completedArchive ?? [];
 
   return (
@@ -36,11 +36,12 @@ export default function SubjectLibraryPage() {
         </Link>
       </div>
 
+      <Link to="/nosql" className="card card-tint-lavender row-between"><div><strong>NoSQL · Last-minute edition</strong><p className="page-subtitle" style={{margin:0}}>Open the exam-eve plan, even if a different elective is selected.</p></div><Icon name="arrow-right" size={20}/></Link>
       <section className="card card-compact stack-sm">
         <label className="label" htmlFor="subject-search">Find your subject</label>
         <input id="subject-search" type="search" className="input" placeholder="Search by subject name or code" value={search} onChange={e=>setSearch(e.target.value)}/>
         <details className="education-disclosure"><summary>Elective &amp; subject options{allStreams?' · All streams':''}</summary>
-          <div className="stack-sm"><p className="page-subtitle">Choose your elective for relevant exam priorities.</p><StreamSelector/><label className="row"><input type="checkbox" checked={allStreams} onChange={e=>setAllStreams(e.target.checked)}/> Show all elective streams</label></div>
+          <div className="stack-sm"><p className="page-subtitle">Choose your elective for relevant exam priorities.</p><StreamSelector onSelect={choice=>setAllStreams(choice==='both')}/><label className="row"><input type="checkbox" checked={allStreams} onChange={e=>setAllStreams(e.target.checked)}/> Show all elective streams</label></div>
         </details>
       </section>
       <p className="page-subtitle" role="status">{visibleSubjects.length} subjects available{search.trim()?' matching your search':''}.</p>

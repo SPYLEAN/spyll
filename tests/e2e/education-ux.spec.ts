@@ -36,3 +36,19 @@ for(const width of [320,390,1280]){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  });
 }
+
+test('NoSQL exam-eve hub is directly accessible with both elective choices',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await page.goto('/subjects');
+ await expect(page.getByRole('heading',{name:'Data Modelling with NoSQL Databases'})).toBeVisible();
+ await page.getByText(/Elective & subject options/).click();
+ await page.getByRole('button',{name:'Back End Programming (23CSEDE11)',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Data Modelling with NoSQL Databases'})).toHaveCount(0);
+ await page.getByLabel('Find your subject').fill('NoSQL');
+ await expect(page.getByRole('heading',{name:'Data Modelling with NoSQL Databases'})).toBeVisible();
+ await page.getByRole('link',{name:/NoSQL · Last-minute edition/}).click();
+ await expect(page.getByRole('heading',{name:'NoSQL. Before 9 AM.'})).toBeVisible();
+ await expect(page.getByRole('link',{name:'One-page notes',exact:true})).toHaveCount(5,{timeout:30000});
+ await expect(page.getByRole('link',{name:/^Mock [1-5]/})).toHaveCount(5);
+ await expect(page.getByRole('link',{name:'Marked MCQ practice'})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+});

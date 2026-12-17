@@ -53,6 +53,7 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
                 </p>
               </div>
 
+              {pack.subject.id==='dmnd-23csede21'&&<Link to="/nosql" className="btn btn-primary">Open NoSQL exam-eve plan <Icon name="arrow-right" size={16}/></Link>}
               <nav className="education-actions" aria-label="Choose how to study">
                 <Link to={learn} className="card card-compact education-action card-tint-blue"><Icon name="book" size={22}/><strong>Learn</strong><small>{next?'Start or continue learning':'Revisit the syllabus'}</small></Link>
                 <Link to={`/headers?subject=${pack.subject.id}`} className="card card-compact education-action"><Icon name="library" size={22}/><strong>Revise</strong><small>Headers &amp; key points</small></Link>
