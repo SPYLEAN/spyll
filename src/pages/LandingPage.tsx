@@ -10,6 +10,7 @@
  * - Oversized Cobalt #1460FF footer with large pink spyll. SVG wordmark
  */
 import { useState,useSyncExternalStore } from 'react';
+import {REVIEW_PAPERS} from '../lib/paperReviews';
 import {publishedCatalogue} from '../lib/publishedCatalogue';
 import { useApp } from '../context/AppContext';
 import { Link, useRouter } from '../lib/router';
@@ -84,7 +85,7 @@ export default function LandingPage() {
             <span className="launch-kicker"><span className="launch-dot"/> JAIN · CSE · SEM 05</span>
             <h1>Your syllabus.<br/> <span>Less serious.</span></h1>
             <p>Study smarter. Stress less. Make your comeback, one concept at a time.</p>
-            <div className="launch-actions"><Link to="/dashboard" className="launch-primary">Start studying <Icon name="arrow-right" size={19}/></Link><Link to="/headers" className="launch-secondary">Headers only <Icon name="file" size={17}/></Link></div><div className="row-wrap" style={{gap:6}}><Link to="/nosql" className="launch-secondary" style={{alignSelf:"flex-start",fontSize:".84rem"}}>NoSQL · Exam-eve edition <Icon name="arrow-right" size={16}/></Link><Link to="/backend" className="launch-secondary" style={{alignSelf:"flex-start",fontSize:".84rem"}}>Back End · Exam-eve edition <Icon name="arrow-right" size={16}/></Link></div>
+            <div className="launch-actions"><Link to="/dashboard" className="launch-primary">Start studying <Icon name="arrow-right" size={19}/></Link><Link to="/headers" className="launch-secondary">Headers only <Icon name="file" size={17}/></Link></div><div className="row-wrap" style={{gap:6}}><Link to={Date.now()>=Date.parse(REVIEW_PAPERS['nosql-dec-2026'].releaseAt)?'/review/nosql-dec-2026':'/nosql'} className="launch-secondary" style={{alignSelf:"flex-start",fontSize:".84rem"}}>{Date.now()>=Date.parse(REVIEW_PAPERS['nosql-dec-2026'].releaseAt)?'NoSQL · Answer key':'NoSQL · Exam-eve edition'} <Icon name="arrow-right" size={16}/></Link><Link to="/backend" className="launch-secondary" style={{alignSelf:"flex-start",fontSize:".84rem"}}>{Date.now()>=Date.parse(REVIEW_PAPERS['nosql-dec-2026'].releaseAt)?'Back End · Key pending':'Back End · Exam-eve edition'} <Icon name="arrow-right" size={16}/></Link></div>
             <form className="launch-search" onSubmit={handleSearch} role="search"><Icon name="search" size={19}/><input type="search" aria-label="Ask or search your syllabus" placeholder="Stuck on a concept?" value={heroSearch} onChange={e=>setHeroSearch(e.target.value)}/><button type="submit" aria-label="Ask syllabus"><Icon name="arrow-right" size={18}/></button></form>
             <span className="launch-trust">No sign-up. Offline-ready. Your course, your pace.</span>
           </div>

@@ -1,3 +1,4 @@
+import {REVIEW_PAPERS} from '../lib/paperReviews';
 import {Link} from '../lib/router';
 import {PackGate} from '../components/PackGate';
 import {Icon} from '../components/Icon';
@@ -14,6 +15,8 @@ export default function NoSqlExamEvePage({backend=false}:{backend?:boolean}){
  const blocks=backend?BACKEND_BLOCKS:EXAM_EVE_BLOCKS;
  const examples=backend?BACKEND_EXAMPLES:NOSQL_EXAMPLES;
  return <div className="stack-lg nosql-eve">
+  {!backend&&<Link to="/review/nosql-dec-2026" className="card card-tint-mint row-between"><div><strong>December 2026 · Exam answer key</strong><p className="page-subtitle" style={{margin:0}}>Review the paper after the scheduled exam ends.</p></div><Icon name="arrow-right" size={20}/></Link>}
+  {backend&&Date.now()>=Date.parse(REVIEW_PAPERS['nosql-dec-2026'].releaseAt)&&<section className="card card-tint-mint"><strong>Back End Programming · Answer key pending</strong><p className="page-subtitle" style={{margin:0}}>Awaiting the question paper. Study resources remain available below.</p></section>}
   <header className={"card stack-sm nosql-eve-hero "+(backend?"card-tint-mint":"card-tint-lavender")}>
    <div className="row-between"><span className="signature-eyebrow">SPYLL. / LAST MINUTE EDITION</span><span className="badge badge-outline">{backend?'23CSEDE11':'23CSEDE21'}</span></div>
    <div className="nosql-eve-title"><div><h1 className="page-title">{backend?'Back End. Before 9 AM.':'NoSQL. Before 9 AM.'}</h1><p className="page-subtitle">{backend?'Back End Programming':'Data Modelling with NoSQL Databases'} · Friday, 18 December 2026 · 9 AM–12 PM IST</p></div><img src="/assets/mascots/spyll-mascot-clutch.svg" alt="" width="100" height="80"/></div>

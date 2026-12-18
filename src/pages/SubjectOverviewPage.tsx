@@ -90,6 +90,7 @@ export default function SubjectOverviewPage({ subjectId }: { subjectId: string }
             </div>
 
             {pack.subject.id==='rm-22hss203'&&<Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>December 2026 exam review</strong><p className="page-subtitle" style={{margin:0}}>Post-exam model answers and self-marking.</p></div><Icon name="arrow-right" size={20}/></Link>}
+            {pack.subject.id==='dmnd-23csede21'&&<Link to="/review/nosql-dec-2026" className="card card-tint-mint row-between"><div><strong>December 2026 answer key</strong><p className="page-subtitle" style={{margin:0}}>Post-exam model answers and self-marking.</p></div><Icon name="arrow-right" size={20}/></Link>}
             {/* Content Provenance & Source Errata Warnings */}
             <div className="notice-box info">
               <Icon name="file" size={18} />

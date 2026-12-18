@@ -134,6 +134,14 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Reviews may receive corrections: prefer current JSON, never cache an unpublished SPA fallback.
+  if(url.pathname.startsWith('/content/reviews/')){
+    event.respondWith(caches.open(CONTENT_CACHE).then(async cache=>{
+      try{const fresh=await fetch(request,{cache:'no-cache'});if(fresh.ok&&fresh.headers.get('content-type')?.includes('application/json'))await cache.put(request,fresh.clone());return fresh;}
+      catch{return (await cache.match(request))??new Response('',{status:503});}
+    }));return;
+  }
+
   // SPA navigation: network-first with fallback to cached /index.html
   if (request.mode === 'navigate') {
     event.respondWith(

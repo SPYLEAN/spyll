@@ -1,5 +1,5 @@
 import './review-visuals.css';
-type Diagram={title:string;description:string;items:string[];kind:'flow'|'compare'|'scale'};
+import type {ReviewDiagram as Diagram} from '../engines/paperReview';
 const process:Diagram={title:'Research process at a glance',description:'Use the same sequence in a flowchart; connect it to your chosen research problem.',kind:'flow',items:['Define problem','Review literature','Objectives / hypotheses','Research design','Sampling','Collect data','Analyse / test','Interpret results','Report findings']};
 const diagrams:Record<string,Diagram>={
  '1a':{title:'Method vs methodology',description:'The techniques sit inside the overall research approach.',kind:'compare',items:['Methods · How data is collected and analysed','Methodology · Why those techniques suit the research problem']},
@@ -15,7 +15,7 @@ const diagrams:Record<string,Diagram>={
  '10b':{title:'Build and test an instrument',description:'Draft items with AI assistance, but validate them with people and evidence.',kind:'flow',items:['Define AI anxiety','Select dimensions','Draft items','Choose response scale','Expert review + pilot','Check validity and reliability','Revise instrument']},
  '13a':{title:'Mean, median, mode',description:'Three distinct ways to describe a typical value.',kind:'compare',items:['Mean · Sum / number of values','Median · Middle of ordered values','Mode · Most frequent value']}
 };
-export function ReviewVisual({label}:{label:string}){
- const diagram=diagrams[label];if(!diagram)return null;
+export function ReviewVisual({label,custom,useDefault=true}:{label:string;custom?:Diagram;useDefault?:boolean}){
+ const diagram=custom??(useDefault?diagrams[label]:undefined);if(!diagram)return null;
  return <figure className="review-visual" aria-label={diagram.title}><figcaption><span className="review-visual-kicker">VISUAL RECAP</span><h4>{diagram.title}</h4><p>{diagram.description}</p></figcaption><ol className={'review-diagram review-diagram-'+diagram.kind}>{diagram.items.map((item,i)=><li key={item}><span aria-hidden="true">{String(i+1).padStart(2,'0')}</span><span>{item}</span></li>)}</ol></figure>
 }

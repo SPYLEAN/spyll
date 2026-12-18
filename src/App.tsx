@@ -101,7 +101,9 @@ function AppRoutes() {
   } else if (pathname === '/study-spaces') {
     page = <StudySpacesPage />;
   } else if (pathname === '/review/rm-dec-2026') {
-    page = <PaperReviewPage />;
+    page = <PaperReviewPage key="rm-dec-2026" paperId="rm-dec-2026" />;
+  } else if (pathname === '/review/nosql-dec-2026') {
+    page = <PaperReviewPage key="nosql-dec-2026" paperId="nosql-dec-2026" />;
   } else if (pathname === '/backend') {
     page = <NoSqlExamEvePage backend />;
   } else if (pathname === '/nosql') {

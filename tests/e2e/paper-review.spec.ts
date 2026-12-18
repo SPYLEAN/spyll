@@ -78,3 +78,24 @@ for(const width of [320,390,1280]){
   }
  });
 }
+
+test('NoSQL review does not request answers before the scheduled exam ends',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-18T11:59:00+05:30')});
+ let requested=false;await page.route('**/content/reviews/nosql-dec-2026.json',route=>{requested=true;return route.fulfill({status:404})});
+ await page.goto('/review/nosql-dec-2026');await expect(page.getByRole('heading',{name:'Review opens after the exam'})).toBeVisible();expect(requested).toBe(false);
+});
+
+test('NoSQL review has independent self-marking and no RM-specific diagrams',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-18T12:01:00+05:30')});
+ const data={...fixture,id:'nosql-dec-2026',subjectId:'dmnd-23csede21',title:'Synthetic NoSQL fixture',examDate:'18 December 2026',releaseAt:'2026-12-18T12:00:00+05:30',groups:fixture.groups.map((g,i)=>({...g,options:g.options.map((q,j)=>({...q,label:i===0?(j===0?'1e':'7b'):q.label,id:'nosql-'+q.id,visual:{title:'Example diagram',description:'A sample',kind:'compare',items:['Node A','Node B']}}))}))};
+ await page.route('**/content/reviews/nosql-dec-2026.json',route=>route.fulfill({json:data}));
+ await page.goto('/review/nosql-dec-2026');
+ await expect(page.locator('.paper-review-score strong')).toHaveText('0 / 100');
+ await page.getByRole('radio',{name:'1e',exact:true}).check();
+ await page.locator('summary').filter({hasText:'1e. Synthetic question'}).click();
+ await expect(page.getByRole('figure',{name:'Example diagram'}).first()).toBeVisible();
+ await expect(page.getByRole('region',{name:'Illustrated solution 1e'})).toHaveCount(0);
+ await page.getByRole('combobox',{name:'1e Synthetic marking point awarded marks'}).selectOption('2');
+ await page.reload();await expect(page.locator('.paper-review-score strong')).toHaveText('2 / 100');
+ await page.goto('/review/rm-dec-2026');await expect(page.locator('.paper-review-score strong')).toHaveText('0 / 100');
+});

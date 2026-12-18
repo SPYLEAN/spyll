@@ -5,6 +5,7 @@
  * optional time remaining display, and supportive microcopy — never anxiety-inducing.
  */
 import { useMemo,useState } from 'react';
+import {REVIEW_PAPERS} from '../lib/paperReviews';
 import {LensWelcome} from '../components/LensWelcome';
 import {publishedCatalogue} from '../lib/publishedCatalogue';
 import { useApp } from '../context/AppContext';
@@ -61,6 +62,7 @@ export default function DashboardPage() {
   const unresolvedCount = mistakes.filter((m) => m.status !== 'mastered').length;
   const isStress = settings.mode === 'stress';
   const greeting = getDynamicGreeting();
+  const electiveExamEnded=Date.now()>=Date.parse(REVIEW_PAPERS['nosql-dec-2026'].releaseAt);
 
   const mascotSrc =
     settings.mode === 'reading'
@@ -84,6 +86,8 @@ export default function DashboardPage() {
           to: `/exam/${activeExamAttempt.id}`,
           detail: 'Your saved answers are safe. Pick up right where you paused.',
         }
+      : electiveExamEnded && settings.electiveChoice!=='elective-bp'
+      ? {label:'Check the NoSQL answer key',to:'/review/nosql-dec-2026',detail:'Compare suggested answers and estimate your marks. Take it at your own pace.'}
       : unresolvedCount > 0
       ? {
           label: `Review ${unresolvedCount} open mistake${unresolvedCount > 1 ? 's' : ''} in Loop`,
@@ -194,8 +198,10 @@ export default function DashboardPage() {
   return (
     <div className="stack-lg signature-desk">
       <LensWelcome/>
-      <Link to="/nosql" className="card card-tint-lavender row-between"><div><strong>NoSQL · Last-minute edition</strong><p className="page-subtitle" style={{margin:0}}>23CSEDE21 · 18 Dec, 9 AM · All five modules, plan and practice</p></div><Icon name="arrow-right" size={20}/></Link>
-      <Link to="/backend" className="card card-tint-mint row-between"><div><strong>Back End · Last-minute edition</strong><p className="page-subtitle" style={{margin:0}}>23CSEDE11 · 18 Dec, 9 AM · All five modules, plan and practice</p></div><Icon name="arrow-right" size={20}/></Link>
+      <Link to="/review/nosql-dec-2026" className="card card-tint-lavender row-between"><div><strong>NoSQL · December 2026 answer key</strong><p className="page-subtitle" style={{margin:0}}>{electiveExamEnded?'Compare suggested answers for all questions and calculate your estimated marks.':'Post-exam review opens after 12 noon IST on 18 December.'}</p></div><Icon name="arrow-right" size={20}/></Link>
+      {electiveExamEnded&&<div className="card card-compact"><strong>Back End Programming · Answer key pending</strong><p className="page-subtitle" style={{margin:0}}>Awaiting the question paper. No answer key has been published yet.</p></div>}
+      <Link to="/nosql" className="card card-tint-lavender row-between"><div><strong>{electiveExamEnded?'NoSQL · Study archive':'NoSQL · Last-minute edition'}</strong><p className="page-subtitle" style={{margin:0}}>23CSEDE21 · 18 Dec, 9 AM · All five modules, plan and practice</p></div><Icon name="arrow-right" size={20}/></Link>
+      <Link to="/backend" className="card card-tint-mint row-between"><div><strong>{electiveExamEnded?'Back End · Study archive':'Back End · Last-minute edition'}</strong><p className="page-subtitle" style={{margin:0}}>23CSEDE11 · 18 Dec, 9 AM · All five modules, plan and practice</p></div><Icon name="arrow-right" size={20}/></Link>
       <section className="card card-tint-blue stack-sm" aria-label="My Study Spaces"><div className="row-between"><strong>My Study Spaces</strong><Link to="/study-spaces" className="btn btn-secondary btn-sm">View all</Link></div>{latestSpace?<><span>{latestSpace.studySpace?.name} · {latestSpace.tasks.filter(t=>t.completed).length}/{latestSpace.tasks.length} steps done</span><Link to={'/study-spaces?id='+encodeURIComponent(latestSpace.id)} className="btn btn-primary">Continue studying</Link></>:<><p className="page-subtitle" style={{margin:0}}>Create a plan with Lens and continue whenever you're ready.</p><Link to="/study-spaces" className="btn btn-secondary btn-sm">Open study spaces</Link></>}</section>
       <Link to="/review/rm-dec-2026" className="card card-tint-mint row-between"><div><strong>RM December 2026 · Exam review</strong><p className="page-subtitle" style={{margin:0}}>Compare model answers and estimate marks after the exam.</p></div><Icon name="arrow-right" size={20}/></Link>
       {/* Signature study desk */}
