@@ -1,0 +1,1553 @@
+{
+  "id": "nosql-dec-2026",
+  "subjectId": "dmnd-23csede21",
+  "title": "Data Modelling with NoSQL Databases · December 2026",
+  "examDate": "18 December 2026",
+  "releaseAt": "2026-12-18T12:00:00+05:30",
+  "maxMarks": 100,
+  "groups": [
+    {
+      "id": "1a",
+      "part": "A",
+      "options": [
+        {
+          "id": "nosql-dec26-1a",
+          "label": "1a",
+          "question": "Define the term “Impedance Mismatch” in relational databases.",
+          "marks": 2,
+          "answer": "Impedance mismatch is the mismatch between an application's object-oriented data representation (objects, nested structures and references) and the relational database's rows, tables and foreign keys. Mapping or ORM is needed to translate between them.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Mismatch between object model and relational table model",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Need to map/convert objects, relationships or nested data",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1b",
+      "part": "A",
+      "options": [
+        {
+          "id": "nosql-dec26-1b",
+          "label": "1b",
+          "question": "List any two characteristics of a key-value store.",
+          "marks": 2,
+          "answer": "• Each unique key identifies its associated value; access is primarily by key.\n• Fast key-based get/put/delete; values can hold opaque or flexible data. Other valid characteristics include simple structure and easy partitioning by key.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "First valid characteristic",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Second distinct valid characteristic",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1c",
+      "part": "A",
+      "options": [
+        {
+          "id": "nosql-dec26-1c",
+          "label": "1c",
+          "question": "Define the term availability in context of MongoDB.",
+          "marks": 2,
+          "answer": "Availability is the ability of a MongoDB deployment to continue serving permitted database operations despite failures, supported by replica sets and automatic primary election. An election or loss of majority can temporarily interrupt writes.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Ability to continue serving requests despite node failure",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Replica sets and failover/election",
+              "marks": 1
+            }
+          ],
+          "references": [
+            {
+              "title": "MongoDB replication",
+              "url": "https://www.mongodb.com/docs/manual/replication/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1d",
+      "part": "A",
+      "options": [
+        {
+          "id": "nosql-dec26-1d",
+          "label": "1d",
+          "question": "Identify any two use cases where Cassandra is highly suitable.",
+          "marks": 2,
+          "answer": "• High-volume IoT sensor readings or time-series event logs.\n• Large-scale messaging, activity feeds or geographically distributed write-heavy applications. Any two appropriate use cases earn credit.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "First suitable Cassandra use case",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Second distinct suitable use case",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1e",
+      "part": "A",
+      "options": [
+        {
+          "id": "nosql-dec26-1e",
+          "label": "1e",
+          "question": "What type of database is Neo4j?",
+          "marks": 2,
+          "answer": "Neo4j is a NoSQL property graph database, representing entities as nodes and connections as relationships with properties.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Graph database / property graph database",
+              "marks": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "part": "B",
+      "options": [
+        {
+          "id": "nosql-dec26-2a",
+          "label": "2a",
+          "question": "Illustrate the reasons behind the emergence of NoSQL databases.",
+          "marks": 5,
+          "answer": "1. Big data: growing volume, velocity and variety from web/mobile/IoT exceeded many traditional single-server designs.\n2. Horizontal scalability: distribute partitions across multiple affordable servers rather than relying only on a larger server.\n3. Flexible schemas: handle semi-structured documents and changing application fields without frequent rigid schema migrations.\n4. Availability: replicated distributed architectures can tolerate individual node failures and serve global users.\n5. Workload-specific performance: key-value lookups, document aggregates, wide-column writes and graph traversals avoid some expensive joins and fit different access patterns. Example: social app stores posts as documents and friendships as a graph.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Big data growth",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Horizontal scale-out",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Flexible data model",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Distributed availability/fault tolerance",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Workload-specific performance or suitable example",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-2b",
+          "label": "2b",
+          "question": "Compare relational and NoSQL models in terms of scalability.",
+          "marks": 5,
+          "answer": "1. Relational systems traditionally scale vertically (CPU/RAM/storage); NoSQL systems often prioritize horizontal scale-out by adding nodes.\n2. Relational joins and cross-table constraints can make partitioning more complex; NoSQL aggregates/key-based partitions often keep related data together.\n3. Relational replication can scale reads, while write scaling may require sharding or distributed SQL; many NoSQL systems distribute writes by partition key.\n4. Relational systems commonly emphasize transactions and strong integrity; NoSQL products may offer tunable consistency or different transaction scopes to balance availability and latency.\n5. Neither is universally superior: modern distributed SQL can scale horizontally, and NoSQL still incurs coordination, hotspots and cross-shard costs. Choose according to workload.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Vertical versus horizontal scaling",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Partitioning and joins/aggregates",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Read versus write scaling",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Consistency/transaction trade-offs",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Qualified comparison and suitable workload",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "part": "B",
+      "options": [
+        {
+          "id": "nosql-dec26-3a",
+          "label": "3a",
+          "question": "Describe how sharding enhances performance in distributed systems.",
+          "marks": 5,
+          "answer": "1. Sharding divides a logical dataset into disjoint partitions stored on different servers, using a shard key (range or hash).\n2. Requests with the shard key can be routed directly to the relevant shard, reducing unrelated data scanning.\n3. Independent shards process separate requests in parallel, increasing throughput and spreading CPU, memory and I/O load.\n4. Adding shards expands storage and processing capacity; rebalance partitions to distribute load.\n5. Example: customer IDs hash to shards A, B and C. Balanced keys improve performance; skewed keys create hotspots and cross-shard queries may add overhead. Sharding alone does not give redundancy.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Definition and shard key",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Direct query routing",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Parallelism and resource distribution",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Horizontal expansion/rebalancing",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Example or performance limitation",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Partition by shard key",
+            "description": "Each shard manages a distinct subset of records.",
+            "kind": "compare",
+            "items": [
+              "Shard A · customer IDs assigned to partition A",
+              "Shard B · customer IDs assigned to partition B",
+              "Shard C · customer IDs assigned to partition C"
+            ]
+          },
+          "references": [
+            {
+              "title": "MongoDB sharding",
+              "url": "https://www.mongodb.com/docs/manual/sharding/"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-3b",
+          "label": "3b",
+          "question": "Identify the appropriate scenarios to apply key-value databases.",
+          "marks": 5,
+          "answer": "1. Session storage: session ID → user/session state, often with expiry.\n2. Caching: cache key → computed response or database result for fast reuse.\n3. Shopping carts: customer/cart ID → cart data, fetched or replaced quickly.\n4. User preferences or configuration: user/device ID → preference object.\n5. Counters, rate limiting or leaderboards where the chosen store supports atomic counters/special structures. Best for predictable key access; avoid complex joins/ad hoc relationship queries unless supported by the product.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Session storage",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Caching",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Shopping cart or equivalent direct-key use",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Preferences/configuration or equivalent use",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Fifth appropriate scenario or clear fit rationale",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "part": "B",
+      "options": [
+        {
+          "id": "nosql-dec26-4a",
+          "label": "4a",
+          "question": "Apply CRUD operations in MongoDB to manage a user profile database.",
+          "marks": 5,
+          "answer": "Use a collection named users (example in mongosh):\nuse profiles\n// CREATE\ndb.users.insertOne({_id: 101, name: 'Asha', email: 'asha@example.com', age: 21})\n// READ\ndb.users.findOne({_id: 101})\n// UPDATE\ndb.users.updateOne({_id: 101}, {$set: {age: 22}})\n// DELETE\ndb.users.deleteOne({_id: 101})\nThe _id uniquely identifies the document; use a specific filter to avoid unintended changes.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Database/collection and sensible profile document",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "CREATE: insertOne or equivalent",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "READ: find/findOne with filter",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "UPDATE: updateOne with suitable filter and $set",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "DELETE: deleteOne with suitable filter",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-4b",
+          "label": "4b",
+          "question": "Apply CRUD operations in MongoDB to manage a Library database.",
+          "marks": 5,
+          "answer": "Use a books collection (example in mongosh):\nuse library\n// CREATE\ndb.books.insertOne({_id: 'B101', title: 'Database Systems', author: 'A. Rao', available: true})\n// READ\ndb.books.find({available: true})\n// UPDATE\ndb.books.updateOne({_id: 'B101'}, {$set: {available: false}})\n// DELETE\ndb.books.deleteOne({_id: 'B101'})\nThis records a book, lists available books, marks a loan, and removes a specified book record. Other correctly filtered MongoDB CRUD examples are acceptable.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Database/collection and sensible book document",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "CREATE: insert operation",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "READ: find operation",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "UPDATE: update with filter/operator",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "DELETE: delete operation with filter",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "part": "B",
+      "options": [
+        {
+          "id": "nosql-dec26-5a",
+          "label": "5a",
+          "question": "Demonstrate MongoDB’s support for scaling in large applications.",
+          "marks": 5,
+          "answer": "1. MongoDB shards collections using a shard key, distributing data across multiple shards.\n2. Each shard is normally a replica set, providing redundant copies and failover; optional secondary reads can distribute eligible read traffic.\n3. mongos routers send queries to appropriate shards; config servers maintain cluster metadata.\n4. Adding shards increases capacity; balancer migrates ranges to distribute data. Select a high-cardinality, well-distributed shard key with suitable query access.\n5. Example: an ecommerce orders collection sharded by hashed customerId spreads customer traffic. A query with customerId can target relevant data while unqualified queries can scatter across shards. Monitor latency, skew and replica lag.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Sharding and shard key",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Replica sets",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "mongos and config servers",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Scale-out/balancing and appropriate key",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Application example or scaling caveat",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "MongoDB sharded cluster",
+            "description": "Config servers maintain routing metadata; each shard normally has replicated copies.",
+            "kind": "flow",
+            "items": [
+              "Application → mongos router",
+              "Shard key → target shard(s)",
+              "Shard replica set → primary + secondaries"
+            ]
+          },
+          "references": [
+            {
+              "title": "MongoDB sharding",
+              "url": "https://www.mongodb.com/docs/manual/sharding/"
+            },
+            {
+              "title": "Replica sets",
+              "url": "https://www.mongodb.com/docs/manual/replication/"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-5b",
+          "label": "5b",
+          "question": "Discuss in detail about content management system.",
+          "marks": 5,
+          "answer": "1. A content management system (CMS) creates, edits, organizes, stores and publishes digital content using a management interface.\n2. Content types may include pages, articles, tags, authors, images, metadata and revisions. MongoDB can store articles as flexible documents with nested blocks or references.\n3. Editorial workflow supports draft, review, approval, publish/unpublish and revision history; role-based permissions protect edits.\n4. Index fields such as slug/status/tags for efficient retrieval; APIs serve published content and media references to web/mobile front ends.\n5. Flexible document schema supports varied page templates; replication/sharding can improve scale and resilience. Example article: {slug:'welcome', title:'Hello', blocks:[{type:'text', body:'...'}], status:'published'}.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "CMS definition and lifecycle",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Content types/document storage",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Workflow, versioning or roles",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Retrieval and delivery",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "NoSQL advantages and example",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "part": "B",
+      "options": [
+        {
+          "id": "nosql-dec26-6a",
+          "label": "6a",
+          "question": "Discuss how data is stored and queried in Cassandra.",
+          "marks": 5,
+          "answer": "1. Cassandra organizes data into keyspaces and tables (wide-column model). A primary key contains partition key and optional clustering columns.\n2. The partition key is hashed to a token to locate replicas; clustering columns order rows within the partition.\n3. Writes are recorded in a commit log and memory table; flushed to immutable SSTables on disk, later compacted.\n4. CQL provides SQL-like CREATE, INSERT and SELECT, but tables are designed around query patterns, typically using partition-key equality rather than joins.\n5. Example: CREATE TABLE msgs (chat_id text, ts timestamp, body text, PRIMARY KEY (chat_id, ts)); then SELECT * FROM msgs WHERE chat_id='c1'; reads merge appropriate storage sources and honor configured consistency.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Keyspace/table and primary key",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Partitioning and clustering",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Commit log, memtable and SSTable storage",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Query-driven CQL access",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Valid CQL or equivalent query example",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Cassandra write path",
+            "description": "The commit log protects pending writes; stored tables are periodically compacted.",
+            "kind": "flow",
+            "items": [
+              "Coordinator locates replicas",
+              "Commit log + memtable",
+              "Flush to SSTable",
+              "Compaction"
+            ]
+          },
+          "references": [
+            {
+              "title": "Cassandra architecture",
+              "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/overview.html"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-6b",
+          "label": "6b",
+          "question": "Explain the concept of replication and partitioning in Cassandra.",
+          "marks": 5,
+          "answer": "1. Partitioning splits rows by partition key; a hash assigns a token and maps the partition to token ranges owned by nodes.\n2. Clustering columns organize rows inside a partition; choose keys that spread load and avoid oversized/hot partitions.\n3. Replication keeps copies of each partition on multiple nodes; replication factor (RF) states number of copies.\n4. NetworkTopologyStrategy can place replicas across racks and data centers for resilience. Any node can coordinate requests, with read/write consistency levels specifying required acknowledgments.\n5. Example: RF=3 means a partition has three replicas; QUORUM needs two acknowledgments in a single RF=3 setup. Partitioning spreads distinct data; replication duplicates it for availability and durability.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Partition key hashing/token distribution",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Partition/clustering or balanced load",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Replication and factor",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Replica placement or tunable consistency",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Example and clear distinction",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Partitions and copies",
+            "description": "Example with three replicas per partition.",
+            "kind": "compare",
+            "items": [
+              "Partition P1 · replicas A, B, C",
+              "Partition P2 · replicas B, C, D",
+              "Partition P3 · replicas C, D, A"
+            ]
+          },
+          "references": [
+            {
+              "title": "Cassandra replication and partitioning",
+              "url": "https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "part": "B",
+      "options": [
+        {
+          "id": "nosql-dec26-7a",
+          "label": "7a",
+          "question": "Explain how graph databases represent real-world relationships.",
+          "marks": 5,
+          "answer": "1. Entities are nodes, e.g. Person, Student or Course, often with labels.\n2. Relationships are typed edges linking nodes, e.g. (Student)-[:ENROLLED_IN]->(Course).\n3. Nodes and relationships can hold properties, such as name, semester or enrollment date.\n4. Paths connect several nodes, letting traversals answer questions about indirect relationships without repeated relational joins.\n5. Example: (Asha)-[:FRIEND_OF]->(Ravi)-[:FRIEND_OF]->(Meera) represents a two-hop connection. Graph query languages such as Cypher match the pattern.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Nodes/entities",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Typed relationships/edges",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Properties",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Paths/traversal",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Real-world example or graph query",
+              "marks": 1
+            }
+          ],
+          "references": [
+            {
+              "title": "Cypher patterns",
+              "url": "https://neo4j.com/docs/cypher-manual/current/patterns/fixed-length-paths/"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-7b",
+          "label": "7b",
+          "question": "Describe how a graph database handles social network data.",
+          "marks": 5,
+          "answer": "1. Model users as labeled nodes and friendships/follows as typed relationships.\n2. Use properties such as user ID, name and relationship creation time; direction can represent a follow.\n3. Store direct links and traverse them to find friends, followers or mutual friends.\n4. Recommend friends-of-friends, discover communities and exclude already-connected users using graph patterns.\n5. Example Cypher: MATCH (u:User {id:'u1'})-[:FRIEND]-(f)-[:FRIEND]-(v:User) WHERE v <> u AND NOT (u)-[:FRIEND]-(v) RETURN v, count(DISTINCT f) AS mutual ORDER BY mutual DESC; suitable indexing and privacy filters improve operation.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Users as nodes",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Relationships/properties/direction",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Direct and multi-hop traversal",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Friend suggestions/community or mutual friends",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Valid example or query pattern",
+              "marks": 1
+            }
+          ],
+          "references": [
+            {
+              "title": "Cypher MATCH",
+              "url": "https://neo4j.com/docs/cypher-manual/current/clauses/match/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "part": "C",
+      "options": [
+        {
+          "id": "nosql-dec26-8a",
+          "label": "8a",
+          "question": "Compare between relational and non-relational Databases.",
+          "marks": 10,
+          "answer": "1. Data model: relational = normalized tables with rows/columns; NoSQL = key-value, document, wide-column or graph structures.\n2. Schema: relational typically uses defined schemas and constraints; NoSQL models vary, often permitting flexible fields (Cassandra CQL tables have a defined schema).\n3. Relationships: relational uses foreign keys and joins; NoSQL may embed aggregates, duplicate data or store graph edges.\n4. Query: relational commonly uses SQL; NoSQL uses product-specific APIs or languages such as CQL, MQL and Cypher.\n5. Integrity: relational commonly enforces referential integrity; many NoSQL applications enforce some cross-record rules in application logic.\n6. Transactions: relational systems commonly offer multi-row ACID; NoSQL transaction scope varies and some also support multi-document ACID.\n7. Consistency: both can provide strong or configurable semantics depending on implementation; distributed deployments make availability/consistency trade-offs.\n8. Scale: relational often starts with vertical scaling/read replicas, but distributed SQL also scales out; many NoSQL products are designed for partitioned scale-out.\n9. Workloads: relational suits structured transactions and complex joins; NoSQL suits flexible content, event streams, key lookup or graph traversal.\n10. Examples: PostgreSQL/MySQL vs MongoDB/Cassandra/Redis/Neo4j. Select according to access patterns, data integrity, scale, latency and operational needs.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Data model",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Schema",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Relationships/joins",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Query language",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Integrity",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Transaction semantics",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Consistency/availability",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Scalability",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Workloads/use cases",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Examples and reasoned choice",
+              "marks": 1
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-8b",
+          "label": "8b",
+          "question": "Examine Aggregate data model with a use case.",
+          "marks": 10,
+          "answer": "1. An aggregate is a cluster of related data treated as one logical unit for storage, access and often atomic updates.\n2. An aggregate root has a stable identifier; its contained entities or value objects are accessed together.\n3. Aggregate-oriented databases (document, key-value and wide-column models) can store related information together instead of normalized join tables.\n4. Select boundaries around the most common queries and changes, not around every real-world relationship.\n5. Example ecommerce order: orderId O101 is the root, line items, shipping address and status belong to the order.\n6. Document: {_id:'O101', customerId:'C1', items:[{sku:'P1', qty:2, price:100},{sku:'P2', qty:1, price:50}], shipping:{city:'Bengaluru'}, status:'paid'}.\n7. Retrieve whole order by ID; update order status within the document; the database may provide single-aggregate atomicity.\n8. The aggregate can be partitioned by root identifier, keeping frequently accessed related fields co-located.\n9. Benefits: fewer joins/network trips, flexible nesting, and simpler local consistency for common operations.\n10. Trade-offs: duplication, growth limits, cross-aggregate queries and transactions become harder. Keep independently shared customer/product data in separate aggregates and reference IDs where appropriate.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Aggregate definition",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Root and identity",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Aggregate-oriented storage",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Access-pattern boundaries",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Suitable use case",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Concrete aggregate representation",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Read/update and atomicity",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Partitioning/locality",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Benefits",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Trade-offs and boundaries",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Order aggregate",
+            "description": "One root ID owns the related order details.",
+            "kind": "flow",
+            "items": [
+              "Order O101",
+              "Line items + shipping address + status",
+              "Read or update order by its root ID"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "part": "C",
+      "options": [
+        {
+          "id": "nosql-dec26-9a",
+          "label": "9a",
+          "question": "Differentiate between Master-Slave Replication and Peer-to-Peer Replication.",
+          "marks": 10,
+          "answer": "1. Master-slave (primary-secondary) has a designated primary; peer-to-peer has multiple nodes able to coordinate/write according to the database design.\n2. In primary-secondary, writes normally go through the primary; in peer-to-peer, writes may enter via any eligible node/coordinator.\n3. Secondary copies receive replicated changes; peer nodes exchange/replicate changes among relevant replicas.\n4. Primary-secondary can scale reads using replicas if the application permits; peer-to-peer distributes request coordination and partitioned writes.\n5. Primary failure normally requires election/failover; peer-to-peer avoids dependence on one fixed global primary but may still reject requests without enough replicas.\n6. Primary-secondary can simplify write ordering; peer-to-peer may need timestamps, versioning or conflict resolution for concurrent writes.\n7. Asynchronous followers can lag; peer-to-peer may expose temporary divergence according to consistency settings.\n8. Primary-secondary may bottleneck write capacity at the primary; peer-to-peer can scale horizontally with partitioning, but coordination still costs resources.\n9. Example: MongoDB replica set elects a primary; Cassandra uses peer coordination and replicated partitions with tunable consistency.\n10. Choose primary-secondary for simpler ordered writes and read scaling; peer-to-peer for distributed write availability and scale, while considering failure, conflict and consistency requirements.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Topology",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Write routing",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Replication flow",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Read/request scaling",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Failure handling",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Write ordering/conflicts",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Consistency/lag",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Performance trade-off",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Correct examples",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Selection criteria",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Primary-secondary vs peer-to-peer",
+            "description": "The topology changes coordination and failure handling.",
+            "kind": "compare",
+            "items": [
+              "Primary-secondary · primary → replica updates",
+              "Peer-to-peer · coordinator sends writes to relevant replicas"
+            ]
+          },
+          "references": [
+            {
+              "title": "MongoDB replication",
+              "url": "https://www.mongodb.com/docs/manual/replication/"
+            },
+            {
+              "title": "Cassandra architecture",
+              "url": "https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-9b",
+          "label": "9b",
+          "question": "Assess the trade-offs between consistency and availability in a distributed key-value store.",
+          "marks": 10,
+          "answer": "1. Consistency in the CAP sense means operations behave as if accessing one up-to-date logical copy (linearizability).\n2. Availability in CAP means every request to a non-failing node receives a non-error response; it is not merely uptime.\n3. Partition tolerance means operation despite network communication failures; during a partition, a distributed store cannot guarantee both CAP consistency and availability for all requests.\n4. A CP-style design rejects or delays operations that cannot be safely coordinated to avoid stale/conflicting values.\n5. An AP-style design accepts available requests during partition but may return stale values or permit conflicting concurrent writes.\n6. Example: replicas A and B hold cart=1; network splits, A receives cart=2. Returning 1 from B preserves access but sacrifices immediate consistency; refusing the read protects consistency.\n7. Replication factor N and read/write acknowledgments R/W can tune trade-offs. Overlapping quorums (R+W>N) are useful under assumptions, but overlap alone does not guarantee linearizability.\n8. Eventual consistency means replicas converge in the absence of new updates; conflict resolution may use versions, timestamps or application merges.\n9. Stronger coordination usually increases latency and can reduce availability during failure; weaker coordination can reduce latency and improve responsiveness at the cost of freshness.\n10. Choose stronger consistency for critical inventory/financial invariants (with appropriate transactions); eventual or session consistency often fits feeds/caches. Monitor stale reads, failed requests and recovery.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "CAP consistency",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "CAP availability",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Partition and CAP trade-off",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "CP approach",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "AP approach",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Concrete partition example",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Quorum/tunable consistency and limitation",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Eventual convergence/conflicts",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Latency/availability implications",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Workload-dependent choice",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "A network partition",
+            "description": "When communication fails, all requests cannot simultaneously be strongly consistent and available.",
+            "kind": "compare",
+            "items": [
+              "CP · refuse requests that cannot be coordinated",
+              "AP · serve requests and reconcile divergent copies"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "part": "C",
+      "options": [
+        {
+          "id": "nosql-dec26-10a",
+          "label": "10a",
+          "question": "Distinguish between Sharding and Replication.",
+          "marks": 10,
+          "answer": "1. Sharding partitions distinct subsets of one logical dataset; replication creates copies of the same data.\n2. Purpose: sharding increases storage and write/processing capacity; replication improves durability, availability and eligible read scaling.\n3. Sharding uses a shard/partition key (hash/range); replication uses a topology and copy/acknowledgment policy.\n4. Shard routing locates the relevant partition; replication routing selects an appropriate copy or primary/coordinator.\n5. Shards contain different records; replicas of a shard should converge to the same logical records.\n6. Sharding can parallelize requests; replication may spread read workload but copying writes incurs overhead.\n7. Adding shards expands logical capacity; adding replicas increases redundancy but consumes additional storage for copies.\n8. Failure of an unreplicated shard can make its subset unavailable; replicas can retain access when enough copies remain.\n9. Example: IDs 1–100 on shard A and 101–200 on B; each shard has replicas A1/A2 and B1/B2.\n10. Both complement one another: MongoDB sharded clusters generally use replica sets per shard; consider key skew, rebalancing, replica lag and consistency.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Definitions",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Objectives",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Mechanisms",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Routing",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Data placement",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Performance",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Storage/capacity",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Failure behavior",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Example or diagram",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Combined architecture and trade-offs",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Shard vs replica",
+            "description": "Partitioning and redundancy are distinct mechanisms.",
+            "kind": "compare",
+            "items": [
+              "Shard A · IDs 1–100 → A1 + A2",
+              "Shard B · IDs 101–200 → B1 + B2"
+            ]
+          },
+          "references": [
+            {
+              "title": "MongoDB sharding",
+              "url": "https://www.mongodb.com/docs/manual/sharding/"
+            },
+            {
+              "title": "MongoDB replication",
+              "url": "https://www.mongodb.com/docs/manual/replication/"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-10b",
+          "label": "10b",
+          "question": "Evaluate the efficiency of a distributed database system’s scaling strategy based on real-world performance metrics.",
+          "marks": 10,
+          "answer": "1. Define target workload (e.g. 70% reads/30% writes), dataset size, request mix, consistency level, replication factor and service objectives.\n2. Establish a repeatable baseline with one configuration using same hardware class, workload, warm-up and test duration.\n3. Compare throughput (ops/sec) as nodes are added; higher throughput at fixed latency is a positive scale-out effect.\n4. Measure response latency (p50, p95, p99), not just averages; coordination/cross-shard traffic can worsen tails.\n5. Measure scale-out speedup S=Tn/T1 and efficiency E=S/n (for n equal-capacity nodes relative to one). For baseline 10k ops/s, 4 nodes at 32k ops/s gives S=3.2, E=80%; illustrative measurements only.\n6. Monitor CPU, memory, disk I/O, network, partition distribution and hotspots; high imbalance suggests a poor partition key.\n7. Measure error/time-out rates, uptime and recovery after controlled node failure or rebalancing.\n8. Measure consistency/freshness (e.g. replica lag), durability, storage overhead and cost per successful operation.\n9. Repeat tests with growing datasets, concurrency and mixed requests; compare vertical scale, horizontal scale, and sharding/replication where appropriate.\n10. Evaluate against targets and cost: if 32k ops/s meets the throughput goal but p99 exceeds target, tune indexes/keys/consistency and retest rather than claiming ideal scaling. No real production measurement is supplied in the question.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Workload and service objectives",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Controlled baseline",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Throughput",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Latency percentiles",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Speedup and efficiency with valid calculation",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Resource/load balance",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Failure/availability metrics",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Consistency and cost metrics",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Repeatable scale comparison",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Evidence-based conclusion and caveat",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Illustrative scale-out evaluation",
+            "description": "Hypothetical example, not measured production data.",
+            "kind": "compare",
+            "items": [
+              "1 node · 10,000 ops/s",
+              "4 nodes · 32,000 ops/s",
+              "Speedup 3.2× · efficiency 80%"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "part": "C",
+      "options": [
+        {
+          "id": "nosql-dec26-11a",
+          "label": "11a",
+          "question": "Explain the characteristics of Cassandra database.",
+          "marks": 10,
+          "answer": "1. Open-source distributed wide-column NoSQL database for high-volume workloads.\n2. Peer-to-peer architecture: nodes can coordinate requests; no fixed global primary.\n3. Partitioned storage uses hashes/token ranges and partition keys; clustering columns order data within a partition.\n4. Replication factor and topology-aware replica placement improve availability and durability.\n5. Horizontal scaling by adding nodes and redistributing token ownership.\n6. Tunable read and write consistency levels, such as ONE, LOCAL_QUORUM and ALL.\n7. Write-optimized LSM-style storage: commit log, memtable, SSTable and compaction.\n8. CQL offers familiar SQL-like syntax with query-driven tables, not general joins or relational constraints.\n9. Gossip/failure detection, repair and multi-data-center deployment support resilience and convergence.\n10. Suits telemetry, messaging and event history with predictable partition-key access; limited ad hoc joins and poor keys can cause hotspots.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Distributed wide-column model",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Peer-to-peer architecture",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Partition and clustering keys",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Replication",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Horizontal scale",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Tunable consistency",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Storage/write path",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "CQL and query model",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Failure detection/repair/multi-DC",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Appropriate workload and limitation",
+              "marks": 1
+            }
+          ],
+          "references": [
+            {
+              "title": "Cassandra overview",
+              "url": "https://cassandra.apache.org/doc/latest/cassandra/architecture/overview.html"
+            },
+            {
+              "title": "Cassandra distributed architecture",
+              "url": "https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-11b",
+          "label": "11b",
+          "question": "Explain when to use and when not to use column family store.",
+          "marks": 10,
+          "answer": "1. A wide-column/column-family store groups related columns under row/partition keys; Cassandra is an example (not the same as an analytical columnar warehouse).\n2. Use for very large distributed datasets requiring predictable key-based access.\n3. Use for sustained high write throughput such as logs, telemetry and time-series events.\n4. Use for access patterns with natural partition and clustering keys, e.g. events by device and day.\n5. Use when horizontal expansion and replicated multi-node/multi-region availability matter.\n6. Use for sparse or evolving attributes when supported by the specific model; design tables around known queries.\n7. Avoid for heavily relational workloads needing flexible joins and foreign key integrity.\n8. Avoid where complex cross-partition transactions and strict global invariants are the primary requirement.\n9. Avoid frequent arbitrary filters, broad scans or unpredictable ad hoc analytical queries unless an appropriate complementary engine is provided.\n10. Avoid if small/simple data is better served by a relational database or poor keys create hot/unbounded partitions. Choose based on queries, write rate, consistency and maintenance cost.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Definition/distinction",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Large keyed datasets",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "High write workloads",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Natural partition/clustering example",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Scale/availability",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Query-driven or sparse data",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Avoid joins/referential demands",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Avoid cross-partition transaction demands",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Avoid ad hoc scans",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Reasoned decision and operational risk",
+              "marks": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "part": "C",
+      "options": [
+        {
+          "id": "nosql-dec26-12a",
+          "label": "12a",
+          "question": "Examine a column-family model to build a messaging system schema.",
+          "marks": 10,
+          "answer": "1. Define queries: fetch recent messages by conversation, fetch older pages by time, and list a user's conversations.\n2. Use keyspace messaging with suitable NetworkTopologyStrategy replication for production; choose tables by access pattern.\n3. Message row fields: conversation_id, day bucket, message_id, sender_id, body; use timeuuid for unique chronological message IDs.\n4. CQL schema: CREATE TABLE messages_by_conversation (conversation_id uuid, day date, message_id timeuuid, sender_id uuid, body text, PRIMARY KEY ((conversation_id, day), message_id)) WITH CLUSTERING ORDER BY (message_id DESC);\n5. Composite partition key (conversation_id, day) co-locates messages for a conversation/day and prevents indefinite growth; choose bucket size by traffic.\n6. Clustering key message_id orders recent messages first and allows range/paging within a partition.\n7. Example write: INSERT INTO messages_by_conversation (conversation_id, day, message_id, sender_id, body) VALUES (?, ?, now(), ?, ?); placeholders represent prepared driver parameters.\n8. Example read: SELECT message_id, sender_id, body FROM messages_by_conversation WHERE conversation_id=? AND day=? LIMIT 50; page earlier messages by driver paging/time range, then previous buckets.\n9. Add conversations_by_user with PRIMARY KEY (user_id, conversation_id) and metadata such as other participant, last activity; maintain a query-specific recent-conversations table if ordering by last activity is required.\n10. Denormalize intentionally; update views idempotently through application/events, choose consistency levels and retention/TTL policy, protect content and monitor hot conversations. No joins required for primary reads.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Query requirements",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Keyspace/replication",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Message fields",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Valid CQL wide-column schema",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Partition key/bucketing",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Clustering and ordering",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Valid insert illustration",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Valid query/pagination",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Secondary query table/denormalization",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Operational/consistency considerations",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Conversation partition",
+            "description": "A day bucket keeps message partitions bounded; ordering is within that partition.",
+            "kind": "flow",
+            "items": [
+              "Partition key · conversation ID + day",
+              "Clustering key · message timeuuid DESC",
+              "Rows · sender, body and message ID"
+            ]
+          },
+          "references": [
+            {
+              "title": "Cassandra partitioning",
+              "url": "https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-12b",
+          "label": "12b",
+          "question": "Compare consistency models in MongoDB, Cassandra, and Neo4j.",
+          "marks": 10,
+          "answer": "1. Consistency controls when readers observe writes and which invariants/ordering a database maintains; the products have different models and configurable behavior.\n2. MongoDB uses primary-based replica sets; writes go to elected primary, with changes propagated to secondaries.\n3. MongoDB write concern controls required acknowledgments (e.g. majority); read concern controls read visibility/durability (e.g. local vs majority).\n4. MongoDB causal sessions with appropriate concerns support read-your-writes; linearizable reads have specific restrictions. Secondary reads can lag; supported transactions provide ACID within their documented scope.\n5. Cassandra uses peer coordination with multi-replica writes, not a fixed primary per cluster.\n6. Cassandra chooses read and write consistency per operation (ONE, QUORUM, ALL, LOCAL_QUORUM); RF=3 with QUORUM requires two acknowledgments.\n7. Cassandra replicas can diverge and converge through repair/version reconciliation; quorum overlap helps freshness but is not sufficient for general linearizability. Lightweight transactions provide stronger conditional-update semantics.\n8. Neo4j supports ACID graph transactions; default isolation is read-committed, not automatically serializable.\n9. In Neo4j clusters, leader-coordinated writes require adequate primary quorum; replicas support reads, and bookmarks can provide causal read-your-writes guarantees.\n10. Compare: MongoDB balances document access via read/write concern; Cassandra prioritizes configurable distributed consistency and availability; Neo4j emphasizes transactionally consistent graph updates with optional causal cluster reads. Choose per workload rather than labeling one universally strong/weak.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Consistency concept and comparison framework",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "MongoDB replica topology",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "MongoDB read/write concerns",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "MongoDB causal/linearizable/transaction nuance",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Cassandra peer topology",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Cassandra tunable consistency",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Cassandra convergence and LWT/quorum nuance",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Neo4j ACID and isolation",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Neo4j cluster/causal bookmarks",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Qualified comparison/workload",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Consistency comparison",
+            "description": "Guarantees depend on configuration and the operations used.",
+            "kind": "compare",
+            "items": [
+              "MongoDB · read/write concern and causal sessions",
+              "Cassandra · per-operation consistency level + RF",
+              "Neo4j · ACID graph transactions + causal bookmarks"
+            ]
+          },
+          "references": [
+            {
+              "title": "MongoDB read concern",
+              "url": "https://www.mongodb.com/docs/manual/reference/read-concern/"
+            },
+            {
+              "title": "MongoDB write concern",
+              "url": "https://www.mongodb.com/docs/manual/reference/write-concern/"
+            },
+            {
+              "title": "Cassandra tunable consistency",
+              "url": "https://cassandra.apache.org/doc/stable/cassandra/architecture/dynamo"
+            },
+            {
+              "title": "Neo4j clustering and causal consistency",
+              "url": "https://neo4j.com/docs/operations-manual/current/clustering/introduction/"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "part": "C",
+      "options": [
+        {
+          "id": "nosql-dec26-13a",
+          "label": "13a",
+          "question": "Interpret a Neo4j-based application for friend suggestions in a social network.",
+          "marks": 10,
+          "answer": "1. Goal: recommend people who share mutual friends with a selected user.\n2. Model each user as (:User {id, name}); use unique IDs.\n3. Model friendship as [:FRIEND] relationships (store one edge per friendship; query undirected). A directed [:FOLLOWS] can be used for a different follow model.\n4. Example graph: Asha—Ravi—Meera and Asha—Neha—Meera. Asha and Meera have two mutual friends.\n5. Locate the target user using a unique indexed property, e.g. id.\n6. Traverse two friendship hops to collect candidate users and mutual friends.\n7. Exclude the target and existing friends to prevent invalid suggestions.\n8. Query: MATCH (u:User {id:$userId})-[:FRIEND]-(f:User)-[:FRIEND]-(candidate:User)\n   WHERE candidate <> u AND NOT (u)-[:FRIEND]-(candidate)\n   RETURN candidate.id AS id, candidate.name AS name, count(DISTINCT f) AS mutual\n   ORDER BY mutual DESC, id LIMIT 10\n9. Rank by distinct mutual friends: Meera scores 2 in the illustrated graph, then apply optional shared interests or privacy rules.\n10. Add uniqueness constraint on User.id and filter blocked/private accounts in production; graph traversal makes connected recommendations natural, but high-degree users require bounded query design.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Recommendation goal",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "User node model",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Friendship representation",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Illustrated example",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Target lookup",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Two-hop traversal",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Exclude self/existing friends",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Correct Cypher pattern/query",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Mutual-friend ranking and interpretation",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Index/privacy/performance consideration",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Mutual-friend suggestion",
+            "description": "Asha and Meera are not direct friends but share Ravi and Neha.",
+            "kind": "compare",
+            "items": [
+              "Asha — Ravi — Meera",
+              "Asha — Neha — Meera",
+              "Meera · 2 distinct mutual friends"
+            ]
+          },
+          "references": [
+            {
+              "title": "Cypher MATCH",
+              "url": "https://neo4j.com/docs/cypher-manual/current/clauses/match/"
+            }
+          ]
+        },
+        {
+          "id": "nosql-dec26-13b",
+          "label": "13b",
+          "question": "Justify the combined use of multiple NoSQL databases in a hybrid application architecture.",
+          "marks": 10,
+          "answer": "1. Polyglot persistence combines multiple database models so each service stores data according to its access patterns.\n2. Example: ecommerce/social commerce application has product catalog, session cache, event history and recommendations.\n3. MongoDB document store handles flexible products, attributes and order documents.\n4. Redis/key-value store provides fast temporary sessions, cache or counters. Durable records should have a designated source of truth.\n5. Cassandra wide-column store handles write-heavy activity/event history by user or time partition.\n6. Neo4j graph database stores user-product links, friendships and recommendation paths.\n7. Architecture: web/mobile → API/services → appropriate stores; domain events/outbox or streaming pipelines synchronize derived read models.\n8. Benefits: schema fit, workload-specific performance, independent scaling and fault isolation rather than forcing one store to support all queries.\n9. Costs: data duplication, asynchronous lag, operational complexity, monitoring, backups, privacy and cross-store consistency; no assumption of a global ACID transaction.\n10. Define data ownership, idempotent events, retry/reconciliation and compensating actions, security controls and SLOs. Use multiple databases only when benefits outweigh complexity.",
+          "points": [
+            {
+              "id": "p1",
+              "text": "Polyglot persistence concept",
+              "marks": 1
+            },
+            {
+              "id": "p2",
+              "text": "Suitable hybrid use case",
+              "marks": 1
+            },
+            {
+              "id": "p3",
+              "text": "Document store role",
+              "marks": 1
+            },
+            {
+              "id": "p4",
+              "text": "Key-value store role",
+              "marks": 1
+            },
+            {
+              "id": "p5",
+              "text": "Wide-column store role",
+              "marks": 1
+            },
+            {
+              "id": "p6",
+              "text": "Graph store role",
+              "marks": 1
+            },
+            {
+              "id": "p7",
+              "text": "Architecture / data flow",
+              "marks": 1
+            },
+            {
+              "id": "p8",
+              "text": "Advantages",
+              "marks": 1
+            },
+            {
+              "id": "p9",
+              "text": "Trade-offs",
+              "marks": 1
+            },
+            {
+              "id": "p10",
+              "text": "Consistency and operational controls",
+              "marks": 1
+            }
+          ],
+          "visual": {
+            "title": "Polyglot application",
+            "description": "Choose a store per access pattern and synchronize derived data carefully.",
+            "kind": "compare",
+            "items": [
+              "Product service → MongoDB documents",
+              "Session service → Redis keys",
+              "Event service → Cassandra partitions",
+              "Recommendation service → Neo4j graph"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
